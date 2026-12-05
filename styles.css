@@ -3206,6 +3206,27 @@ canvas {
   gap: 0.85rem;
 }
 
+.time-kpi-plan-subtitle {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: #475569;
+  line-height: 1.38;
+  margin-top: 0.1rem;
+  overflow-wrap: break-word;
+  word-break: normal;
+  max-width: 100%;
+}
+
+.time-kpi-plan-done {
+  color: #7C3AED;
+  font-weight: 800;
+}
+
+.time-kpi-plan-total {
+  color: #1E293B;
+  font-weight: 700;
+}
+
 @media screen and (max-width: 1320px) {
   .report-kpi-grid-6 {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -3643,7 +3664,7 @@ canvas {
   min-width: 0;
 }
 
-.mobile-sheet-title-wrap > i {
+.mobile-sheet-title-wrap>i {
   width: 34px;
   height: 34px;
   border-radius: 9px;
@@ -3735,7 +3756,7 @@ canvas {
   color: #1E293B;
 }
 
-.mob-select-search-wrap > i {
+.mob-select-search-wrap>i {
   position: absolute;
   left: 0.65rem;
   top: 50%;
@@ -3841,6 +3862,7 @@ canvas {
 }
 
 @media screen and (max-width: 1023px) {
+
   .kpi-grid-5,
   .kpi-grid-6 {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -3991,6 +4013,7 @@ canvas {
    MOBILE EXPERIENCE (< 768px) — ZERO PAGE OVERFLOW GUARANTEED
    ===================================================================== */
 @media screen and (max-width: 767px) {
+
   html,
   body {
     max-width: 100% !important;
@@ -4011,7 +4034,7 @@ canvas {
   }
 
   .screen-content,
-  .screen-content > section,
+  .screen-content>section,
   .card,
   .chart-card,
   .table-card,
@@ -4377,8 +4400,8 @@ canvas {
   /* Charts Responsive Container */
   .charts-grid,
   .charts-grid-row,
-  .charts-grid > *,
-  .charts-grid-row > *,
+  .charts-grid>*,
+  .charts-grid-row>*,
   .chart-card {
     min-width: 0 !important;
     max-width: 100% !important;
@@ -4409,8 +4432,8 @@ canvas {
     overflow: hidden !important;
   }
 
-  .chart-canvas-wrapper > canvas,
-  .chart-container > canvas {
+  .chart-canvas-wrapper>canvas,
+  .chart-container>canvas {
     max-width: 100% !important;
   }
 
@@ -4592,7 +4615,7 @@ canvas {
     border-radius: 10px;
   }
 
-  .mob-table-hscroll-wrap > table {
+  .mob-table-hscroll-wrap>table {
     width: max-content !important;
     min-width: 100% !important;
     table-layout: auto !important;
@@ -4832,6 +4855,7 @@ canvas {
 
 /* Small Phones (320px – 359px): single column KPI & dense grids so zero overflow */
 @media screen and (max-width: 359px) {
+
   .kpi-grid-5,
   .kpi-grid-6,
   .report-kpi-grid,
@@ -4856,6 +4880,7 @@ canvas {
 
 /* Never print Mobile Drawer / Bottom Sheets / Card chrome */
 @media print {
+
   .mobile-nav-backdrop,
   .mobile-nav-drawer,
   .mobile-sheet-overlay,

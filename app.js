@@ -368,8 +368,17 @@ document.addEventListener('DOMContentLoaded', () => {
    */
   function resolveItemDateBounds(item) {
     if (!item) return { startIso: '', endIso: '' };
-    const startIso = toIsoDateKey(item.ngay_bd_iso || item.startDate || item.ngay_bd || item.ngay_bd_raw);
-    const endIso = toIsoDateKey(item.ngay_kt_iso || item.endDate || item.ngay_kt || item.ngay_kt_raw) || startIso;
+    const isReasonableYear = (iso) => {
+      if (!iso || iso.length < 4) return false;
+      const yr = parseInt(iso.slice(0, 4), 10);
+      return yr >= 2024 && yr <= 2027;
+    };
+    let startIso = toIsoDateKey(item.ngay_bd_iso || item.startDate || item.ngay_bd || item.ngay_bd_raw);
+    let endIso = toIsoDateKey(item.ngay_kt_iso || item.endDate || item.ngay_kt || item.ngay_kt_raw);
+    if (!isReasonableYear(startIso)) startIso = '';
+    if (!isReasonableYear(endIso) || (startIso && endIso < startIso)) {
+      endIso = startIso || (isReasonableYear(endIso) ? endIso : '');
+    }
     return { startIso: startIso, endIso: endIso || startIso };
   }
 
@@ -612,13 +621,13 @@ document.addEventListener('DOMContentLoaded', () => {
   function getDefaultClassUrl() {
     try {
       const stored = localStorage.getItem(STORAGE_KEY_URL);
-      if (stored && (stored.includes('1POvv') || stored.includes('script.google.com'))) {
+      if (stored && stored.includes('1POvv')) {
         return stored;
       }
-      // Link cũ lớp học: Apps Script proxy hoặc CSV export trực tiếp
-      return safeDecode(_EP_CLASS) || safeDecode(_EP_CLASS_DIRECT);
+      // Prefer direct CSV export (proxy URL may return 404)
+      return safeDecode(_EP_CLASS_DIRECT) || safeDecode(_EP_CLASS);
     } catch (e) {
-      return safeDecode(_EP_CLASS) || safeDecode(_EP_CLASS_DIRECT);
+      return safeDecode(_EP_CLASS_DIRECT) || safeDecode(_EP_CLASS);
     }
   }
 
@@ -846,6 +855,22 @@ document.addEventListener('DOMContentLoaded', () => {
     'CNTT15': 'An toàn thông tin mạng và chuyển đổi số trong ngân hàng'
   };
 
+  // Unified class key normalization + canonical cross-sheet alias resolution
+  const CLASS_KEY_ALIAS_MAP = {
+    'PTCSKHDN26': 'PTCS26(KHDN)',
+    'PTĐTKHDN26': 'PTĐT26(KHDN)',
+    'RRTY2026': 'RRTY26',
+    'RRIRB26': 'RRIRB',
+    'IFRS26': 'IFRS1626',
+    'ATBM': 'ATBM26'
+  };
+
+  function normalizeReportClassKey(str) {
+    if (!str) return '';
+    const cleaned = str.replace(/[\s\-_/.,]/g, '').toUpperCase();
+    return CLASS_KEY_ALIAS_MAP[cleaned] || cleaned;
+  }
+
   // Standardize class code format across all modules (e.g. 'QHTĐV/26-03 HP1' -> 'QHTĐV/26-03-HP1')
   function normalizeClassCode(c) {
     if (!c) return '';
@@ -902,21 +927,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const classFullMap = new Map();
     const classInfoMap = new Map();
 
-    // 1. Collect program full names and class metadata from all available sources
+    // 1. Collect program full names and class metadata from all available sources (using canonical class keys)
     if (Array.isArray(allClasses)) {
       allClasses.forEach(c => {
         const mct = (c.ma_ct || '').trim();
         const tct = (c.ten_ct || '').trim();
-        const ml = (c.ma_lop || '').trim().toLowerCase();
+        const mlKey = normalizeReportClassKey(c.ma_lop || '');
         if (mct && tct && tct !== mct) progMap.set(mct, tct);
-        if (ml && tct) classFullMap.set(ml, tct);
-        if (ml) {
-          classInfoMap.set(ml, {
-            cbql: c.can_bo_ql || c.cbql || '',
-            dia_diem: c.dia_diem || '',
-            hv_thuc_te: Number(c.hv_thuc_te) || 0,
-            ten_ct_full: tct
-          });
+        if (mlKey && tct) classFullMap.set(mlKey, tct);
+        if (mlKey) {
+          const ex = classInfoMap.get(mlKey) || {};
+          if (!ex.cbql && (c.can_bo_ql || c.cbql)) ex.cbql = c.can_bo_ql || c.cbql;
+          if (!ex.dia_diem && c.dia_diem) ex.dia_diem = c.dia_diem;
+          if (!ex.hv_thuc_te && c.hv_thuc_te) ex.hv_thuc_te = Number(c.hv_thuc_te) || 0;
+          if (!ex.ten_ct_full && tct) ex.ten_ct_full = tct;
+          if (!ex.ngay_bd && c.ngay_bd) ex.ngay_bd = c.ngay_bd;
+          if (!ex.ngay_kt && c.ngay_kt) ex.ngay_kt = c.ngay_kt;
+          if (!ex.ngay_bd_raw && c.ngay_bd_raw) ex.ngay_bd_raw = c.ngay_bd_raw;
+          if (!ex.ngay_kt_raw && c.ngay_kt_raw) ex.ngay_kt_raw = c.ngay_kt_raw;
+          classInfoMap.set(mlKey, ex);
         }
       });
     }
@@ -927,16 +956,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!item) return;
         const ct = (item.chuong_trinh || '').trim();
         const full = (item.ten_ct_full || '').trim();
-        const ml = (item.ma_lop || '').trim().toLowerCase();
+        const mlKey = normalizeReportClassKey(item.ma_lop || '');
         if (ct && full && full !== ct) progMap.set(ct, full);
-        if (ml && full && full !== ct) classFullMap.set(ml, full);
-        if (ml) {
-          const ex = classInfoMap.get(ml) || {};
+        if (mlKey && full && full !== ct && !classFullMap.has(mlKey)) classFullMap.set(mlKey, full);
+        if (mlKey) {
+          const ex = classInfoMap.get(mlKey) || {};
           if (!ex.cbql && item.cbql) ex.cbql = item.cbql;
           if (!ex.dia_diem && item.dia_diem) ex.dia_diem = item.dia_diem;
           if (!ex.hv_thuc_te && item.hv_thuc_te) ex.hv_thuc_te = Number(item.hv_thuc_te) || 0;
           if (!ex.ten_ct_full && full) ex.ten_ct_full = full;
-          classInfoMap.set(ml, ex);
+          classInfoMap.set(mlKey, ex);
         }
       });
     };
@@ -958,10 +987,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!Array.isArray(list)) return;
       list.forEach(item => {
         if (!item || !item.ma_lop) return;
-        const ml = item.ma_lop.trim().toLowerCase();
+        const mlKey = normalizeReportClassKey(item.ma_lop);
         const fmt = (item.hinh_thuc_hoc || item.hinh_thuc_dt || '').toLowerCase();
         if (fmt.includes('tiếp') && !fmt.includes('tuyến') && !fmt.includes('kết hợp')) {
-          directClasses.add(ml);
+          if (mlKey) directClasses.add(mlKey);
         }
       });
     };
@@ -981,13 +1010,43 @@ document.addEventListener('DOMContentLoaded', () => {
         return 'Trực tiếp kết hợp Trực tuyến';
       }
       if (lower.includes('tuyến') || lower.includes('polycom') || lower.includes('online')) {
-        const ml = (maLop || '').trim().toLowerCase();
-        if (ml && directClasses.has(ml)) {
+        const mlKey = normalizeReportClassKey(maLop || '');
+        if (mlKey && directClasses.has(mlKey)) {
           return 'Trực tiếp kết hợp Trực tuyến';
         }
         return 'Trực tuyến';
       }
       return 'Trực tiếp';
+    };
+
+    const isReasonableYearIso = (iso) => {
+      if (!iso || iso.length < 4) return false;
+      const yr = parseInt(iso.slice(0, 4), 10);
+      return yr >= 2024 && yr <= 2026;
+    };
+
+    const repairItemDates = (item, mlKey) => {
+      const info = classInfoMap.get(mlKey);
+      const rawBd = item.ngay_bd_raw || (info && info.ngay_bd_raw) || '';
+      const rawKt = item.ngay_kt_raw || (info && info.ngay_kt_raw) || '';
+      let sIso = toIsoDateKey(item.ngay_bd_iso || item.ngay_bd || rawBd);
+      let eIso = toIsoDateKey(item.ngay_kt_iso || item.ngay_kt || rawKt);
+
+      if (!isReasonableYearIso(sIso) && info && isReasonableYearIso(toIsoDateKey(info.ngay_bd || info.ngay_bd_raw))) {
+        sIso = toIsoDateKey(info.ngay_bd || info.ngay_bd_raw);
+        if (info.ngay_bd_raw) item.ngay_bd_raw = info.ngay_bd_raw;
+      }
+      if (!isReasonableYearIso(eIso) || (sIso && eIso < sIso)) {
+        const infoKtIso = info ? toIsoDateKey(info.ngay_kt || info.ngay_kt_raw) : '';
+        if (isReasonableYearIso(infoKtIso)) {
+          eIso = infoKtIso;
+          if (info.ngay_kt_raw) item.ngay_kt_raw = info.ngay_kt_raw;
+          if (!item.ngay_kt || item.ngay_kt.includes('/')) item.ngay_kt = info.ngay_kt_raw || eIso;
+        } else if (isReasonableYearIso(sIso)) {
+          eIso = sIso;
+        }
+      }
+      return { sIso, eIso };
     };
 
     const normalizeList = (list, type) => {
@@ -997,28 +1056,27 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!item.id) item.id = idx + 1;
         item.ma_lop = normalizeClassCode(item.ma_lop);
         const ml = (item.ma_lop || '').trim();
-        const mlLower = ml.toLowerCase();
+        const mlKey = normalizeReportClassKey(ml);
         const ct = (item.chuong_trinh || '').trim();
 
         if (!item.ten_ct_full || item.ten_ct_full === ct) {
-          item.ten_ct_full = classFullMap.get(mlLower) || progMap.get(ct) || item.ten_ct_full || ct || ml || 'Chương trình đào tạo';
+          item.ten_ct_full = classFullMap.get(mlKey) || progMap.get(ct) || item.ten_ct_full || ct || ml || 'Chương trình đào tạo';
         }
 
         item.hinh_thuc_hoc = normalizeFormatVal(item.hinh_thuc_hoc, ml);
+        const { sIso, eIso } = repairItemDates(item, mlKey);
 
         if (type === 'csvc') {
           if (typeof item.tong_phieu !== 'number') {
             item.tong_phieu = Number(item.so_phieu) || 0;
           }
-          if (!item.ngay_bd && item.ngay_bd_raw) {
-            item.ngay_bd = parseDateStrISO(item.ngay_bd_raw);
-          }
-          if (!item.ngay_kt && item.ngay_kt_raw) {
-            item.ngay_kt = parseDateStrISO(item.ngay_kt_raw);
-          }
+          if (sIso) item.ngay_bd = sIso;
+          else if (!item.ngay_bd && item.ngay_bd_raw) item.ngay_bd = parseDateStrISO(item.ngay_bd_raw);
+          if (eIso) item.ngay_kt = eIso;
+          else if (!item.ngay_kt && item.ngay_kt_raw) item.ngay_kt = parseDateStrISO(item.ngay_kt_raw);
         } else if (type === 'gv') {
-          item.ngay_bd_iso = parseDateStrISO(item.ngay_bd);
-          item.ngay_kt_iso = parseDateStrISO(item.ngay_kt);
+          item.ngay_bd_iso = sIso || parseDateStrISO(item.ngay_bd);
+          item.ngay_kt_iso = eIso || parseDateStrISO(item.ngay_kt) || item.ngay_bd_iso;
           item.diem_ktcm = Number(item.diem_ktcm) || 0;
           item.diem_knsp = Number(item.diem_knsp) || 0;
           item.diem_tdtp = Number(item.diem_tdtp) || 0;
@@ -1026,12 +1084,10 @@ document.addEventListener('DOMContentLoaded', () => {
           item.tong_phieu = Number(item.tong_phieu) || 0;
           item.so_tiet = Number(item.so_tiet) || 0;
         } else if (type === 'dgc') {
-          if (!item.ngay_bd && item.ngay_bd_raw) {
-            item.ngay_bd = parseDateStrISO(item.ngay_bd_raw);
-          }
-          if (!item.ngay_kt && item.ngay_kt_raw) {
-            item.ngay_kt = parseDateStrISO(item.ngay_kt_raw);
-          }
+          if (sIso) item.ngay_bd = sIso;
+          else if (!item.ngay_bd && item.ngay_bd_raw) item.ngay_bd = parseDateStrISO(item.ngay_bd_raw);
+          if (eIso) item.ngay_kt = eIso;
+          else if (!item.ngay_kt && item.ngay_kt_raw) item.ngay_kt = parseDateStrISO(item.ngay_kt_raw);
           item.diem_kt = Number(item.diem_kt) || 0;
           item.diem_kn = Number(item.diem_kn) || 0;
           item.diem_tb = Number(item.diem_tb) || 0;
@@ -1052,19 +1108,17 @@ document.addEventListener('DOMContentLoaded', () => {
           item.c2_kn = Number(item.c2_kn) || 0;
           item.c1_kn = Number(item.c1_kn) || 0;
 
-          const info = classInfoMap.get(mlLower);
+          const info = classInfoMap.get(mlKey);
           if (info) {
             if (!item.cbql && info.cbql) item.cbql = info.cbql;
             if (!item.dia_diem && info.dia_diem) item.dia_diem = info.dia_diem;
             if (!item.hv_thuc_te && info.hv_thuc_te) item.hv_thuc_te = info.hv_thuc_te;
           }
         } else {
-          if (!item.ngay_bd && item.ngay_bd_raw) {
-            item.ngay_bd = parseDateStrISO(item.ngay_bd_raw);
-          }
-          if (!item.ngay_kt && item.ngay_kt_raw) {
-            item.ngay_kt = parseDateStrISO(item.ngay_kt_raw);
-          }
+          if (sIso) item.ngay_bd = sIso;
+          else if (!item.ngay_bd && item.ngay_bd_raw) item.ngay_bd = parseDateStrISO(item.ngay_bd_raw);
+          if (eIso) item.ngay_kt = eIso;
+          else if (!item.ngay_kt && item.ngay_kt_raw) item.ngay_kt = parseDateStrISO(item.ngay_kt_raw);
           item.diem_tb = Number(item.diem_tb) || 0;
           item.ty_le_tich_cuc = Number(item.ty_le_tich_cuc) || 0;
           item.tong_phieu = Number(item.tong_phieu) || 0;
@@ -1110,6 +1164,8 @@ document.addEventListener('DOMContentLoaded', () => {
           if (typeof loadProgramReport === 'function') loadProgramReport(reportState.selectedProgram);
         } else if (reportState.mode === 'class' && reportState.selectedClass) {
           if (typeof loadClassReport === 'function') loadClassReport(reportState.selectedClass);
+        } else if (reportState.mode === 'time' && typeof loadTimeReport === 'function') {
+          loadTimeReport();
         }
       }
 
@@ -2002,10 +2058,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       const targetUrl = sheetUrl || getDefaultClassUrl();
-      const csvUrl = getGoogleSheetCsvExportUrl(targetUrl);
-      const fetchUrl = `${csvUrl}${csvUrl.includes('?') ? '&' : '?'}_t=${Date.now()}`;
+      let csvUrl = getGoogleSheetCsvExportUrl(targetUrl);
+      let fetchUrl = `${csvUrl}${csvUrl.includes('?') ? '&' : '?'}_t=${Date.now()}`;
 
-      const res = await fetch(fetchUrl, { cache: 'no-store' });
+      let res = await fetch(fetchUrl, { cache: 'no-store' });
+      if (!res.ok) {
+        const directFallback = safeDecode(_EP_CLASS_DIRECT);
+        if (directFallback && csvUrl !== directFallback) {
+          csvUrl = directFallback;
+          fetchUrl = `${csvUrl}${csvUrl.includes('?') ? '&' : '?'}_t=${Date.now()}`;
+          res = await fetch(fetchUrl, { cache: 'no-store' });
+        }
+      }
       if (!res.ok) throw new Error(`HTTP error ${res.status}`);
       const csvText = await res.text();
       const parsedData = parseCsvToClasses(csvText);
@@ -5945,9 +6009,9 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // 1. Distinct Lecturers & Classes
-    const distinctLecturers = new Set(filteredGvItems.map(x => x.ten_gv).filter(Boolean)).size;
-    const distinctClasses = new Set(filteredGvItems.map(x => x.ma_lop).filter(Boolean)).size;
+    // 1. Distinct Lecturers & Classes (using unified canonical keys)
+    const distinctLecturers = new Set(filteredGvItems.map(x => normalizeLecturerKey(x.ten_gv)).filter(Boolean)).size;
+    const distinctClasses = new Set(filteredGvItems.map(x => normalizeReportClassKey(x.ma_lop)).filter(Boolean)).size;
 
     // 2. Votes aggregation
     let totKTCM = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
@@ -6197,59 +6261,18 @@ document.addEventListener('DOMContentLoaded', () => {
     let fullList = [];
 
     if (gvCompareMode === 'lecturer') {
-      // Group by Lecturer Name
-      const map = new Map();
-      filteredGvItems.forEach(item => {
-        const name = item.ten_gv || 'Chưa rõ';
-        if (!map.has(name)) {
-          map.set(name, {
-            name,
-            unit: item.don_vi || '',
-            v1: 0, s1: 0,
-            v2: 0, s2: 0,
-            v3: 0, s3: 0,
-            classes: new Set(),
-            hours: 0
-          });
-        }
-        const g = map.get(name);
-        g.classes.add(item.ma_lop);
-        g.hours += item.so_tiet || 0;
-        if (item.tong_phieu_ktcm) {
-          g.v1 += item.tong_phieu_ktcm;
-          g.s1 += (item.diem_ktcm || 0) * item.tong_phieu_ktcm;
-        }
-        if (item.tong_phieu_knsp) {
-          g.v2 += item.tong_phieu_knsp;
-          g.s2 += (item.diem_knsp || 0) * item.tong_phieu_knsp;
-        }
-        if (item.tong_phieu_tdtp) {
-          g.v3 += item.tong_phieu_tdtp;
-          g.s3 += (item.diem_tdtp || 0) * item.tong_phieu_tdtp;
-        }
-      });
-
-      fullList = Array.from(map.values()).map(g => {
-        const sc1 = g.v1 ? g.s1 / g.v1 : 0;
-        const sc2 = g.v2 ? g.s2 / g.v2 : 0;
-        const sc3 = g.v3 ? g.s3 / g.v3 : 0;
-        let cCount = 0; let cSum = 0;
-        if (g.v1) { cSum += sc1; cCount++; }
-        if (g.v2) { cSum += sc2; cCount++; }
-        if (g.v3) { cSum += sc3; cCount++; }
-        const scAll = cCount ? cSum / cCount : 0;
-        return {
-          key: g.name,
-          displayName: g.name,
-          unit: g.unit,
-          sc1: Number(sc1.toFixed(2)),
-          sc2: Number(sc2.toFixed(2)),
-          sc3: Number(sc3.toFixed(2)),
-          scAll: Number(scAll.toFixed(2)),
-          classCount: g.classes.size,
-          hours: g.hours
-        };
-      });
+      const agg = aggregateLecturerList(filteredGvItems, true);
+      fullList = agg.lecturers.map(g => ({
+        key: g.name,
+        displayName: g.name,
+        unit: g.don_vi || '',
+        sc1: g.diem_ktcm,
+        sc2: g.diem_knsp,
+        sc3: g.diem_tdtp,
+        scAll: g.diem_tb,
+        classCount: g.classesCount,
+        hours: g.totalHours
+      }));
 
       // Sort by gvRankMetric
       if (gvRankMetric === 'classes') {
@@ -6257,65 +6280,22 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (gvRankMetric === 'hours') {
         fullList.sort((a, b) => b.hours - a.hours || b.classCount - a.classCount || b.scAll - a.scAll);
       } else {
-        // default 'gpa'
         fullList.sort((a, b) => b.scAll - a.scAll || b.classCount - a.classCount || b.hours - a.hours);
       }
     } else {
-      // Group by Unit / Partner
-      const map = new Map();
-      filteredGvItems.forEach(item => {
-        const unit = item.don_vi || 'Khác / Chưa rõ';
-        if (!map.has(unit)) {
-          map.set(unit, {
-            unit,
-            v1: 0, s1: 0,
-            v2: 0, s2: 0,
-            v3: 0, s3: 0,
-            lecturers: new Set(),
-            classes: new Set(),
-            hours: 0
-          });
-        }
-        const u = map.get(unit);
-        if (item.ten_gv) u.lecturers.add(item.ten_gv);
-        u.classes.add(item.ma_lop);
-        u.hours += item.so_tiet || 0;
-        if (item.tong_phieu_ktcm) {
-          u.v1 += item.tong_phieu_ktcm;
-          u.s1 += (item.diem_ktcm || 0) * item.tong_phieu_ktcm;
-        }
-        if (item.tong_phieu_knsp) {
-          u.v2 += item.tong_phieu_knsp;
-          u.s2 += (item.diem_knsp || 0) * item.tong_phieu_knsp;
-        }
-        if (item.tong_phieu_tdtp) {
-          u.v3 += item.tong_phieu_tdtp;
-          u.s3 += (item.diem_tdtp || 0) * item.tong_phieu_tdtp;
-        }
-      });
-
-      fullList = Array.from(map.values()).map(u => {
-        const sc1 = u.v1 ? u.s1 / u.v1 : 0;
-        const sc2 = u.v2 ? u.s2 / u.v2 : 0;
-        const sc3 = u.v3 ? u.s3 / u.v3 : 0;
-        let cCount = 0; let cSum = 0;
-        if (u.v1) { cSum += sc1; cCount++; }
-        if (u.v2) { cSum += sc2; cCount++; }
-        if (u.v3) { cSum += sc3; cCount++; }
-        const scAll = cCount ? cSum / cCount : 0;
-        return {
-          key: u.unit,
-          displayName: u.unit,
-          unit: u.unit,
-          sc1: Number(sc1.toFixed(2)),
-          sc2: Number(sc2.toFixed(2)),
-          sc3: Number(sc3.toFixed(2)),
-          scAll: Number(scAll.toFixed(2)),
-          gvCount: u.lecturers.size,
-          classCount: u.classes.size,
-          hours: u.hours
-        };
-      });
+      const unitList = aggregateGvUnitList(filteredGvItems);
+      fullList = unitList.map(u => ({
+        key: u.unit || u.name,
+        displayName: u.name,
+        unit: u.unit || u.name,
+        sc1: u.diem_ktcm,
+        sc2: u.diem_knsp,
+        sc3: u.diem_tdtp,
+        scAll: u.diem_tb,
+        gvCount: u.gvCount,
+        classCount: u.classesCount,
+        hours: u.totalHours
+      }));
 
       // Sort by gvRankMetric
       if (gvRankMetric === 'classes') {
@@ -6323,7 +6303,6 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (gvRankMetric === 'hours') {
         fullList.sort((a, b) => b.hours - a.hours || b.classCount - a.classCount || b.scAll - a.scAll);
       } else {
-        // default 'gpa'
         fullList.sort((a, b) => b.scAll - a.scAll || b.classCount - a.classCount || b.hours - a.hours);
       }
     }
@@ -8614,11 +8593,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return [];
   }
 
-  // Normalization Helpers
-  function normalizeReportClassKey(str) {
-    if (!str) return '';
-    return str.replace(/[\s\-_/.,]/g, '').toUpperCase();
-  }
+  // Normalization Helpers (normalizeReportClassKey is defined above before initApp)
 
   function normalizeReportProgramKey(str) {
     if (!str) return '';
@@ -8809,8 +8784,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const scanEval = (list) => {
       if (!Array.isArray(list)) return;
       list.forEach(i => {
-        if (i && i.ma_lop && i.ma_lop.includes('/')) {
+        if (i && i.ma_lop && i.ma_lop.trim()) {
           const norm = normalizeReportClassKey(i.ma_lop);
+          if (!norm) return;
           if (!map.has(norm)) {
             registerClass({
               ma_lop: i.ma_lop,
@@ -8818,8 +8794,8 @@ document.addEventListener('DOMContentLoaded', () => {
               ten_ct: i.ten_ct_full || i.ten_ct || i.ma_lop,
               hinh_thuc_hoc: i.hinh_thuc_hoc || 'Trực tiếp',
               cbql: i.cbql || '',
-              ngay_bd: i.ngay_bd || '',
-              ngay_kt: i.ngay_kt || '',
+              ngay_bd: i.ngay_bd || i.ngay_bd_raw || '',
+              ngay_kt: i.ngay_kt || i.ngay_kt_raw || '',
               dia_diem: i.dia_diem || '',
               hv_thuc_te: Number(i.tong_phieu || i.so_phieu) || 0
             });
@@ -8829,6 +8805,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const cType = getCohortType(rawFmt);
             if (cType === 'direct') ex.hasDirect = true;
             if (cType === 'online') ex.hasOnline = true;
+            if (!ex.ngay_bd && (i.ngay_bd || i.ngay_bd_raw)) ex.ngay_bd = i.ngay_bd || i.ngay_bd_raw;
+            if (!ex.ngay_kt && (i.ngay_kt || i.ngay_kt_raw)) ex.ngay_kt = i.ngay_kt || i.ngay_kt_raw;
+            if (!ex.dia_diem && i.dia_diem) ex.dia_diem = i.dia_diem;
+            if (!ex.cbql && i.cbql) ex.cbql = i.cbql;
+            if ((!ex.ten_ct || ex.ten_ct === ex.ma_lop) && i.ten_ct_full) ex.ten_ct = i.ten_ct_full;
           }
         }
       });
@@ -8929,7 +8910,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (Array.isArray(rawClasses)) {
       rawClasses.forEach(c => {
         if (!c.ma_lop) return;
-        const normClass = normalizeClassCode(c.ma_lop);
+        const normClass = normalizeReportClassKey(c.ma_lop);
         const progKey = normalizeReportProgramKey(c.ma_ct || c.ma_chuong_trinh || c.ma_lop.split('/')[0]);
         officialClassMap.set(normClass, progKey);
         officialCanonicalMap.set(normClass, c.ma_lop.trim());
@@ -8962,14 +8943,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!Array.isArray(list)) return;
       list.forEach(i => {
         if (!i || !i.ma_lop || !i.ma_lop.trim()) return;
-        const normClass = normalizeClassCode(i.ma_lop);
+        const normClass = normalizeReportClassKey(i.ma_lop);
         let assignedProg = officialClassMap.get(normClass);
         if (!assignedProg) {
-          assignedProg = normalizeReportProgramKey(normClass.split('/')[0]);
+          assignedProg = normalizeReportProgramKey(i.chuong_trinh || i.ma_ct || i.ma_lop.split('/')[0]);
         }
         // ONLY include if assignedProg strictly matches this program
         if (assignedProg === norm) {
-          const canonicalCode = officialCanonicalMap.get(normClass) || normClass;
+          const canonicalCode = officialCanonicalMap.get(normClass) || i.ma_lop.trim();
           const rawFmt = (i.hinh_thuc_hoc || 'Trực tiếp').trim();
           const cType = getCohortType(rawFmt);
           const k = normClass + '__' + cType;
@@ -9108,13 +9089,25 @@ document.addEventListener('DOMContentLoaded', () => {
       const vKnsp = Number(g.tong_phieu_knsp) || Number(g.tong_phieu) || 0;
       const vTdtp = Number(g.tong_phieu_tdtp) || Number(g.tong_phieu) || 0;
       const vTb = Number(g.tong_phieu) || Math.max(vKtcm, vKnsp, vTdtp);
+      const hasRawKtcm = g.c5_ktcm !== undefined && (Number(g.c5_ktcm) || Number(g.c4_ktcm) || Number(g.c3_ktcm) || Number(g.c2_ktcm) || Number(g.c1_ktcm));
+      const ptsKtcm = hasRawKtcm
+        ? (5 * (Number(g.c5_ktcm) || 0) + 4 * (Number(g.c4_ktcm) || 0) + 3 * (Number(g.c3_ktcm) || 0) + 2 * (Number(g.c2_ktcm) || 0) + 1 * (Number(g.c1_ktcm) || 0))
+        : ((Number(g.diem_ktcm) || 0) * vKtcm);
+      const hasRawKnsp = g.c5_knsp !== undefined && (Number(g.c5_knsp) || Number(g.c4_knsp) || Number(g.c3_knsp) || Number(g.c2_knsp) || Number(g.c1_knsp));
+      const ptsKnsp = hasRawKnsp
+        ? (5 * (Number(g.c5_knsp) || 0) + 4 * (Number(g.c4_knsp) || 0) + 3 * (Number(g.c3_knsp) || 0) + 2 * (Number(g.c2_knsp) || 0) + 1 * (Number(g.c1_knsp) || 0))
+        : ((Number(g.diem_knsp) || 0) * vKnsp);
+      const hasRawTdtp = g.c5_tdtp !== undefined && (Number(g.c5_tdtp) || Number(g.c4_tdtp) || Number(g.c3_tdtp) || Number(g.c2_tdtp) || Number(g.c1_tdtp));
+      const ptsTdtp = hasRawTdtp
+        ? (5 * (Number(g.c5_tdtp) || 0) + 4 * (Number(g.c4_tdtp) || 0) + 3 * (Number(g.c3_tdtp) || 0) + 2 * (Number(g.c2_tdtp) || 0) + 1 * (Number(g.c1_tdtp) || 0))
+        : ((Number(g.diem_tdtp) || 0) * vTdtp);
 
       if (!gvDedupMap.has(gvKey)) {
         const teachingUnits = new Map();
         if (hours > 0 || unitKey) teachingUnits.set(unitKey, hours);
 
         const classes = new Set();
-        if (g.ma_lop) classes.add(normalizeClassCode(g.ma_lop));
+        if (g.ma_lop) classes.add(normalizeReportClassKey(g.ma_lop));
 
         const contents = new Set();
         if (g.noi_dung_giang && g.noi_dung_giang.trim()) contents.add(g.noi_dung_giang.trim());
@@ -9136,9 +9129,9 @@ document.addEventListener('DOMContentLoaded', () => {
           votesKnsp: vKnsp,
           votesTdtp: vTdtp,
           totalVotes: vTb,
-          weightedKtcm: (Number(g.diem_ktcm) || 0) * vKtcm,
-          weightedKnsp: (Number(g.diem_knsp) || 0) * vKnsp,
-          weightedTdtp: (Number(g.diem_tdtp) || 0) * vTdtp,
+          weightedKtcm: ptsKtcm,
+          weightedKnsp: ptsKnsp,
+          weightedTdtp: ptsTdtp,
           weightedTb: (Number(g.diem_tb) || 0) * vTb
         });
       } else {
@@ -9152,7 +9145,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ex.donVi = curUnit;
           ex.don_vi = curUnit;
         }
-        if (g.ma_lop) ex.classes.add(normalizeClassCode(g.ma_lop));
+        if (g.ma_lop) ex.classes.add(normalizeReportClassKey(g.ma_lop));
         if (g.noi_dung_giang && g.noi_dung_giang.trim()) ex.contents.add(g.noi_dung_giang.trim());
         else if (g.mon && g.mon.trim()) ex.contents.add(g.mon.trim());
         if (g.hinh_thuc_hoc) ex.formats.add(g.hinh_thuc_hoc);
@@ -9168,9 +9161,9 @@ document.addEventListener('DOMContentLoaded', () => {
         ex.votesKnsp += vKnsp;
         ex.votesTdtp += vTdtp;
         ex.totalVotes += vTb;
-        ex.weightedKtcm += (Number(g.diem_ktcm) || 0) * vKtcm;
-        ex.weightedKnsp += (Number(g.diem_knsp) || 0) * vKnsp;
-        ex.weightedTdtp += (Number(g.diem_tdtp) || 0) * vTdtp;
+        ex.weightedKtcm += ptsKtcm;
+        ex.weightedKnsp += ptsKnsp;
+        ex.weightedTdtp += ptsTdtp;
         ex.weightedTb += (Number(g.diem_tb) || 0) * vTb;
       }
     });
@@ -9179,12 +9172,19 @@ document.addEventListener('DOMContentLoaded', () => {
       let totHours = 0;
       g.teachingUnits.forEach(h => { totHours += h; });
 
-      const sKtcm = g.votesKtcm > 0 ? Number((g.weightedKtcm / g.votesKtcm).toFixed(2)) : 0;
-      const sKnsp = g.votesKnsp > 0 ? Number((g.weightedKnsp / g.votesKnsp).toFixed(2)) : 0;
-      const sTdtp = g.votesTdtp > 0 ? Number((g.weightedTdtp / g.votesTdtp).toFixed(2)) : 0;
+      const rawKtcm = g.votesKtcm > 0 ? g.weightedKtcm / g.votesKtcm : 0;
+      const rawKnsp = g.votesKnsp > 0 ? g.weightedKnsp / g.votesKnsp : 0;
+      const rawTdtp = g.votesTdtp > 0 ? g.weightedTdtp / g.votesTdtp : 0;
+      const sKtcm = g.votesKtcm > 0 ? Number(rawKtcm.toFixed(2)) : 0;
+      const sKnsp = g.votesKnsp > 0 ? Number(rawKnsp.toFixed(2)) : 0;
+      const sTdtp = g.votesTdtp > 0 ? Number(rawTdtp.toFixed(2)) : 0;
       let sTb = 0;
-      if (sKtcm > 0 && sKnsp > 0 && sTdtp > 0) {
-        sTb = Number(((sKtcm + sKnsp + sTdtp) / 3).toFixed(2));
+      let validC = 0, sumRaw = 0;
+      if (rawKtcm > 0) { sumRaw += rawKtcm; validC++; }
+      if (rawKnsp > 0) { sumRaw += rawKnsp; validC++; }
+      if (rawTdtp > 0) { sumRaw += rawTdtp; validC++; }
+      if (validC > 0) {
+        sTb = Number((sumRaw / validC).toFixed(2));
       } else if (g.totalVotes > 0) {
         sTb = Number((g.weightedTb / g.totalVotes).toFixed(2));
       }
@@ -9300,22 +9300,37 @@ document.addEventListener('DOMContentLoaded', () => {
       const v2 = Number(g.tong_phieu_knsp) || 0;
       const v3 = Number(g.tong_phieu_tdtp) || 0;
       const vTb = Number(g.tong_phieu) || Math.max(v1, v2, v3);
-      if (v1 > 0 && Number(g.diem_ktcm) > 0) { u.v1 += v1; u.s1 += Number(g.diem_ktcm) * v1; }
-      if (v2 > 0 && Number(g.diem_knsp) > 0) { u.v2 += v2; u.s2 += Number(g.diem_knsp) * v2; }
-      if (v3 > 0 && Number(g.diem_tdtp) > 0) { u.v3 += v3; u.s3 += Number(g.diem_tdtp) * v3; }
+      const hasRaw1 = g.c5_ktcm !== undefined && (Number(g.c5_ktcm) || Number(g.c4_ktcm) || Number(g.c3_ktcm) || Number(g.c2_ktcm) || Number(g.c1_ktcm));
+      const hasRaw2 = g.c5_knsp !== undefined && (Number(g.c5_knsp) || Number(g.c4_knsp) || Number(g.c3_knsp) || Number(g.c2_knsp) || Number(g.c1_knsp));
+      const hasRaw3 = g.c5_tdtp !== undefined && (Number(g.c5_tdtp) || Number(g.c4_tdtp) || Number(g.c3_tdtp) || Number(g.c2_tdtp) || Number(g.c1_tdtp));
+      if (v1 > 0 && (hasRaw1 || Number(g.diem_ktcm) > 0)) {
+        u.v1 += v1;
+        u.s1 += hasRaw1 ? (5*(Number(g.c5_ktcm)||0) + 4*(Number(g.c4_ktcm)||0) + 3*(Number(g.c3_ktcm)||0) + 2*(Number(g.c2_ktcm)||0) + 1*(Number(g.c1_ktcm)||0)) : (Number(g.diem_ktcm) * v1);
+      }
+      if (v2 > 0 && (hasRaw2 || Number(g.diem_knsp) > 0)) {
+        u.v2 += v2;
+        u.s2 += hasRaw2 ? (5*(Number(g.c5_knsp)||0) + 4*(Number(g.c4_knsp)||0) + 3*(Number(g.c3_knsp)||0) + 2*(Number(g.c2_knsp)||0) + 1*(Number(g.c1_knsp)||0)) : (Number(g.diem_knsp) * v2);
+      }
+      if (v3 > 0 && (hasRaw3 || Number(g.diem_tdtp) > 0)) {
+        u.v3 += v3;
+        u.s3 += hasRaw3 ? (5*(Number(g.c5_tdtp)||0) + 4*(Number(g.c4_tdtp)||0) + 3*(Number(g.c3_tdtp)||0) + 2*(Number(g.c2_tdtp)||0) + 1*(Number(g.c1_tdtp)||0)) : (Number(g.diem_tdtp) * v3);
+      }
       if (vTb > 0 && Number(g.diem_tb) > 0) { u.vTb += vTb; u.sTb += Number(g.diem_tb) * vTb; }
     });
 
     return Array.from(unitMap.values()).map(u => {
       let totHours = 0;
       u.teachingUnits.forEach(h => { totHours += h; });
-      const sc1 = u.v1 > 0 ? Number((u.s1 / u.v1).toFixed(2)) : 0;
-      const sc2 = u.v2 > 0 ? Number((u.s2 / u.v2).toFixed(2)) : 0;
-      const sc3 = u.v3 > 0 ? Number((u.s3 / u.v3).toFixed(2)) : 0;
+      const rawSc1 = u.v1 > 0 ? u.s1 / u.v1 : 0;
+      const rawSc2 = u.v2 > 0 ? u.s2 / u.v2 : 0;
+      const rawSc3 = u.v3 > 0 ? u.s3 / u.v3 : 0;
+      const sc1 = u.v1 > 0 ? Number(rawSc1.toFixed(2)) : 0;
+      const sc2 = u.v2 > 0 ? Number(rawSc2.toFixed(2)) : 0;
+      const sc3 = u.v3 > 0 ? Number(rawSc3.toFixed(2)) : 0;
       let cSum = 0; let cCount = 0;
-      if (sc1 > 0) { cSum += sc1; cCount++; }
-      if (sc2 > 0) { cSum += sc2; cCount++; }
-      if (sc3 > 0) { cSum += sc3; cCount++; }
+      if (rawSc1 > 0) { cSum += rawSc1; cCount++; }
+      if (rawSc2 > 0) { cSum += rawSc2; cCount++; }
+      if (rawSc3 > 0) { cSum += rawSc3; cCount++; }
       const scAll = cCount > 0 ? Number((cSum / cCount).toFixed(2)) : (u.vTb > 0 ? Number((u.sTb / u.vTb).toFixed(2)) : 0);
 
       return {
@@ -9997,18 +10012,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const votes = resolveSurveyVotesCount(votesFromPpht, votesFromNddt, votesFromCsvc, votesFromDgc, votesFromGvMax);
     const responseRate = hvThucTeTotal > 0 ? Math.min(100, Number(((votes / hvThucTeTotal) * 100).toFixed(1))) : 0;
 
+    const evalAll = [...pphtMatches, ...nddtMatches, ...csvcMatches, ...dgcMatches, ...gvMatches];
+    const evalWithDate = evalAll.find(x => x && (x.ngay_bd || x.ngay_bd_raw || x.ngay_kt || x.ngay_kt_raw)) || {};
+    const evalWithMeta = evalAll.find(x => x && (x.ten_ct_full || x.ten_ct || x.chuong_trinh)) || evalWithDate;
+    const resolvedStartDate = baseClass.ngay_bd || baseClass.ngay_bd_raw || (matchingPrimary[0] ? matchingPrimary[0].ngay_bd : '') || evalWithDate.ngay_bd || evalWithDate.ngay_bd_raw || '';
+    const resolvedEndDate = baseClass.ngay_kt || baseClass.ngay_kt_raw || (matchingPrimary[0] ? matchingPrimary[0].ngay_kt : '') || evalWithDate.ngay_kt || evalWithDate.ngay_kt_raw || resolvedStartDate || '';
+    const resolvedLoc = (combinedLocation === 'Trường ĐT&BDNV' && evalWithMeta.dia_diem) ? evalWithMeta.dia_diem : combinedLocation;
+
     return {
       classCode: canonicalCode,
-      programCode: baseClass.ma_ct || canonicalCode.split('/')[0] || '',
-      className: baseClass.ten_ct || baseClass.ten_lop || canonicalCode,
+      programCode: baseClass.ma_ct || evalWithMeta.chuong_trinh || canonicalCode.split('/')[0] || '',
+      className: baseClass.ten_ct || baseClass.ten_lop || evalWithMeta.ten_ct_full || evalWithMeta.ten_ct || canonicalCode,
       format: finalFormat,
       isMultiFormat: isMultiFormat,
-      startDate: baseClass.ngay_bd || (matchingPrimary[0] ? matchingPrimary[0].ngay_bd : ''),
-      endDate: baseClass.ngay_kt || (matchingPrimary[0] ? matchingPrimary[0].ngay_kt : ''),
-      location: combinedLocation,
+      startDate: resolvedStartDate,
+      endDate: resolvedEndDate,
+      location: resolvedLoc,
       directLocation: directLocation,
       onlineLocation: onlineLocation,
-      cbql: baseClass.cbql || baseClass.can_bo_ql || (matchingPrimary[0] ? matchingPrimary[0].can_bo_ql : ''),
+      cbql: baseClass.cbql || baseClass.can_bo_ql || (matchingPrimary[0] ? matchingPrimary[0].can_bo_ql : '') || evalWithMeta.cbql || '',
       hvKh: hvKhTotal,
       directHvKh: directHvKh,
       onlineHvKh: onlineHvKh,

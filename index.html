@@ -19,7 +19,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <!-- Dashboard Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=9669_v58">
+  <link rel="stylesheet" href="styles.css?v=9669_v59">
 </head>
 
 <body>
@@ -114,7 +114,8 @@
 
   <!-- MOBILE FILTER BOTTOM SHEET CONTAINER -->
   <div id="mobileFilterSheetOverlay" class="mobile-sheet-overlay" aria-hidden="true">
-    <div id="mobileFilterSheetPanel" class="mobile-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="mobileFilterSheetTitle">
+    <div id="mobileFilterSheetPanel" class="mobile-sheet-panel" role="dialog" aria-modal="true"
+      aria-labelledby="mobileFilterSheetTitle">
       <div class="mobile-sheet-handle" aria-hidden="true"></div>
       <div class="mobile-sheet-header">
         <div class="mobile-sheet-title-wrap">
@@ -142,7 +143,8 @@
 
   <!-- MOBILE TABLE COLUMN SELECTOR BOTTOM SHEET -->
   <div id="mobileColSheetOverlay" class="mobile-sheet-overlay" aria-hidden="true">
-    <div id="mobileColSheetPanel" class="mobile-sheet-panel mobile-col-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="mobileColSheetTitle">
+    <div id="mobileColSheetPanel" class="mobile-sheet-panel mobile-col-sheet-panel" role="dialog" aria-modal="true"
+      aria-labelledby="mobileColSheetTitle">
       <div class="mobile-sheet-handle" aria-hidden="true"></div>
       <div class="mobile-sheet-header">
         <div class="mobile-sheet-title-wrap">
@@ -173,7 +175,8 @@
     <!-- APP HEADER (Matching User Screenshot) -->
     <header class="app-header">
       <div class="mobile-header-left">
-        <button type="button" id="btnMobileMenuOpen" class="mobile-menu-trigger" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="mobileNavDrawer">
+        <button type="button" id="btnMobileMenuOpen" class="mobile-menu-trigger" aria-label="Mở menu điều hướng"
+          aria-expanded="false" aria-controls="mobileNavDrawer">
           <i class="fa-solid fa-bars"></i>
         </button>
         <div class="brand-title">
@@ -182,7 +185,9 @@
           </div>
           <div class="brand-text">
             <h1 class="brand-org-name">TRƯỜNG ĐÀO TẠO CÁN BỘ AGRIBANK</h1>
-            <div class="brand-dash-title"><span class="dot-green"></span> <span class="brand-dash-full">DASHBOARD QUẢN LÝ ĐÀO TẠO</span><span class="brand-dash-short" id="mobileHeaderModuleLabel">Tình hình lớp học</span></div>
+            <div class="brand-dash-title"><span class="dot-green"></span> <span class="brand-dash-full">DASHBOARD QUẢN
+                LÝ ĐÀO TẠO</span><span class="brand-dash-short" id="mobileHeaderModuleLabel">Tình hình lớp học</span>
+            </div>
           </div>
         </div>
       </div>
@@ -204,25 +209,32 @@
 
     <!-- SCREEN NAVIGATION TABS -->
     <nav class="screen-tabs-bar">
-      <button type="button" class="screen-tab active" id="tabClassStatus" data-screen="screenClassStatus" onclick="if(window.switchScreen) window.switchScreen('screenClassStatus')">
+      <button type="button" class="screen-tab active" id="tabClassStatus" data-screen="screenClassStatus"
+        onclick="if(window.switchScreen) window.switchScreen('screenClassStatus')">
         <i class="fa-solid fa-graduation-cap"></i> Tình hình lớp học
       </button>
-      <button type="button" class="screen-tab" id="tabContentEval" data-screen="screenContentEval" onclick="if(window.switchScreen) window.switchScreen('screenContentEval')">
+      <button type="button" class="screen-tab" id="tabContentEval" data-screen="screenContentEval"
+        onclick="if(window.switchScreen) window.switchScreen('screenContentEval')">
         <i class="fa-solid fa-book-open"></i> Nội dung đào tạo
       </button>
-      <button type="button" class="screen-tab" id="tabPphtdt" data-screen="screenPphtdt" onclick="if(window.switchScreen) window.switchScreen('screenPphtdt')">
+      <button type="button" class="screen-tab" id="tabPphtdt" data-screen="screenPphtdt"
+        onclick="if(window.switchScreen) window.switchScreen('screenPphtdt')">
         <i class="fa-solid fa-chalkboard-user"></i> Phương pháp & Hình thức
       </button>
-      <button type="button" class="screen-tab" id="tabCsvc" data-screen="screenCsvc" onclick="if(window.switchScreen) window.switchScreen('screenCsvc')">
+      <button type="button" class="screen-tab" id="tabCsvc" data-screen="screenCsvc"
+        onclick="if(window.switchScreen) window.switchScreen('screenCsvc')">
         <i class="fa-solid fa-building-circle-check"></i> Tổ chức & CSVC
       </button>
-      <button type="button" class="screen-tab" id="tabGv" data-screen="screenGv" onclick="if(window.switchScreen) window.switchScreen('screenGv')">
+      <button type="button" class="screen-tab" id="tabGv" data-screen="screenGv"
+        onclick="if(window.switchScreen) window.switchScreen('screenGv')">
         <i class="fa-solid fa-user-tie"></i> Đánh giá Giảng viên
       </button>
-      <button type="button" class="screen-tab" id="tabDgc" data-screen="screenDgc" onclick="if(window.switchScreen) window.switchScreen('screenDgc')">
+      <button type="button" class="screen-tab" id="tabDgc" data-screen="screenDgc"
+        onclick="if(window.switchScreen) window.switchScreen('screenDgc')">
         <i class="fa-solid fa-clipboard-check"></i> Đánh giá chung
       </button>
-      <button type="button" class="screen-tab" id="tabGeneralReport" data-screen="screenGeneralReport" onclick="if(window.switchScreen) window.switchScreen('screenGeneralReport')">
+      <button type="button" class="screen-tab" id="tabGeneralReport" data-screen="screenGeneralReport"
+        onclick="if(window.switchScreen) window.switchScreen('screenGeneralReport')">
         <i class="fa-solid fa-file-invoice"></i> Báo cáo chung
       </button>
     </nav>
@@ -231,227 +243,231 @@
     <main id="screenClassStatus" class="screen-content active">
       <!-- TIME INTELLIGENCE SLICER BAR -->
       <section class="slicer-card">
-      <div class="slicer-header">
-        <div class="slicer-title">
-          <i class="fa-solid fa-filter"></i>
-          <span>BỘ LỌC THỜI GIAN</span>
-        </div>
-
-        <div class="header-actions">
-          <button id="btnToggleMobileFilter" class="btn btn-mobile-filter" title="Mở/Thu gọn bộ lọc nâng cao">
-            <i class="fa-solid fa-sliders"></i> <span>Lọc chi tiết</span> <i
-              class="fa-solid fa-chevron-down toggle-icon"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Date Range & Quick Preset Filter Pills -->
-      <div class="slicer-time-row">
-        <div class="date-range-inputs screen-date-range" title="Lọc theo Ngày kết thúc lớp (Từ ngày ≤ Ngày kết thúc ≤ Đến ngày)">
-          <div class="input-group">
-            <label for="startDate">TỪ</label>
-            <input type="date" id="startDate" value="2026-01-01">
+        <div class="slicer-header">
+          <div class="slicer-title">
+            <i class="fa-solid fa-filter"></i>
+            <span>BỘ LỌC THỜI GIAN</span>
           </div>
-          <span style="color: var(--text-muted); font-weight: 700;">—</span>
-          <div class="input-group">
-            <label for="endDate">ĐẾN</label>
-            <input type="date" id="endDate" value="2026-12-31">
-          </div>
-          <button type="button" id="btnApplyCustomDate" class="btn btn-primary btn-apply-date">
-            Áp dụng
-          </button>
-        </div>
 
-        <div class="preset-pills-wrapper">
-          <div class="preset-pills">
-            <span class="pill active" data-preset="today">Hôm nay</span>
-            <span class="pill" data-preset="all">Tất cả năm 2026</span>
-            <span class="pill" data-preset="q1">Quý 1 (T1-T3)</span>
-            <span class="pill" data-preset="q2">Quý 2 (T4-T6)</span>
-            <span class="pill" data-preset="q3">Quý 3 (T7-T9)</span>
-            <span class="pill" data-preset="q4">Quý 4 (T10-T12)</span>
-            <span class="pill" data-preset="completed">Đã diễn ra</span>
-            <span class="pill" data-preset="ongoing">Đang diễn ra</span>
-            <span class="pill" data-preset="upcoming">Sắp diễn ra</span>
+          <div class="header-actions">
+            <button id="btnToggleMobileFilter" class="btn btn-mobile-filter" title="Mở/Thu gọn bộ lọc nâng cao">
+              <i class="fa-solid fa-sliders"></i> <span>Lọc chi tiết</span> <i
+                class="fa-solid fa-chevron-down toggle-icon"></i>
+            </button>
           </div>
         </div>
-      </div>
 
-      <!-- Secondary Filters (Location, Format, Search) -->
-      <div class="secondary-filters" id="secondaryFiltersPanel">
-        <select id="filterLocation" class="filter-select">
-          <option value="">-- Tất cả Địa điểm --</option>
-        </select>
+        <!-- Date Range & Quick Preset Filter Pills -->
+        <div class="slicer-time-row">
+          <div class="date-range-inputs screen-date-range"
+            title="Lọc theo Ngày kết thúc lớp (Từ ngày ≤ Ngày kết thúc ≤ Đến ngày)">
+            <div class="input-group">
+              <label for="startDate">TỪ</label>
+              <input type="date" id="startDate" value="2026-01-01">
+            </div>
+            <span style="color: var(--text-muted); font-weight: 700;">—</span>
+            <div class="input-group">
+              <label for="endDate">ĐẾN</label>
+              <input type="date" id="endDate" value="2026-12-31">
+            </div>
+            <button type="button" id="btnApplyCustomDate" class="btn btn-primary btn-apply-date">
+              Áp dụng
+            </button>
+          </div>
 
-        <select id="filterFormat" class="filter-select">
-          <option value="">-- Tất cả Hình thức --</option>
-        </select>
-
-        <select id="filterProgramType" class="filter-select">
-          <option value="">-- Tất cả Loại chương trình --</option>
-        </select>
-
-        <div class="search-box">
-          <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" id="searchInput" placeholder="Tìm theo Mã lớp, Tên lớp, Cán bộ QL...">
-        </div>
-      </div>
-    </section>
-
-    <!-- 5 KPI METRICS GRID (Matching User Screenshot) -->
-    <section class="kpi-grid-5">
-      <!-- KPI 1: Số lượng Chương trình -->
-      <div class="kpi-card-light">
-        <div class="kpi-card-top">
-          <span class="kpi-label-light">SỐ LƯỢNG CHƯƠNG TRÌNH</span>
-          <div class="kpi-icon-circle"><i class="fa-solid fa-book-bookmark"></i></div>
-        </div>
-        <div class="kpi-val-light" id="kpiProgramCount">9</div>
-      </div>
-
-      <!-- KPI 2: Số lớp học -->
-      <div class="kpi-card-light">
-        <div class="kpi-card-top">
-          <span class="kpi-label-light">SỐ LỚP HỌC</span>
-          <div class="kpi-icon-circle"><i class="fa-solid fa-border-all"></i></div>
-        </div>
-        <div class="kpi-val-light" id="kpiClassCount">11</div>
-      </div>
-
-      <!-- KPI 3: HV Kế hoạch -->
-      <div class="kpi-card-light">
-        <div class="kpi-card-top">
-          <span class="kpi-label-light">HV KẾ HOẠCH</span>
-          <div class="kpi-icon-circle"><i class="fa-solid fa-user-group"></i></div>
-        </div>
-        <div class="kpi-val-light" id="kpiPlannedHV">1.054</div>
-      </div>
-
-      <!-- KPI 4: HV Thực tế -->
-      <div class="kpi-card-light">
-        <div class="kpi-card-top">
-          <span class="kpi-label-light">HV THỰC TẾ</span>
-          <div class="kpi-icon-circle"><i class="fa-solid fa-graduation-cap"></i></div>
-        </div>
-        <div class="kpi-val-light" id="kpiActualHV">709</div>
-      </div>
-
-      <!-- KPI 5: Tỉ lệ HV Tham dự (Gauge Visual) -->
-      <div class="kpi-card-light kpi-gauge-card">
-        <div class="kpi-card-top">
-          <span class="kpi-label-light">TỈ LỆ HV THAM DỰ</span>
-          <div class="kpi-icon-circle" style="background: #ECFDF5; color: #059669;">
-            <i class="fa-solid fa-chart-pie"></i>
+          <div class="preset-pills-wrapper">
+            <div class="preset-pills">
+              <span class="pill active" data-preset="today">Hôm nay</span>
+              <span class="pill" data-preset="all">Tất cả năm 2026</span>
+              <span class="pill" data-preset="q1">Quý 1 (T1-T3)</span>
+              <span class="pill" data-preset="q2">Quý 2 (T4-T6)</span>
+              <span class="pill" data-preset="q3">Quý 3 (T7-T9)</span>
+              <span class="pill" data-preset="q4">Quý 4 (T10-T12)</span>
+              <span class="pill" data-preset="completed">Đã diễn ra</span>
+              <span class="pill" data-preset="ongoing">Đang diễn ra</span>
+              <span class="pill" data-preset="upcoming">Sắp diễn ra</span>
+            </div>
           </div>
         </div>
-        <div class="gauge-wrapper">
-          <canvas id="gaugeAttendanceChart"></canvas>
-          <div class="gauge-center-content">
-            <div class="gauge-val"><span id="kpiAttendanceRate">67.3</span> %</div>
-            <div class="gauge-subtext">Thực tế / Kế hoạch</div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- CHARTS SECTION (Matching User Screenshot) -->
-    <section class="charts-grid">
-      <!-- Visual 1: SO SÁNH HỌC VIÊN KẾ HOẠCH & THỰC TẾ THEO LỚP (Scrollable) -->
-      <div class="chart-card chart-col-8">
-        <div class="chart-header">
-          <div class="chart-title-group">
-            <h3 style="font-size: 1.1rem;"><i class="fa-regular fa-calendar"
-                style="color: var(--brand-crimson); margin-right: 0.4rem;"></i> SO SÁNH HỌC VIÊN KẾ HOẠCH & THỰC TẾ THEO
-              LỚP</h3>
-          </div>
-        </div>
-        <div class="chart-scroll-wrapper" id="classChartScrollWrapper">
-          <div class="chart-scroll-inner" id="classChartScrollInner">
-            <canvas id="classAttendanceChart"></canvas>
-          </div>
-        </div>
-      </div>
+        <!-- Secondary Filters (Location, Format, Search) -->
+        <div class="secondary-filters" id="secondaryFiltersPanel">
+          <select id="filterLocation" class="filter-select">
+            <option value="">-- Tất cả Địa điểm --</option>
+          </select>
 
-      <!-- Visual 3: TỈ LỆ THAM DỰ THEO CHƯƠNG TRÌNH (Progress Bars matching user screenshot) -->
-      <div class="chart-card chart-col-4">
-        <div class="chart-header">
-          <div class="chart-title-group">
-            <h3 style="font-size: 1.1rem; color: #059669; font-weight: 800;">
-              <i class="fa-solid fa-graduation-cap" style="color: #059669; margin-right: 0.4rem;"></i> TỈ LỆ THAM DỰ
-              THEO CHƯƠNG TRÌNH
+          <select id="filterFormat" class="filter-select">
+            <option value="">-- Tất cả Hình thức --</option>
+          </select>
+
+          <select id="filterProgramType" class="filter-select">
+            <option value="">-- Tất cả Loại chương trình --</option>
+          </select>
+
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Tìm theo Mã lớp, Tên lớp, Cán bộ QL...">
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 KPI METRICS GRID (Matching User Screenshot) -->
+      <section class="kpi-grid-5">
+        <!-- KPI 1: Số lượng Chương trình -->
+        <div class="kpi-card-light">
+          <div class="kpi-card-top">
+            <span class="kpi-label-light">SỐ LƯỢNG CHƯƠNG TRÌNH</span>
+            <div class="kpi-icon-circle"><i class="fa-solid fa-book-bookmark"></i></div>
+          </div>
+          <div class="kpi-val-light" id="kpiProgramCount">9</div>
+        </div>
+
+        <!-- KPI 2: Số lớp học -->
+        <div class="kpi-card-light">
+          <div class="kpi-card-top">
+            <span class="kpi-label-light">SỐ LỚP HỌC</span>
+            <div class="kpi-icon-circle"><i class="fa-solid fa-border-all"></i></div>
+          </div>
+          <div class="kpi-val-light" id="kpiClassCount">11</div>
+        </div>
+
+        <!-- KPI 3: HV Kế hoạch -->
+        <div class="kpi-card-light">
+          <div class="kpi-card-top">
+            <span class="kpi-label-light">HV KẾ HOẠCH</span>
+            <div class="kpi-icon-circle"><i class="fa-solid fa-user-group"></i></div>
+          </div>
+          <div class="kpi-val-light" id="kpiPlannedHV">1.054</div>
+        </div>
+
+        <!-- KPI 4: HV Thực tế -->
+        <div class="kpi-card-light">
+          <div class="kpi-card-top">
+            <span class="kpi-label-light">HV THỰC TẾ</span>
+            <div class="kpi-icon-circle"><i class="fa-solid fa-graduation-cap"></i></div>
+          </div>
+          <div class="kpi-val-light" id="kpiActualHV">709</div>
+        </div>
+
+        <!-- KPI 5: Tỉ lệ HV Tham dự (Gauge Visual) -->
+        <div class="kpi-card-light kpi-gauge-card">
+          <div class="kpi-card-top">
+            <span class="kpi-label-light">TỈ LỆ HV THAM DỰ</span>
+            <div class="kpi-icon-circle" style="background: #ECFDF5; color: #059669;">
+              <i class="fa-solid fa-chart-pie"></i>
+            </div>
+          </div>
+          <div class="gauge-wrapper">
+            <canvas id="gaugeAttendanceChart"></canvas>
+            <div class="gauge-center-content">
+              <div class="gauge-val"><span id="kpiAttendanceRate">67.3</span> %</div>
+              <div class="gauge-subtext">Thực tế / Kế hoạch</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHARTS SECTION (Matching User Screenshot) -->
+      <section class="charts-grid">
+        <!-- Visual 1: SO SÁNH HỌC VIÊN KẾ HOẠCH & THỰC TẾ THEO LỚP (Scrollable) -->
+        <div class="chart-card chart-col-8">
+          <div class="chart-header">
+            <div class="chart-title-group">
+              <h3 style="font-size: 1.1rem;"><i class="fa-regular fa-calendar"
+                  style="color: var(--brand-crimson); margin-right: 0.4rem;"></i> SO SÁNH HỌC VIÊN KẾ HOẠCH & THỰC TẾ
+                THEO
+                LỚP</h3>
+            </div>
+          </div>
+          <div class="chart-scroll-wrapper" id="classChartScrollWrapper">
+            <div class="chart-scroll-inner" id="classChartScrollInner">
+              <canvas id="classAttendanceChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual 3: TỈ LỆ THAM DỰ THEO CHƯƠNG TRÌNH (Progress Bars matching user screenshot) -->
+        <div class="chart-card chart-col-4">
+          <div class="chart-header">
+            <div class="chart-title-group">
+              <h3 style="font-size: 1.1rem; color: #059669; font-weight: 800;">
+                <i class="fa-solid fa-graduation-cap" style="color: #059669; margin-right: 0.4rem;"></i> TỈ LỆ THAM DỰ
+                THEO CHƯƠNG TRÌNH
+              </h3>
+            </div>
+          </div>
+          <div class="program-progress-list" id="programAttendanceList">
+            <!-- Dynamic progress bars rendered by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- DATA TABLE SECTION -->
+      <section class="table-card">
+        <div class="table-header">
+          <div class="table-title">
+            <h3><i class="fa-solid fa-table-list" style="color: var(--brand-crimson);"></i> DANH SÁCH LỚP HỌC CHI TIẾT
             </h3>
           </div>
+          <div class="table-info-badge">
+            Hiển thị <span id="tableFilteredCount">0</span> / <span id="tableTotalCount">0</span> bản ghi
+          </div>
         </div>
-        <div class="program-progress-list" id="programAttendanceList">
-          <!-- Dynamic progress bars rendered by JS -->
+
+        <div class="scroll-hint-mobile">
+          <i class="fa-solid fa-arrows-left-right"></i> Vuốt ngang để xem đầy đủ cột ➔
         </div>
-      </div>
-    </section>
 
-    <!-- DATA TABLE SECTION -->
-    <section class="table-card">
-      <div class="table-header">
-        <div class="table-title">
-          <h3><i class="fa-solid fa-table-list" style="color: var(--brand-crimson);"></i> DANH SÁCH LỚP HỌC CHI TIẾT
-          </h3>
+        <!-- Table container (Scroll Mode) -->
+        <div class="table-wrapper">
+          <table id="classesTable">
+            <thead>
+              <tr>
+                <th data-sort="ma_lop">MÃ LỚP / TÊN CHƯƠNG TRÌNH <i class="fa-solid fa-sort"></i></th>
+                <th data-sort="hinh_thuc_hoc">HÌNH THỨC ĐÀO TẠO <i class="fa-solid fa-sort"></i></th>
+                <th data-sort="dia_diem">ĐỊA ĐIỂM / THỜI GIAN <i class="fa-solid fa-sort"></i></th>
+                <th data-sort="hv_kh" style="text-align: center;">HV KẾ HOẠCH <i class="fa-solid fa-sort"></i></th>
+                <th data-sort="hv_thuc_te" style="text-align: center;">HV THỰC TẾ <i class="fa-solid fa-sort"></i></th>
+                <th data-sort="rate" style="text-align: center;">TỈ LỆ <i class="fa-solid fa-sort"></i></th>
+                <th data-sort="can_bo_ql">QUẢN LÝ <i class="fa-solid fa-sort"></i></th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
         </div>
-        <div class="table-info-badge">
-          Hiển thị <span id="tableFilteredCount">0</span> / <span id="tableTotalCount">0</span> bản ghi
+
+        <!-- Table Scroll Footer Status Bar -->
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.75rem; font-size: 0.85rem; color: var(--text-secondary); border-top: 1px solid var(--border-color); margin-top: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+          <span style="font-weight: 600;"><i class="fa-solid fa-list-check"
+              style="color: #059669; margin-right: 0.4rem;"></i> Đang hiển thị toàn bộ <strong><span
+                id="scrollModeTotalCount">0</span></strong> dòng dữ liệu trong kỳ chọn</span>
+          <span
+            style="font-size: 0.8rem; color: var(--brand-crimson); font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;"><i
+              class="fa-solid fa-arrow-down-long"></i> Cuộn chuột xuống để xem tất cả</span>
         </div>
-      </div>
-
-      <div class="scroll-hint-mobile">
-        <i class="fa-solid fa-arrows-left-right"></i> Vuốt ngang để xem đầy đủ cột ➔
-      </div>
-
-      <!-- Table container (Scroll Mode) -->
-      <div class="table-wrapper">
-        <table id="classesTable">
-          <thead>
-            <tr>
-              <th data-sort="ma_lop">MÃ LỚP / TÊN CHƯƠNG TRÌNH <i class="fa-solid fa-sort"></i></th>
-              <th data-sort="hinh_thuc_hoc">HÌNH THỨC ĐÀO TẠO <i class="fa-solid fa-sort"></i></th>
-              <th data-sort="dia_diem">ĐỊA ĐIỂM / THỜI GIAN <i class="fa-solid fa-sort"></i></th>
-              <th data-sort="hv_kh" style="text-align: center;">HV KẾ HOẠCH <i class="fa-solid fa-sort"></i></th>
-              <th data-sort="hv_thuc_te" style="text-align: center;">HV THỰC TẾ <i class="fa-solid fa-sort"></i></th>
-              <th data-sort="rate" style="text-align: center;">TỈ LỆ <i class="fa-solid fa-sort"></i></th>
-              <th data-sort="can_bo_ql">QUẢN LÝ <i class="fa-solid fa-sort"></i></th>
-            </tr>
-          </thead>
-          <tbody id="tableBody">
-            <!-- Rendered dynamically -->
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Table Scroll Footer Status Bar -->
-      <div
-        style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.75rem; font-size: 0.85rem; color: var(--text-secondary); border-top: 1px solid var(--border-color); margin-top: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
-        <span style="font-weight: 600;"><i class="fa-solid fa-list-check"
-            style="color: #059669; margin-right: 0.4rem;"></i> Đang hiển thị toàn bộ <strong><span
-              id="scrollModeTotalCount">0</span></strong> dòng dữ liệu trong kỳ chọn</span>
-        <span
-          style="font-size: 0.8rem; color: var(--brand-crimson); font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;"><i
-            class="fa-solid fa-arrow-down-long"></i> Cuộn chuột xuống để xem tất cả</span>
-      </div>
-    </section>
+      </section>
     </main>
 
     <!-- SCREEN 2: NỘI DUNG ĐÀO TẠO (PHÂN HỆ 3) -->
     <main id="screenContentEval" class="screen-content">
-            <!-- BOOKMARK CHUYỂN ĐỔI MẪU KHẢO SÁT (MẪU MỚI / MẪU CŨ) -->
+      <!-- BOOKMARK CHUYỂN ĐỔI MẪU KHẢO SÁT (MẪU MỚI / MẪU CŨ) -->
       <div class="nddt-bookmark-bar">
         <div class="nddt-bookmark-title">
           <i class="fa-solid fa-bookmark" style="color: var(--brand-primary); font-size: 0.95rem;"></i>
           <span>BOOKMARK MẪU KHẢO SÁT:</span>
         </div>
         <div class="nddt-bookmark-group">
-          <button type="button" class="bookmark-btn active" id="bmNddtNew" data-template="new" title="Mẫu đánh giá nội dung hiện hành (115 lớp)">
+          <button type="button" class="bookmark-btn active" id="bmNddtNew" data-template="new"
+            title="Mẫu đánh giá nội dung hiện hành (115 lớp)">
             <i class="fa-solid fa-file-circle-check"></i>
             <span>Mẫu mới (Hiện hành)</span>
             <span class="bm-count-pill" id="bmCountNew">115 lớp</span>
           </button>
-          <button type="button" class="bookmark-btn" id="bmNddtOld" data-template="old" title="Mẫu đánh giá nội dung cũ (127 lớp)">
+          <button type="button" class="bookmark-btn" id="bmNddtOld" data-template="old"
+            title="Mẫu đánh giá nội dung cũ (127 lớp)">
             <i class="fa-solid fa-clock-rotate-left"></i>
             <span>Mẫu cũ</span>
             <span class="bm-count-pill" id="bmCountOld">127 lớp</span>
@@ -468,13 +484,18 @@
           </div>
 
           <div class="header-actions" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-            <button id="btnExportNddtExcel" class="btn" style="color: #0F5132; border-color: #0F5132; font-size: 0.82rem; padding: 0.45rem 0.85rem;" title="Xuất dữ liệu Excel">
+            <button id="btnExportNddtExcel" class="btn"
+              style="color: #0F5132; border-color: #0F5132; font-size: 0.82rem; padding: 0.45rem 0.85rem;"
+              title="Xuất dữ liệu Excel">
               <i class="fa-solid fa-file-excel"></i> <span>Xuất Excel</span>
             </button>
-            <button id="btnExportNddtCsv" class="btn" style="color: var(--brand-primary); border-color: var(--brand-primary); font-size: 0.82rem; padding: 0.45rem 0.85rem;" title="Xuất dữ liệu CSV">
+            <button id="btnExportNddtCsv" class="btn"
+              style="color: var(--brand-primary); border-color: var(--brand-primary); font-size: 0.82rem; padding: 0.45rem 0.85rem;"
+              title="Xuất dữ liệu CSV">
               <i class="fa-solid fa-file-csv"></i> <span>Xuất CSV</span>
             </button>
-            <button id="btnResetNddtFilters" class="btn" style="font-size: 0.82rem; padding: 0.45rem 0.85rem;" title="Đặt lại toàn bộ bộ lọc">
+            <button id="btnResetNddtFilters" class="btn" style="font-size: 0.82rem; padding: 0.45rem 0.85rem;"
+              title="Đặt lại toàn bộ bộ lọc">
               <i class="fa-solid fa-rotate-left"></i> <span>Đặt lại</span>
             </button>
           </div>
@@ -482,7 +503,8 @@
 
         <!-- Date Range & Quick Preset Filter Pills -->
         <div class="slicer-time-row">
-          <div class="date-range-inputs screen-date-range" title="Lọc theo Ngày kết thúc lớp (Từ ngày ≤ Ngày kết thúc ≤ Đến ngày)">
+          <div class="date-range-inputs screen-date-range"
+            title="Lọc theo Ngày kết thúc lớp (Từ ngày ≤ Ngày kết thúc ≤ Đến ngày)">
             <div class="input-group">
               <label for="nddtStartDate">TỪ</label>
               <input type="date" id="nddtStartDate">
@@ -549,7 +571,8 @@
             <div class="kpi-icon-circle"><i class="fa-solid fa-chalkboard-user"></i></div>
           </div>
           <div class="kpi-val-light" id="kpiNddtClassCount">0</div>
-          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Lớp học có phiếu hợp lệ</div>
+          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Lớp học có
+            phiếu hợp lệ</div>
         </div>
 
         <!-- KPI 2: Số chương trình -->
@@ -559,7 +582,8 @@
             <div class="kpi-icon-circle"><i class="fa-solid fa-layer-group"></i></div>
           </div>
           <div class="kpi-val-light" id="kpiNddtProgramCount">0</div>
-          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Chương trình đào tạo</div>
+          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Chương
+            trình đào tạo</div>
         </div>
 
         <!-- KPI 3: Tổng số phiếu phản hồi -->
@@ -569,7 +593,8 @@
             <div class="kpi-icon-circle"><i class="fa-solid fa-square-poll-vertical"></i></div>
           </div>
           <div class="kpi-val-light" id="kpiNddtTotalVotes">0</div>
-          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Lượt học viên đánh giá</div>
+          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Lượt học
+            viên đánh giá</div>
         </div>
 
         <!-- KPI 4: Điểm TB Nội dung đào tạo -->
@@ -584,7 +609,8 @@
             <div class="kpi-val-light" id="kpiNddtAvgScore" style="color: var(--brand-primary);">0.00</div>
             <span style="font-size: 0.95rem; font-weight: 700; color: var(--text-muted);">/ 4.0</span>
           </div>
-          <div id="kpiNddtScoreRatingBadge" class="kpi-subtext" style="font-size: 0.78rem; font-weight: 700; color: #0F5132; margin-top: 0.35rem;">
+          <div id="kpiNddtScoreRatingBadge" class="kpi-subtext"
+            style="font-size: 0.78rem; font-weight: 700; color: #0F5132; margin-top: 0.35rem;">
             Đánh giá chung: Rất tốt
           </div>
         </div>
@@ -601,7 +627,8 @@
             <div class="kpi-val-light" id="kpiNddtPosRate" style="color: #0F5132;">0.0</div>
             <span style="font-size: 1rem; font-weight: 700; color: #0F5132;">%</span>
           </div>
-          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Phiếu Tốt (4) & Khá (3)</div>
+          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Phiếu Tốt
+            (4) & Khá (3)</div>
         </div>
 
         <!-- KPI 6: Điểm 3 Tiêu chí cốt lõi -->
@@ -612,15 +639,18 @@
           </div>
           <div class="criteria-kpi-list">
             <div class="criteria-kpi-item">
-              <span class="crit-name" id="kpiCrit1Label" title="Phù hợp vị trí công việc & mục tiêu">1. Phù hợp vị trí:</span>
+              <span class="crit-name" id="kpiCrit1Label" title="Phù hợp vị trí công việc & mục tiêu">1. Phù hợp vị
+                trí:</span>
               <strong id="kpiCrit1Score" class="crit-val">0.00</strong>
             </div>
             <div class="criteria-kpi-item">
-              <span class="crit-name" id="kpiCrit2Label" title="Tính thực tiễn sát yêu cầu công việc">2. Tính thực tiễn:</span>
+              <span class="crit-name" id="kpiCrit2Label" title="Tính thực tiễn sát yêu cầu công việc">2. Tính thực
+                tiễn:</span>
               <strong id="kpiCrit2Score" class="crit-val">0.00</strong>
             </div>
             <div class="criteria-kpi-item">
-              <span class="crit-name" id="kpiCrit3Label" title="Khả năng áp dụng vào thực tế">3. Khả năng áp dụng:</span>
+              <span class="crit-name" id="kpiCrit3Label" title="Khả năng áp dụng vào thực tế">3. Khả năng áp
+                dụng:</span>
               <strong id="kpiCrit3Score" class="crit-val">0.00</strong>
             </div>
           </div>
@@ -649,7 +679,8 @@
 
         <!-- Visual 2: SO SÁNH ĐIỂM ĐÁNH GIÁ NỘI DUNG (BIỂU ĐỒ ĐƯỜNG 3 TIÊU CHÍ - SCROLL NGANG) -->
         <div class="chart-card chart-col-7">
-          <div class="chart-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+          <div class="chart-header"
+            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
             <div class="chart-title-group">
               <h3 style="font-size: 1.05rem; font-weight: 800; color: #1E5E47;">
                 <i class="fa-solid fa-chart-line" style="margin-right: 0.4rem; color: #1E5E47;"></i>
@@ -659,12 +690,15 @@
                 Xu hướng điểm 3 tiêu chí cốt lõi của tất cả các chương trình đào tạo
               </p>
             </div>
-            <div class="scroll-chart-hint" style="font-size: 0.75rem; font-weight: 700; color: var(--brand-primary); background: #FFF1F2; padding: 0.2rem 0.6rem; border-radius: 12px; border: 1px solid #FECDD3; display: inline-flex; align-items: center; gap: 0.35rem;">
-              <i class="fa-solid fa-arrows-left-right"></i> Kéo ngang xem tất cả <strong id="nddtProgCountHint">0</strong> chương trình
+            <div class="scroll-chart-hint"
+              style="font-size: 0.75rem; font-weight: 700; color: var(--brand-primary); background: #FFF1F2; padding: 0.2rem 0.6rem; border-radius: 12px; border: 1px solid #FECDD3; display: inline-flex; align-items: center; gap: 0.35rem;">
+              <i class="fa-solid fa-arrows-left-right"></i> Kéo ngang xem tất cả <strong
+                id="nddtProgCountHint">0</strong> chương trình
             </div>
           </div>
           <div class="chart-scroll-outer" id="nddtComparisonScrollOuter">
-            <div class="chart-scroll-inner" id="nddtComparisonScrollInner" style="min-width: 100%; height: 290px; position: relative;">
+            <div class="chart-scroll-inner" id="nddtComparisonScrollInner"
+              style="min-width: 100%; height: 290px; position: relative;">
               <canvas id="nddtComparisonChart"></canvas>
             </div>
           </div>
@@ -690,21 +724,29 @@
         </div>
 
         <div class="table-wrapper">
-          </div>
+        </div>
         <div class="table-wrapper nddt-table-wrapper">
           <table id="nddtClassesTable">
             <thead>
               <tr>
                 <th style="width: 3.5%; text-align: center;">STT</th>
-                <th data-nddt-sort="ma_lop" style="width: 20.5%;">MÃ LỚP / CHƯƠNG TRÌNH <i class="fa-solid fa-sort"></i></th>
-                <th data-nddt-sort="hinh_thuc_hoc" style="width: 10.5%; text-align: center;">HÌNH THỨC <i class="fa-solid fa-sort"></i></th>
+                <th data-nddt-sort="ma_lop" style="width: 20.5%;">MÃ LỚP / CHƯƠNG TRÌNH <i class="fa-solid fa-sort"></i>
+                </th>
+                <th data-nddt-sort="hinh_thuc_hoc" style="width: 10.5%; text-align: center;">HÌNH THỨC <i
+                    class="fa-solid fa-sort"></i></th>
                 <th data-nddt-sort="ngay_bd" style="width: 12%;">THỜI GIAN & CBQL <i class="fa-solid fa-sort"></i></th>
-                <th data-nddt-sort="tong_phieu" style="width: 5.5%; text-align: center;" title="Tổng số phiếu đánh giá">PHIẾU <i class="fa-solid fa-sort"></i></th>
-                <th data-nddt-sort="c1_score" style="width: 8.5%; text-align: center;" id="thNddtCrit1" title="Tiêu chí 1">TC1: PHÙ HỢP <i class="fa-solid fa-sort"></i></th>
-                <th data-nddt-sort="c2_score" style="width: 8.5%; text-align: center;" id="thNddtCrit2" title="Tiêu chí 2">TC2: THỰC TIỄN <i class="fa-solid fa-sort"></i></th>
-                <th data-nddt-sort="c3_score" style="width: 8.5%; text-align: center;" id="thNddtCrit3" title="Tiêu chí 3">TC3: ÁP DỤNG <i class="fa-solid fa-sort"></i></th>
-                <th data-nddt-sort="diem_tb" style="width: 7%; text-align: center;" title="Điểm trung bình cộng 3 tiêu chí">ĐIỂM TB <i class="fa-solid fa-sort"></i></th>
-                <th data-nddt-sort="ty_le_tich_cuc" style="width: 7.5%; text-align: center;" title="Tỷ lệ đánh giá Tốt & Khá">% TÍCH CỰC <i class="fa-solid fa-sort"></i></th>
+                <th data-nddt-sort="tong_phieu" style="width: 5.5%; text-align: center;" title="Tổng số phiếu đánh giá">
+                  PHIẾU <i class="fa-solid fa-sort"></i></th>
+                <th data-nddt-sort="c1_score" style="width: 8.5%; text-align: center;" id="thNddtCrit1"
+                  title="Tiêu chí 1">TC1: PHÙ HỢP <i class="fa-solid fa-sort"></i></th>
+                <th data-nddt-sort="c2_score" style="width: 8.5%; text-align: center;" id="thNddtCrit2"
+                  title="Tiêu chí 2">TC2: THỰC TIỄN <i class="fa-solid fa-sort"></i></th>
+                <th data-nddt-sort="c3_score" style="width: 8.5%; text-align: center;" id="thNddtCrit3"
+                  title="Tiêu chí 3">TC3: ÁP DỤNG <i class="fa-solid fa-sort"></i></th>
+                <th data-nddt-sort="diem_tb" style="width: 7%; text-align: center;"
+                  title="Điểm trung bình cộng 3 tiêu chí">ĐIỂM TB <i class="fa-solid fa-sort"></i></th>
+                <th data-nddt-sort="ty_le_tich_cuc" style="width: 7.5%; text-align: center;"
+                  title="Tỷ lệ đánh giá Tốt & Khá">% TÍCH CỰC <i class="fa-solid fa-sort"></i></th>
                 <th style="width: 8%; text-align: center;">CHI TIẾT</th>
               </tr>
             </thead>
@@ -715,13 +757,16 @@
         </div>
 
         <!-- Table Footer Status Bar -->
-        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.75rem; font-size: 0.85rem; color: var(--text-secondary); border-top: 1px solid var(--border-color); margin-top: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.75rem; font-size: 0.85rem; color: var(--text-secondary); border-top: 1px solid var(--border-color); margin-top: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
           <span style="font-weight: 600;">
             <i class="fa-solid fa-list-check" style="color: #0F5132; margin-right: 0.4rem;"></i>
             Đang hiển thị <strong id="nddtTableStatusCount">0</strong> lớp học có đánh giá nội dung
           </span>
-          <span style="font-size: 0.8rem; color: var(--brand-primary); font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;">
-            <i class="fa-solid fa-arrow-down-long"></i> Bấm "Chi tiết" tại từng dòng để xem phân rã số phiếu và tỷ lệ từng mức
+          <span
+            style="font-size: 0.8rem; color: var(--brand-primary); font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;">
+            <i class="fa-solid fa-arrow-down-long"></i> Bấm "Chi tiết" tại từng dòng để xem phân rã số phiếu và tỷ lệ
+            từng mức
           </span>
         </div>
       </section>
@@ -739,13 +784,18 @@
           </div>
 
           <div class="header-actions" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-            <button id="btnExportPphtdtExcel" class="btn" style="color: #0F5132; border-color: #0F5132; font-size: 0.82rem; padding: 0.45rem 0.85rem;" title="Xuất dữ liệu Excel">
+            <button id="btnExportPphtdtExcel" class="btn"
+              style="color: #0F5132; border-color: #0F5132; font-size: 0.82rem; padding: 0.45rem 0.85rem;"
+              title="Xuất dữ liệu Excel">
               <i class="fa-solid fa-file-excel"></i> <span>Xuất Excel</span>
             </button>
-            <button id="btnExportPphtdtCsv" class="btn" style="color: var(--brand-primary); border-color: var(--brand-primary); font-size: 0.82rem; padding: 0.45rem 0.85rem;" title="Xuất dữ liệu CSV">
+            <button id="btnExportPphtdtCsv" class="btn"
+              style="color: var(--brand-primary); border-color: var(--brand-primary); font-size: 0.82rem; padding: 0.45rem 0.85rem;"
+              title="Xuất dữ liệu CSV">
               <i class="fa-solid fa-file-csv"></i> <span>Xuất CSV</span>
             </button>
-            <button id="btnResetPphtdtFilters" class="btn" style="font-size: 0.82rem; padding: 0.45rem 0.85rem;" title="Đặt lại toàn bộ bộ lọc">
+            <button id="btnResetPphtdtFilters" class="btn" style="font-size: 0.82rem; padding: 0.45rem 0.85rem;"
+              title="Đặt lại toàn bộ bộ lọc">
               <i class="fa-solid fa-rotate-left"></i> <span>Đặt lại</span>
             </button>
           </div>
@@ -753,7 +803,8 @@
 
         <!-- Date Range & Quick Preset Filter Pills -->
         <div class="slicer-time-row">
-          <div class="date-range-inputs screen-date-range" title="Lọc theo Ngày kết thúc lớp (Từ ngày ≤ Ngày kết thúc ≤ Đến ngày)">
+          <div class="date-range-inputs screen-date-range"
+            title="Lọc theo Ngày kết thúc lớp (Từ ngày ≤ Ngày kết thúc ≤ Đến ngày)">
             <div class="input-group">
               <label for="pphtdtStartDate">TỪ</label>
               <input type="date" id="pphtdtStartDate">
@@ -820,7 +871,8 @@
             <div class="kpi-icon-circle"><i class="fa-solid fa-chalkboard-user"></i></div>
           </div>
           <div class="kpi-val-light" id="kpiPphtdtClassCount">0</div>
-          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Lớp học có phiếu hợp lệ</div>
+          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Lớp học có
+            phiếu hợp lệ</div>
         </div>
 
         <!-- KPI 2: Số chương trình -->
@@ -830,7 +882,8 @@
             <div class="kpi-icon-circle"><i class="fa-solid fa-layer-group"></i></div>
           </div>
           <div class="kpi-val-light" id="kpiPphtdtProgramCount">0</div>
-          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Chương trình đào tạo</div>
+          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Chương
+            trình đào tạo</div>
         </div>
 
         <!-- KPI 3: Tổng số phiếu phản hồi -->
@@ -840,7 +893,8 @@
             <div class="kpi-icon-circle"><i class="fa-solid fa-square-poll-vertical"></i></div>
           </div>
           <div class="kpi-val-light" id="kpiPphtdtTotalVotes">0</div>
-          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Lượt học viên đánh giá</div>
+          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Lượt học
+            viên đánh giá</div>
         </div>
 
         <!-- KPI 4: Điểm TB Phương pháp & Hình thức -->
@@ -855,7 +909,8 @@
             <div class="kpi-val-light" id="kpiPphtdtAvgScore" style="color: var(--brand-primary);">0.00</div>
             <span style="font-size: 0.95rem; font-weight: 700; color: var(--text-muted);">/ 4.0</span>
           </div>
-          <div id="kpiPphtdtScoreRatingBadge" class="kpi-subtext" style="font-size: 0.78rem; font-weight: 700; color: #0F5132; margin-top: 0.35rem;">
+          <div id="kpiPphtdtScoreRatingBadge" class="kpi-subtext"
+            style="font-size: 0.78rem; font-weight: 700; color: #0F5132; margin-top: 0.35rem;">
             Đánh giá chung: Rất tốt
           </div>
         </div>
@@ -872,7 +927,8 @@
             <div class="kpi-val-light" id="kpiPphtdtPosRate" style="color: #0F5132;">0.0</div>
             <span style="font-size: 1rem; font-weight: 700; color: #0F5132;">%</span>
           </div>
-          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Phiếu Tốt (4) & Khá (3)</div>
+          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Phiếu Tốt
+            (4) & Khá (3)</div>
         </div>
 
         <!-- KPI 6: Điểm 2 Tiêu chí cốt lõi -->
@@ -883,11 +939,13 @@
           </div>
           <div class="criteria-kpi-list">
             <div class="criteria-kpi-item">
-              <span class="crit-name" id="kpiPphtdtCrit1Label" title="Hoạt động học tập, bài tập, thảo luận">1. Hoạt động học tập:</span>
+              <span class="crit-name" id="kpiPphtdtCrit1Label" title="Hoạt động học tập, bài tập, thảo luận">1. Hoạt
+                động học tập:</span>
               <strong id="kpiPphtdtCrit1Score" class="crit-val">0.00</strong>
             </div>
             <div class="criteria-kpi-item">
-              <span class="crit-name" id="kpiPphtdtCrit2Label" title="Tính phù hợp và hiệu quả của hình thức đào tạo">2. Hình thức đào tạo:</span>
+              <span class="crit-name" id="kpiPphtdtCrit2Label" title="Tính phù hợp và hiệu quả của hình thức đào tạo">2.
+                Hình thức đào tạo:</span>
               <strong id="kpiPphtdtCrit2Score" class="crit-val">0.00</strong>
             </div>
           </div>
@@ -916,7 +974,8 @@
 
         <!-- Visual 2: Multi-line Comparison Chart with Horizontal Drag Scroll (7 Columns - 58.3%) -->
         <div class="chart-card chart-col-7">
-          <div class="chart-header" style="flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center;">
+          <div class="chart-header"
+            style="flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center;">
             <div>
               <h3>
                 <i class="fa-solid fa-chart-line" style="color: #0F5132;"></i>
@@ -926,12 +985,15 @@
                 Xu hướng điểm 2 tiêu chí cốt lõi của tất cả các chương trình đào tạo
               </p>
             </div>
-            <div class="scroll-chart-hint" style="font-size: 0.75rem; font-weight: 700; color: var(--brand-primary); background: #FFF1F2; padding: 0.2rem 0.6rem; border-radius: 12px; border: 1px solid #FECDD3; display: inline-flex; align-items: center; gap: 0.35rem;">
-              <i class="fa-solid fa-arrows-left-right"></i> Kéo ngang xem tất cả <strong id="pphtdtProgCountHint">0</strong> chương trình
+            <div class="scroll-chart-hint"
+              style="font-size: 0.75rem; font-weight: 700; color: var(--brand-primary); background: #FFF1F2; padding: 0.2rem 0.6rem; border-radius: 12px; border: 1px solid #FECDD3; display: inline-flex; align-items: center; gap: 0.35rem;">
+              <i class="fa-solid fa-arrows-left-right"></i> Kéo ngang xem tất cả <strong
+                id="pphtdtProgCountHint">0</strong> chương trình
             </div>
           </div>
           <div class="chart-scroll-outer" id="pphtdtComparisonScrollOuter">
-            <div class="chart-scroll-inner" id="pphtdtComparisonScrollInner" style="min-width: 100%; height: 290px; position: relative;">
+            <div class="chart-scroll-inner" id="pphtdtComparisonScrollInner"
+              style="min-width: 100%; height: 290px; position: relative;">
               <canvas id="pphtdtComparisonChart"></canvas>
             </div>
           </div>
@@ -961,14 +1023,22 @@
             <thead>
               <tr>
                 <th style="width: 3.5%; text-align: center;">STT</th>
-                <th data-pphtdt-sort="ma_lop" style="width: 23%;">MÃ LỚP / CHƯƠNG TRÌNH <i class="fa-solid fa-sort"></i></th>
-                <th data-pphtdt-sort="hinh_thuc_hoc" style="width: 10.5%; text-align: center;">HÌNH THỨC <i class="fa-solid fa-sort"></i></th>
-                <th data-pphtdt-sort="ngay_bd" style="width: 13%;">THỜI GIAN & CBQL <i class="fa-solid fa-sort"></i></th>
-                <th data-pphtdt-sort="tong_phieu" style="width: 6%; text-align: center;" title="Tổng số phiếu đánh giá">PHIẾU <i class="fa-solid fa-sort"></i></th>
-                <th data-pphtdt-sort="c1_score" style="width: 10%; text-align: center;" id="thPphtdtCrit1" title="Tiêu chí 1: Hoạt động học tập">TC1: HOẠT ĐỘNG <i class="fa-solid fa-sort"></i></th>
-                <th data-pphtdt-sort="c2_score" style="width: 10%; text-align: center;" id="thPphtdtCrit2" title="Tiêu chí 2: Hình thức đào tạo">TC2: HÌNH THỨC <i class="fa-solid fa-sort"></i></th>
-                <th data-pphtdt-sort="diem_tb" style="width: 8%; text-align: center;" title="Điểm trung bình cộng 2 tiêu chí">ĐIỂM TB <i class="fa-solid fa-sort"></i></th>
-                <th data-pphtdt-sort="ty_le_tich_cuc" style="width: 8%; text-align: center;" title="Tỷ lệ đánh giá tích cực">TÍCH CỰC <i class="fa-solid fa-sort"></i></th>
+                <th data-pphtdt-sort="ma_lop" style="width: 23%;">MÃ LỚP / CHƯƠNG TRÌNH <i class="fa-solid fa-sort"></i>
+                </th>
+                <th data-pphtdt-sort="hinh_thuc_hoc" style="width: 10.5%; text-align: center;">HÌNH THỨC <i
+                    class="fa-solid fa-sort"></i></th>
+                <th data-pphtdt-sort="ngay_bd" style="width: 13%;">THỜI GIAN & CBQL <i class="fa-solid fa-sort"></i>
+                </th>
+                <th data-pphtdt-sort="tong_phieu" style="width: 6%; text-align: center;" title="Tổng số phiếu đánh giá">
+                  PHIẾU <i class="fa-solid fa-sort"></i></th>
+                <th data-pphtdt-sort="c1_score" style="width: 10%; text-align: center;" id="thPphtdtCrit1"
+                  title="Tiêu chí 1: Hoạt động học tập">TC1: HOẠT ĐỘNG <i class="fa-solid fa-sort"></i></th>
+                <th data-pphtdt-sort="c2_score" style="width: 10%; text-align: center;" id="thPphtdtCrit2"
+                  title="Tiêu chí 2: Hình thức đào tạo">TC2: HÌNH THỨC <i class="fa-solid fa-sort"></i></th>
+                <th data-pphtdt-sort="diem_tb" style="width: 8%; text-align: center;"
+                  title="Điểm trung bình cộng 2 tiêu chí">ĐIỂM TB <i class="fa-solid fa-sort"></i></th>
+                <th data-pphtdt-sort="ty_le_tich_cuc" style="width: 8%; text-align: center;"
+                  title="Tỷ lệ đánh giá tích cực">TÍCH CỰC <i class="fa-solid fa-sort"></i></th>
                 <th style="width: 8%; text-align: center;">CHI TIẾT</th>
               </tr>
             </thead>
@@ -978,12 +1048,15 @@
           </table>
         </div>
 
-        <div class="table-footer-status" style="display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1.25rem; background: #F8FAFC; border-top: 1px solid var(--border-color); flex-wrap: wrap; gap: 0.5rem;">
+        <div class="table-footer-status"
+          style="display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1.25rem; background: #F8FAFC; border-top: 1px solid var(--border-color); flex-wrap: wrap; gap: 0.5rem;">
           <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">
             Đang hiển thị <strong id="pphtdtTableStatusCount">0</strong> lớp học có đánh giá phương pháp & hình thức
           </span>
-          <span style="font-size: 0.8rem; color: var(--brand-primary); font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;">
-            <i class="fa-solid fa-arrow-down-long"></i> Bấm "Chi tiết" tại từng dòng để xem phân rã số phiếu và tỷ lệ từng mức
+          <span
+            style="font-size: 0.8rem; color: var(--brand-primary); font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;">
+            <i class="fa-solid fa-arrow-down-long"></i> Bấm "Chi tiết" tại từng dòng để xem phân rã số phiếu và tỷ lệ
+            từng mức
           </span>
         </div>
       </section>
@@ -1000,13 +1073,18 @@
           </div>
 
           <div class="header-actions" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-            <button id="btnExportCsvcExcel" class="btn" style="color: #0F5132; border-color: #0F5132; font-size: 0.82rem; padding: 0.45rem 0.85rem;" title="Xuất dữ liệu Excel">
+            <button id="btnExportCsvcExcel" class="btn"
+              style="color: #0F5132; border-color: #0F5132; font-size: 0.82rem; padding: 0.45rem 0.85rem;"
+              title="Xuất dữ liệu Excel">
               <i class="fa-solid fa-file-excel"></i> <span>Xuất Excel</span>
             </button>
-            <button id="btnExportCsvcCsv" class="btn" style="color: var(--brand-primary); border-color: var(--brand-primary); font-size: 0.82rem; padding: 0.45rem 0.85rem;" title="Xuất dữ liệu CSV">
+            <button id="btnExportCsvcCsv" class="btn"
+              style="color: var(--brand-primary); border-color: var(--brand-primary); font-size: 0.82rem; padding: 0.45rem 0.85rem;"
+              title="Xuất dữ liệu CSV">
               <i class="fa-solid fa-file-csv"></i> <span>Xuất CSV</span>
             </button>
-            <button id="btnResetCsvcFilters" class="btn" style="font-size: 0.82rem; padding: 0.45rem 0.85rem;" title="Đặt lại toàn bộ bộ lọc">
+            <button id="btnResetCsvcFilters" class="btn" style="font-size: 0.82rem; padding: 0.45rem 0.85rem;"
+              title="Đặt lại toàn bộ bộ lọc">
               <i class="fa-solid fa-rotate-left"></i> <span>Đặt lại</span>
             </button>
           </div>
@@ -1014,7 +1092,8 @@
 
         <!-- Date Range & Quick Preset Filter Pills -->
         <div class="slicer-time-row">
-          <div class="date-range-inputs screen-date-range" title="Lọc theo Ngày kết thúc lớp (Từ ngày ≤ Ngày kết thúc ≤ Đến ngày)">
+          <div class="date-range-inputs screen-date-range"
+            title="Lọc theo Ngày kết thúc lớp (Từ ngày ≤ Ngày kết thúc ≤ Đến ngày)">
             <div class="input-group">
               <label for="csvcStartDate">TỪ</label>
               <input type="date" id="csvcStartDate">
@@ -1085,17 +1164,20 @@
             <div class="kpi-icon-circle"><i class="fa-solid fa-chalkboard-user"></i></div>
           </div>
           <div class="kpi-val-light" id="kpiCsvcClassCount">0</div>
-          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Lớp học có phiếu hợp lệ</div>
+          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Lớp học có
+            phiếu hợp lệ</div>
         </div>
 
         <!-- KPI 2: Địa điểm tổ chức -->
         <div class="kpi-card-light">
           <div class="kpi-card-top">
             <span class="kpi-label-light">ĐỊA ĐIỂM TỔ CHỨC</span>
-            <div class="kpi-icon-circle" style="background: #F0FDF4; color: #16A34A;"><i class="fa-solid fa-location-dot"></i></div>
+            <div class="kpi-icon-circle" style="background: #F0FDF4; color: #16A34A;"><i
+                class="fa-solid fa-location-dot"></i></div>
           </div>
           <div class="kpi-val-light" id="kpiCsvcLocationCount">0</div>
-          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Cơ sở & địa bàn đào tạo</div>
+          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Cơ sở &
+            địa bàn đào tạo</div>
         </div>
 
         <!-- KPI 3: Tổng số phiếu phản hồi -->
@@ -1105,7 +1187,8 @@
             <div class="kpi-icon-circle"><i class="fa-solid fa-square-poll-vertical"></i></div>
           </div>
           <div class="kpi-val-light" id="kpiCsvcTotalVotes">0</div>
-          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Lượt học viên đánh giá</div>
+          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Lượt học
+            viên đánh giá</div>
         </div>
 
         <!-- KPI 4: Điểm TB Tổ chức & CSVC -->
@@ -1120,7 +1203,8 @@
             <div class="kpi-val-light" id="kpiCsvcAvgScore" style="color: var(--brand-primary);">0.00</div>
             <span style="font-size: 0.95rem; font-weight: 700; color: var(--text-muted);">/ 4.0</span>
           </div>
-          <div id="kpiCsvcScoreRatingBadge" class="kpi-subtext" style="font-size: 0.78rem; font-weight: 700; color: #0F5132; margin-top: 0.35rem;">
+          <div id="kpiCsvcScoreRatingBadge" class="kpi-subtext"
+            style="font-size: 0.78rem; font-weight: 700; color: #0F5132; margin-top: 0.35rem;">
             Đánh giá chung: Xuất sắc
           </div>
         </div>
@@ -1137,7 +1221,8 @@
             <div class="kpi-val-light" id="kpiCsvcPosRate" style="color: #0F5132;">0.0</div>
             <span style="font-size: 1rem; font-weight: 700; color: #0F5132;">%</span>
           </div>
-          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Phiếu Tốt (4) & Khá (3)</div>
+          <div class="kpi-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Phiếu Tốt
+            (4) & Khá (3)</div>
         </div>
 
         <!-- KPI 6: Điểm 3 Tiêu chí cốt lõi -->
@@ -1185,7 +1270,8 @@
 
         <!-- Visual 2: Comparative Chart with Toggle Location / Program (7 Columns - 58.3%) -->
         <div class="chart-card chart-col-7">
-          <div class="chart-header" style="flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center;">
+          <div class="chart-header"
+            style="flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center;">
             <div>
               <h3>
                 <i class="fa-solid fa-chart-bar" style="color: #0F5132;"></i>
@@ -1196,21 +1282,27 @@
               </p>
             </div>
             <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-              <div class="btn-group" style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #E2E8F0;">
-                <button type="button" id="btnCsvcToggleLoc" class="btn btn-sm active" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
+              <div class="btn-group"
+                style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #E2E8F0;">
+                <button type="button" id="btnCsvcToggleLoc" class="btn btn-sm active"
+                  style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
                   Theo Địa điểm
                 </button>
-                <button type="button" id="btnCsvcToggleProg" class="btn btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+                <button type="button" id="btnCsvcToggleProg" class="btn btn-sm"
+                  style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                   Theo Chương trình
                 </button>
               </div>
-              <div class="scroll-chart-hint" style="font-size: 0.75rem; font-weight: 700; color: var(--brand-primary); background: #FFF1F2; padding: 0.2rem 0.6rem; border-radius: 12px; border: 1px solid #FECDD3; display: inline-flex; align-items: center; gap: 0.35rem;">
-                <i class="fa-solid fa-arrows-left-right"></i> Kéo ngang xem tất cả <strong id="csvcScrollCountHint">26</strong> mục
+              <div class="scroll-chart-hint"
+                style="font-size: 0.75rem; font-weight: 700; color: var(--brand-primary); background: #FFF1F2; padding: 0.2rem 0.6rem; border-radius: 12px; border: 1px solid #FECDD3; display: inline-flex; align-items: center; gap: 0.35rem;">
+                <i class="fa-solid fa-arrows-left-right"></i> Kéo ngang xem tất cả <strong
+                  id="csvcScrollCountHint">26</strong> mục
               </div>
             </div>
           </div>
           <div class="chart-scroll-outer" id="csvcComparisonScrollOuter">
-            <div class="chart-scroll-inner" id="csvcComparisonScrollInner" style="min-width: 100%; height: 435px; position: relative;">
+            <div class="chart-scroll-inner" id="csvcComparisonScrollInner"
+              style="min-width: 100%; height: 435px; position: relative;">
               <canvas id="csvcComparisonChart"></canvas>
             </div>
           </div>
@@ -1240,15 +1332,22 @@
             <thead>
               <tr>
                 <th style="width: 3.5%; text-align: center;">STT</th>
-                <th data-csvc-sort="ma_lop" style="width: 21%;">MÃ LỚP / CHƯƠNG TRÌNH <i class="fa-solid fa-sort"></i></th>
+                <th data-csvc-sort="ma_lop" style="width: 21%;">MÃ LỚP / CHƯƠNG TRÌNH <i class="fa-solid fa-sort"></i>
+                </th>
                 <th data-csvc-sort="dia_diem" style="width: 12.5%;">ĐỊA ĐIỂM <i class="fa-solid fa-sort"></i></th>
-                <th data-csvc-sort="hinh_thuc_hoc" style="width: 11%; text-align: center;">HÌNH THỨC <i class="fa-solid fa-sort"></i></th>
+                <th data-csvc-sort="hinh_thuc_hoc" style="width: 11%; text-align: center;">HÌNH THỨC <i
+                    class="fa-solid fa-sort"></i></th>
                 <th data-csvc-sort="ngay_bd" style="width: 12%;">THỜI GIAN & CBQL <i class="fa-solid fa-sort"></i></th>
-                <th data-csvc-sort="tong_phieu" style="width: 5%; text-align: center;" title="Tổng số phiếu đánh giá">PHIẾU <i class="fa-solid fa-sort"></i></th>
-                <th data-csvc-sort="cttc_score" style="width: 7%; text-align: center;" title="Tiêu chí 1: Công tác tổ chức">TỔ CHỨC <i class="fa-solid fa-sort"></i></th>
-                <th data-csvc-sort="csvc_score" style="width: 7%; text-align: center;" title="Tiêu chí 2: Cơ sở vật chất">CSVC <i class="fa-solid fa-sort"></i></th>
-                <th data-csvc-sort="hc_score" style="width: 7%; text-align: center;" title="Tiêu chí 3: Công tác hậu cần (ăn, nghỉ, phục vụ)">HẬU CẦN <i class="fa-solid fa-sort"></i></th>
-                <th data-csvc-sort="diem_tb" style="width: 7%; text-align: center;" title="Điểm trung bình chung các tiêu chí">ĐIỂM TB <i class="fa-solid fa-sort"></i></th>
+                <th data-csvc-sort="tong_phieu" style="width: 5%; text-align: center;" title="Tổng số phiếu đánh giá">
+                  PHIẾU <i class="fa-solid fa-sort"></i></th>
+                <th data-csvc-sort="cttc_score" style="width: 7%; text-align: center;"
+                  title="Tiêu chí 1: Công tác tổ chức">TỔ CHỨC <i class="fa-solid fa-sort"></i></th>
+                <th data-csvc-sort="csvc_score" style="width: 7%; text-align: center;"
+                  title="Tiêu chí 2: Cơ sở vật chất">CSVC <i class="fa-solid fa-sort"></i></th>
+                <th data-csvc-sort="hc_score" style="width: 7%; text-align: center;"
+                  title="Tiêu chí 3: Công tác hậu cần (ăn, nghỉ, phục vụ)">HẬU CẦN <i class="fa-solid fa-sort"></i></th>
+                <th data-csvc-sort="diem_tb" style="width: 7%; text-align: center;"
+                  title="Điểm trung bình chung các tiêu chí">ĐIỂM TB <i class="fa-solid fa-sort"></i></th>
                 <th style="width: 7%; text-align: center;">CHI TIẾT</th>
               </tr>
             </thead>
@@ -1258,18 +1357,21 @@
           </table>
         </div>
 
-        <div class="table-footer-status" style="display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1.25rem; background: #F8FAFC; border-top: 1px solid var(--border-color); flex-wrap: wrap; gap: 0.5rem;">
+        <div class="table-footer-status"
+          style="display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1.25rem; background: #F8FAFC; border-top: 1px solid var(--border-color); flex-wrap: wrap; gap: 0.5rem;">
           <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">
             Đang hiển thị <strong id="csvcTableStatusCount">0</strong> lớp học có đánh giá tổ chức & CSVC
           </span>
-          <span style="font-size: 0.8rem; color: var(--brand-primary); font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;">
-            <i class="fa-solid fa-arrow-down-long"></i> Bấm "Chi tiết" tại từng dòng để xem phân rã số phiếu và tỷ lệ từng mức
+          <span
+            style="font-size: 0.8rem; color: var(--brand-primary); font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;">
+            <i class="fa-solid fa-arrow-down-long"></i> Bấm "Chi tiết" tại từng dòng để xem phân rã số phiếu và tỷ lệ
+            từng mức
           </span>
         </div>
       </section>
     </main>
 
-    
+
     <!-- SCREEN 5: ĐÁNH GIÁ GIẢNG VIÊN -->
     <main id="screenGv" class="screen-content">
       <!-- TIME INTELLIGENCE & MULTI-DIMENSIONAL SLICER BAR -->
@@ -1283,7 +1385,8 @@
 
         <!-- Date Range & Quick Presets Row -->
         <div class="slicer-time-row" style="margin-bottom: 0.6rem;">
-          <div class="date-range-inputs screen-date-range" title="Lọc theo Ngày kết thúc lớp (Từ ngày ≤ Ngày kết thúc ≤ Đến ngày)">
+          <div class="date-range-inputs screen-date-range"
+            title="Lọc theo Ngày kết thúc lớp (Từ ngày ≤ Ngày kết thúc ≤ Đến ngày)">
             <div class="input-group">
               <label for="gvStartDate">TỪ</label>
               <input type="date" id="gvStartDate">
@@ -1377,14 +1480,19 @@
           </div>
 
           <!-- Action Buttons -->
-          <div class="selector-item actions-cell" style="display: flex; align-items: flex-end; gap: 0.5rem; justify-content: flex-end;">
-            <button type="button" id="btnResetGvFilter" class="btn btn-secondary" title="Đặt lại toàn bộ bộ lọc" style="font-size: 0.8rem; padding: 0.5rem 0.85rem;">
+          <div class="selector-item actions-cell"
+            style="display: flex; align-items: flex-end; gap: 0.5rem; justify-content: flex-end;">
+            <button type="button" id="btnResetGvFilter" class="btn btn-secondary" title="Đặt lại toàn bộ bộ lọc"
+              style="font-size: 0.8rem; padding: 0.5rem 0.85rem;">
               <i class="fa-solid fa-rotate-left"></i> Đặt lại
             </button>
-            <button type="button" id="btnExportGvCsv" class="btn btn-export" title="Xuất dữ liệu danh sách giảng viên ra CSV" style="font-size: 0.8rem; padding: 0.5rem 0.85rem;">
+            <button type="button" id="btnExportGvCsv" class="btn btn-export"
+              title="Xuất dữ liệu danh sách giảng viên ra CSV" style="font-size: 0.8rem; padding: 0.5rem 0.85rem;">
               <i class="fa-solid fa-file-csv"></i> Xuất CSV
             </button>
-            <button type="button" id="btnExportGvExcel" class="btn btn-export" title="Xuất báo cáo đánh giá giảng viên ra Excel" style="font-size: 0.8rem; padding: 0.5rem 0.85rem; background: #0F5132; color: white;">
+            <button type="button" id="btnExportGvExcel" class="btn btn-export"
+              title="Xuất báo cáo đánh giá giảng viên ra Excel"
+              style="font-size: 0.8rem; padding: 0.5rem 0.85rem; background: #0F5132; color: white;">
               <i class="fa-solid fa-file-excel"></i> Xuất Excel
             </button>
           </div>
@@ -1443,7 +1551,8 @@
             <div class="kpi-val-light" id="kpiGvAvgScore" style="color: var(--brand-primary);">0.00</div>
             <span style="font-size: 0.95rem; font-weight: 700; color: var(--text-muted);">/ 5.0</span>
           </div>
-          <div id="kpiGvScoreRatingBadge" class="kpi-subtext" style="font-size: 0.78rem; font-weight: 700; color: #0F5132; margin-top: 0.35rem;">
+          <div id="kpiGvScoreRatingBadge" class="kpi-subtext"
+            style="font-size: 0.78rem; font-weight: 700; color: #0F5132; margin-top: 0.35rem;">
             Đánh giá chung: Xuất sắc
           </div>
         </div>
@@ -1510,7 +1619,8 @@
 
         <!-- Visual 2: Đánh giá giảng viên (8 Columns - 66.7%) -->
         <div class="chart-card chart-col-8">
-          <div class="chart-header" style="flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center;">
+          <div class="chart-header"
+            style="flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center;">
             <div>
               <h3>
                 <i class="fa-solid fa-chart-line" style="color: var(--brand-primary);"></i>
@@ -1522,31 +1632,42 @@
             </div>
             <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
               <!-- Slicer đối tượng: Giảng viên / Đơn vị -->
-              <div class="btn-group" style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #E2E8F0;">
-                <button type="button" id="btnGvToggleLecturer" class="btn btn-sm active" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
+              <div class="btn-group"
+                style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #E2E8F0;">
+                <button type="button" id="btnGvToggleLecturer" class="btn btn-sm active"
+                  style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
                   <i class="fa-solid fa-user-tie"></i> Theo Giảng viên
                 </button>
-                <button type="button" id="btnGvToggleUnit" class="btn btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+                <button type="button" id="btnGvToggleUnit" class="btn btn-sm"
+                  style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                   <i class="fa-solid fa-building-columns"></i> Theo Đơn vị / Nguồn
                 </button>
               </div>
 
               <!-- Slicer con: Tiêu chí lọc Top -->
-              <div class="btn-group gv-rank-slicer" style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #CBD5E1;">
-                <button type="button" id="btnGvRankGpa" class="btn btn-sm active" data-gv-rank="gpa" title="Lọc theo Top Điểm GPA cao nhất" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
+              <div class="btn-group gv-rank-slicer"
+                style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #CBD5E1;">
+                <button type="button" id="btnGvRankGpa" class="btn btn-sm active" data-gv-rank="gpa"
+                  title="Lọc theo Top Điểm GPA cao nhất"
+                  style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
                   <i class="fa-solid fa-star" style="color: #FBBF24;"></i> Top Điểm GPA
                 </button>
-                <button type="button" id="btnGvRankClasses" class="btn btn-sm" data-gv-rank="classes" title="Lọc theo Top Số lớp giảng dạy" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+                <button type="button" id="btnGvRankClasses" class="btn btn-sm" data-gv-rank="classes"
+                  title="Lọc theo Top Số lớp giảng dạy"
+                  style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                   <i class="fa-solid fa-chalkboard-user" style="color: #0284C7;"></i> Top Số lớp
                 </button>
-                <button type="button" id="btnGvRankHours" class="btn btn-sm" data-gv-rank="hours" title="Lọc theo Top Số tiết giảng dạy" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+                <button type="button" id="btnGvRankHours" class="btn btn-sm" data-gv-rank="hours"
+                  title="Lọc theo Top Số tiết giảng dạy"
+                  style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                   <i class="fa-solid fa-clock" style="color: #059669;"></i> Top Số tiết
                 </button>
               </div>
 
               <!-- Slicer giới hạn số lượng Top -->
               <div style="display: inline-flex; align-items: center; gap: 0.25rem;">
-                <select id="selectGvTopLimit" class="form-select form-select-sm" title="Chọn số lượng hiển thị" style="font-size: 0.75rem; padding: 0.22rem 0.45rem; border-radius: 6px; border: 1px solid #CBD5E1; background: white; font-weight: 700; color: #1E293B; cursor: pointer;">
+                <select id="selectGvTopLimit" class="form-select form-select-sm" title="Chọn số lượng hiển thị"
+                  style="font-size: 0.75rem; padding: 0.22rem 0.45rem; border-radius: 6px; border: 1px solid #CBD5E1; background: white; font-weight: 700; color: #1E293B; cursor: pointer;">
                   <option value="15" selected>Top 15</option>
                   <option value="10">Top 10</option>
                   <option value="20">Top 20</option>
@@ -1555,13 +1676,16 @@
                 </select>
               </div>
 
-              <div class="scroll-chart-hint" style="font-size: 0.75rem; font-weight: 700; color: var(--brand-primary); background: #FFF1F2; padding: 0.2rem 0.6rem; border-radius: 12px; border: 1px solid #FECDD3; display: inline-flex; align-items: center; gap: 0.35rem;">
-                <i class="fa-solid fa-arrows-left-right"></i> <span id="gvScrollHintText">Hiển thị <strong id="gvScrollCountHint">0</strong> mục</span>
+              <div class="scroll-chart-hint"
+                style="font-size: 0.75rem; font-weight: 700; color: var(--brand-primary); background: #FFF1F2; padding: 0.2rem 0.6rem; border-radius: 12px; border: 1px solid #FECDD3; display: inline-flex; align-items: center; gap: 0.35rem;">
+                <i class="fa-solid fa-arrows-left-right"></i> <span id="gvScrollHintText">Hiển thị <strong
+                    id="gvScrollCountHint">0</strong> mục</span>
               </div>
             </div>
           </div>
           <div class="chart-scroll-outer" id="gvComparisonScrollOuter">
-            <div class="chart-scroll-inner" id="gvComparisonScrollInner" style="min-width: 100%; height: 450px; position: relative;">
+            <div class="chart-scroll-inner" id="gvComparisonScrollInner"
+              style="min-width: 100%; height: 450px; position: relative;">
               <canvas id="gvComparisonChart"></canvas>
             </div>
           </div>
@@ -1593,15 +1717,25 @@
                 <th style="width: 3.5%; text-align: center;">STT</th>
                 <th data-gv-sort="ten_gv" style="width: 15%;">GIẢNG VIÊN <i class="fa-solid fa-sort"></i></th>
                 <th data-gv-sort="don_vi" style="width: 13%;">NGUỒN & ĐƠN VỊ <i class="fa-solid fa-sort"></i></th>
-                <th data-gv-sort="ma_lop" style="width: 18%;">MÃ LỚP / CHƯƠNG TRÌNH <i class="fa-solid fa-sort"></i></th>
-                <th data-gv-sort="hinh_thuc_hoc" style="width: 10%; text-align: center;">HÌNH THỨC <i class="fa-solid fa-sort"></i></th>
-                <th data-gv-sort="ngay_bd" style="width: 9%; text-align: center;">THỜI GIAN <i class="fa-solid fa-sort"></i></th>
-                <th data-gv-sort="so_tiet" style="width: 4.5%; text-align: center;" title="Số tiết giảng dạy">TIẾT <i class="fa-solid fa-sort"></i></th>
-                <th data-gv-sort="tong_phieu" style="width: 4.5%; text-align: center;" title="Số phiếu phản hồi">PHIẾU <i class="fa-solid fa-sort"></i></th>
-                <th data-gv-sort="diem_ktcm" style="width: 6.5%; text-align: center;" title="Tiêu chí 1: Kiến thức chuyên môn">KTCM <i class="fa-solid fa-sort"></i></th>
-                <th data-gv-sort="diem_knsp" style="width: 6.5%; text-align: center;" title="Tiêu chí 2: Kỹ năng sư phạm">KNSP <i class="fa-solid fa-sort"></i></th>
-                <th data-gv-sort="diem_tdtp" style="width: 6.5%; text-align: center;" title="Tiêu chí 3: Thái độ, tác phong">TDTP <i class="fa-solid fa-sort"></i></th>
-                <th data-gv-sort="diem_tb" style="width: 7.5%; text-align: center;" title="Điểm trung bình cộng 3 tiêu chí">ĐIỂM TB <i class="fa-solid fa-sort"></i></th>
+                <th data-gv-sort="ma_lop" style="width: 18%;">MÃ LỚP / CHƯƠNG TRÌNH <i class="fa-solid fa-sort"></i>
+                </th>
+                <th data-gv-sort="hinh_thuc_hoc" style="width: 10%; text-align: center;">HÌNH THỨC <i
+                    class="fa-solid fa-sort"></i></th>
+                <th data-gv-sort="ngay_bd" style="width: 9%; text-align: center;">THỜI GIAN <i
+                    class="fa-solid fa-sort"></i></th>
+                <th data-gv-sort="so_tiet" style="width: 4.5%; text-align: center;" title="Số tiết giảng dạy">TIẾT <i
+                    class="fa-solid fa-sort"></i></th>
+                <th data-gv-sort="tong_phieu" style="width: 4.5%; text-align: center;" title="Số phiếu phản hồi">PHIẾU
+                  <i class="fa-solid fa-sort"></i>
+                </th>
+                <th data-gv-sort="diem_ktcm" style="width: 6.5%; text-align: center;"
+                  title="Tiêu chí 1: Kiến thức chuyên môn">KTCM <i class="fa-solid fa-sort"></i></th>
+                <th data-gv-sort="diem_knsp" style="width: 6.5%; text-align: center;"
+                  title="Tiêu chí 2: Kỹ năng sư phạm">KNSP <i class="fa-solid fa-sort"></i></th>
+                <th data-gv-sort="diem_tdtp" style="width: 6.5%; text-align: center;"
+                  title="Tiêu chí 3: Thái độ, tác phong">TDTP <i class="fa-solid fa-sort"></i></th>
+                <th data-gv-sort="diem_tb" style="width: 7.5%; text-align: center;"
+                  title="Điểm trung bình cộng 3 tiêu chí">ĐIỂM TB <i class="fa-solid fa-sort"></i></th>
                 <th style="width: 5.5%; text-align: center;">CHI TIẾT</th>
               </tr>
             </thead>
@@ -1617,15 +1751,21 @@
     <main id="screenDgc" class="screen-content">
       <!-- TIME FILTER & SLICER SECTION -->
       <section class="filter-panel" style="margin-bottom: 1.25rem;">
-        <div class="filter-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div class="filter-header"
+          style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
           <div style="display: flex; align-items: center; gap: 0.5rem;">
             <i class="fa-solid fa-filter" style="color: var(--brand-primary); font-size: 1.1rem;"></i>
             <span style="font-weight: 700; font-size: 0.95rem; color: #1E293B;">BỘ LỌC TỰ ĐÁNH GIÁ CUỐI KHÓA</span>
-            <span class="badge" style="background: #E0F2FE; color: #0284C7; font-weight: 600; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px;">Sheet: ĐGC</span>
+            <span class="badge"
+              style="background: #E0F2FE; color: #0284C7; font-weight: 600; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px;">Sheet:
+              ĐGC</span>
           </div>
           <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <span id="dgcFilterCountSummary" style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Hiển thị: 0/0 lớp</span>
-            <button type="button" id="btnSyncDgcGoogleSheet" class="btn" style="font-size: 0.75rem; padding: 0.3rem 0.65rem; background: #ECFDF5; color: #0F5132; border: 1px solid #A7F3D0; border-radius: 6px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;" title="Đồng bộ trực tiếp từ Google Sheet ĐGC">
+            <span id="dgcFilterCountSummary"
+              style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Hiển thị: 0/0 lớp</span>
+            <button type="button" id="btnSyncDgcGoogleSheet" class="btn"
+              style="font-size: 0.75rem; padding: 0.3rem 0.65rem; background: #ECFDF5; color: #0F5132; border: 1px solid #A7F3D0; border-radius: 6px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;"
+              title="Đồng bộ trực tiếp từ Google Sheet ĐGC">
               <i class="fa-solid fa-cloud-arrow-down"></i> Đồng bộ GG Sheet
             </button>
           </div>
@@ -1633,7 +1773,8 @@
 
         <!-- Date Range & Date Presets -->
         <div class="slicer-time-row" style="margin-bottom: 0.85rem;">
-          <div class="date-range-inputs screen-date-range" title="Lọc theo Ngày kết thúc lớp (Từ ngày ≤ Ngày kết thúc ≤ Đến ngày)">
+          <div class="date-range-inputs screen-date-range"
+            title="Lọc theo Ngày kết thúc lớp (Từ ngày ≤ Ngày kết thúc ≤ Đến ngày)">
             <div class="input-group">
               <label for="dgcStartDate">TỪ</label>
               <input type="date" id="dgcStartDate">
@@ -1665,7 +1806,8 @@
         </div>
 
         <!-- Selectors Row -->
-        <div class="filter-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; align-items: end;">
+        <div class="filter-grid"
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; align-items: end;">
           <!-- Program Select -->
           <div class="selector-item">
             <label for="filterDgcProgram"><i class="fa-solid fa-graduation-cap"></i> Chương trình</label>
@@ -1692,7 +1834,8 @@
 
           <!-- Rating Level Dropdown -->
           <div class="selector-item">
-            <label for="filterDgcRatingLevel"><i class="fa-solid fa-star-half-stroke"></i> Mức đánh giá (Điểm TB)</label>
+            <label for="filterDgcRatingLevel"><i class="fa-solid fa-star-half-stroke"></i> Mức đánh giá (Điểm
+              TB)</label>
             <select id="filterDgcRatingLevel">
               <option value="">Tất cả mức</option>
               <option value="high">Xuất sắc / Rất rõ rệt (≥ 4.50)</option>
@@ -1709,14 +1852,19 @@
           </div>
 
           <!-- Action Buttons -->
-          <div class="selector-item actions-cell" style="display: flex; align-items: flex-end; gap: 0.5rem; justify-content: flex-end;">
-            <button type="button" id="btnResetDgcFilter" class="btn btn-secondary" title="Đặt lại toàn bộ bộ lọc" style="font-size: 0.8rem; padding: 0.5rem 0.85rem;">
+          <div class="selector-item actions-cell"
+            style="display: flex; align-items: flex-end; gap: 0.5rem; justify-content: flex-end;">
+            <button type="button" id="btnResetDgcFilter" class="btn btn-secondary" title="Đặt lại toàn bộ bộ lọc"
+              style="font-size: 0.8rem; padding: 0.5rem 0.85rem;">
               <i class="fa-solid fa-rotate-left"></i> Đặt lại
             </button>
-            <button type="button" id="btnExportDgcCsv" class="btn btn-export" title="Xuất dữ liệu Đánh giá chung ra CSV" style="font-size: 0.8rem; padding: 0.5rem 0.85rem;">
+            <button type="button" id="btnExportDgcCsv" class="btn btn-export" title="Xuất dữ liệu Đánh giá chung ra CSV"
+              style="font-size: 0.8rem; padding: 0.5rem 0.85rem;">
               <i class="fa-solid fa-file-csv"></i> Xuất CSV
             </button>
-            <button type="button" id="btnExportDgcExcel" class="btn btn-export" title="Xuất báo cáo Đánh giá chung ra Excel" style="font-size: 0.8rem; padding: 0.5rem 0.85rem; background: #0F5132; color: white;">
+            <button type="button" id="btnExportDgcExcel" class="btn btn-export"
+              title="Xuất báo cáo Đánh giá chung ra Excel"
+              style="font-size: 0.8rem; padding: 0.5rem 0.85rem; background: #0F5132; color: white;">
               <i class="fa-solid fa-file-excel"></i> Xuất Excel
             </button>
           </div>
@@ -1765,7 +1913,8 @@
             <div class="kpi-val-light" id="kpiDgcParticipationRate" style="color: #0F5132;">0.0</div>
             <span style="font-size: 1rem; font-weight: 700; color: #0F5132;">%</span>
           </div>
-          <div class="kpi-subtext" id="kpiDgcParticipationSubtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">
+          <div class="kpi-subtext" id="kpiDgcParticipationSubtext"
+            style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">
             So với học viên thực tế
           </div>
         </div>
@@ -1782,7 +1931,8 @@
             <div class="kpi-val-light" id="kpiDgcScoreKt" style="color: #1D4ED8;">0.00</div>
             <span style="font-size: 0.95rem; font-weight: 700; color: var(--text-muted);">/ 5.0</span>
           </div>
-          <div id="kpiDgcPosRateKtBadge" class="kpi-subtext" style="font-size: 0.78rem; font-weight: 700; color: #0F5132; margin-top: 0.35rem;">
+          <div id="kpiDgcPosRateKtBadge" class="kpi-subtext"
+            style="font-size: 0.78rem; font-weight: 700; color: #0F5132; margin-top: 0.35rem;">
             Tích cực (Mức 4-5): 0.0%
           </div>
         </div>
@@ -1799,7 +1949,8 @@
             <div class="kpi-val-light" id="kpiDgcScoreKn" style="color: #059669;">0.00</div>
             <span style="font-size: 0.95rem; font-weight: 700; color: var(--text-muted);">/ 5.0</span>
           </div>
-          <div id="kpiDgcPosRateKnBadge" class="kpi-subtext" style="font-size: 0.78rem; font-weight: 700; color: #0F5132; margin-top: 0.35rem;">
+          <div id="kpiDgcPosRateKnBadge" class="kpi-subtext"
+            style="font-size: 0.78rem; font-weight: 700; color: #0F5132; margin-top: 0.35rem;">
             Tích cực (Mức 4-5): 0.0%
           </div>
         </div>
@@ -1816,7 +1967,8 @@
             <div class="kpi-val-light" id="kpiDgcAvgScore" style="color: var(--brand-primary);">0.00</div>
             <span style="font-size: 0.95rem; font-weight: 700; color: var(--text-muted);">/ 5.0</span>
           </div>
-          <div id="kpiDgcRatingBadge" class="kpi-subtext" style="font-size: 0.78rem; font-weight: 700; color: #0F5132; margin-top: 0.35rem;">
+          <div id="kpiDgcRatingBadge" class="kpi-subtext"
+            style="font-size: 0.78rem; font-weight: 700; color: #0F5132; margin-top: 0.35rem;">
             Xếp loại: Xuất sắc
           </div>
         </div>
@@ -1844,7 +1996,8 @@
 
         <!-- Visual 2: So sánh kết quả đánh giá chung (8 Columns - 66.7%) -->
         <div class="chart-card chart-col-8">
-          <div class="chart-header" style="flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center;">
+          <div class="chart-header"
+            style="flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center;">
             <div>
               <h3>
                 <i class="fa-solid fa-chart-line" style="color: var(--brand-primary);"></i>
@@ -1856,34 +2009,47 @@
             </div>
             <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
               <!-- Slicer đối tượng: Theo Lớp học / Theo Chương trình -->
-              <div class="btn-group" style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #E2E8F0;">
-                <button type="button" id="btnDgcToggleClass" class="btn btn-sm active" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
+              <div class="btn-group"
+                style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #E2E8F0;">
+                <button type="button" id="btnDgcToggleClass" class="btn btn-sm active"
+                  style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
                   <i class="fa-solid fa-chalkboard-user"></i> Theo Lớp học
                 </button>
-                <button type="button" id="btnDgcToggleProgram" class="btn btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+                <button type="button" id="btnDgcToggleProgram" class="btn btn-sm"
+                  style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                   <i class="fa-solid fa-graduation-cap"></i> Theo Chương trình
                 </button>
               </div>
 
               <!-- Slicer con: Tiêu chí lọc Top -->
-              <div class="btn-group dgc-rank-slicer" style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #CBD5E1;">
-                <button type="button" id="btnDgcRankAvg" class="btn btn-sm active" data-dgc-rank="avg" title="Lọc theo Top Điểm ĐGC TB" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
+              <div class="btn-group dgc-rank-slicer"
+                style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #CBD5E1;">
+                <button type="button" id="btnDgcRankAvg" class="btn btn-sm active" data-dgc-rank="avg"
+                  title="Lọc theo Top Điểm ĐGC TB"
+                  style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
                   <i class="fa-solid fa-star" style="color: #FBBF24;"></i> Top Điểm TB
                 </button>
-                <button type="button" id="btnDgcRankKt" class="btn btn-sm" data-dgc-rank="kt" title="Lọc theo Top Điểm Cải thiện Kiến thức" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+                <button type="button" id="btnDgcRankKt" class="btn btn-sm" data-dgc-rank="kt"
+                  title="Lọc theo Top Điểm Cải thiện Kiến thức"
+                  style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                   <i class="fa-solid fa-brain" style="color: #0284C7;"></i> Top Kiến thức
                 </button>
-                <button type="button" id="btnDgcRankKn" class="btn btn-sm" data-dgc-rank="kn" title="Lọc theo Top Điểm Cải thiện Kỹ năng" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+                <button type="button" id="btnDgcRankKn" class="btn btn-sm" data-dgc-rank="kn"
+                  title="Lọc theo Top Điểm Cải thiện Kỹ năng"
+                  style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                   <i class="fa-solid fa-screwdriver-wrench" style="color: #059669;"></i> Top Kỹ năng
                 </button>
-                <button type="button" id="btnDgcRankVotes" class="btn btn-sm" data-dgc-rank="votes" title="Lọc theo Top Số phiếu khảo sát" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+                <button type="button" id="btnDgcRankVotes" class="btn btn-sm" data-dgc-rank="votes"
+                  title="Lọc theo Top Số phiếu khảo sát"
+                  style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                   <i class="fa-solid fa-users" style="color: #8C1D40;"></i> Top Số phiếu
                 </button>
               </div>
 
               <!-- Slicer giới hạn số lượng Top -->
               <div style="display: inline-flex; align-items: center; gap: 0.25rem;">
-                <select id="selectDgcTopLimit" class="form-select form-select-sm" title="Chọn số lượng hiển thị" style="font-size: 0.75rem; padding: 0.22rem 0.45rem; border-radius: 6px; border: 1px solid #CBD5E1; background: white; font-weight: 700; color: #1E293B; cursor: pointer;">
+                <select id="selectDgcTopLimit" class="form-select form-select-sm" title="Chọn số lượng hiển thị"
+                  style="font-size: 0.75rem; padding: 0.22rem 0.45rem; border-radius: 6px; border: 1px solid #CBD5E1; background: white; font-weight: 700; color: #1E293B; cursor: pointer;">
                   <option value="15" selected>Top 15</option>
                   <option value="10">Top 10</option>
                   <option value="20">Top 20</option>
@@ -1892,7 +2058,8 @@
                 </select>
               </div>
 
-              <span id="dgcChartDataCountBadge" class="badge" style="background: #FFF1F2; color: var(--brand-primary); border: 1px solid #FECDD3; font-size: 0.75rem; padding: 0.25rem 0.5rem; font-weight: 700;">
+              <span id="dgcChartDataCountBadge" class="badge"
+                style="background: #FFF1F2; color: var(--brand-primary); border: 1px solid #FECDD3; font-size: 0.75rem; padding: 0.25rem 0.5rem; font-weight: 700;">
                 Top 15 / 136 mục
               </span>
             </div>
@@ -1904,24 +2071,38 @@
       </section>
 
       <!-- QUALITATIVE FEEDBACK & GOVERNANCE NOTICE SECTION -->
-      <section class="card" style="margin-bottom: 1.25rem; border-left: 4px solid var(--brand-primary); background: #FAFDFB;">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+      <section class="card"
+        style="margin-bottom: 1.25rem; border-left: 4px solid var(--brand-primary); background: #FAFDFB;">
+        <div
+          style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
           <div style="flex: 1; min-width: 280px;">
-            <h4 style="font-size: 0.95rem; font-weight: 800; color: #0F5132; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
-              <i class="fa-solid fa-circle-info" style="color: var(--brand-primary);"></i> THÔNG BÁO VỀ Ý KIẾN ĐÓNG GÓP ĐỊNH TÍNH & BẢN CHẤT DỮ LIỆU
+            <h4
+              style="font-size: 0.95rem; font-weight: 800; color: #0F5132; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
+              <i class="fa-solid fa-circle-info" style="color: var(--brand-primary);"></i> THÔNG BÁO VỀ Ý KIẾN ĐÓNG GÓP
+              ĐỊNH TÍNH & BẢN CHẤT DỮ LIỆU
             </h4>
             <p style="font-size: 0.82rem; color: #374151; line-height: 1.5; margin: 0 0 0.4rem 0;">
-              • <strong>Bản chất dữ liệu:</strong> Toàn bộ điểm số tại phân hệ này là <strong>kết quả tự đánh giá của học viên ngay sau khi hoàn thành khóa học</strong> thông qua phiếu khảo sát cuối khóa. Điểm số phản ánh mức độ cải thiện tự nhận thức về mặt kiến thức và kỹ năng làm việc, không thay thế cho bài kiểm tra đánh giá năng lực thực tế hoặc đo lường hiệu quả ứng dụng sau 3–6 tháng tại đơn vị.
+              • <strong>Bản chất dữ liệu:</strong> Toàn bộ điểm số tại phân hệ này là <strong>kết quả tự đánh giá của
+                học viên ngay sau khi hoàn thành khóa học</strong> thông qua phiếu khảo sát cuối khóa. Điểm số phản ánh
+              mức độ cải thiện tự nhận thức về mặt kiến thức và kỹ năng làm việc, không thay thế cho bài kiểm tra đánh
+              giá năng lực thực tế hoặc đo lường hiệu quả ứng dụng sau 3–6 tháng tại đơn vị.
             </p>
             <p style="font-size: 0.82rem; color: #4B5563; line-height: 1.5; margin: 0;">
-              • <strong>Ý kiến định tính & Nội dung hữu ích:</strong> Dữ liệu tổng hợp từ sheet <code>ĐGC</code> hiện đang tổng hợp định lượng 2 tiêu chí đánh giá mức độ cải thiện. Các câu hỏi mở về <em>"Nội dung học viên thấy hữu ích nhất"</em> và <em>"Ý kiến góp ý, đề xuất cải tiến khác"</em> đang được lưu trữ tại phiếu khảo sát chi tiết của từng học viên và sẽ được tích hợp phân tích ngữ nghĩa / trích xuất từ khóa khi có tệp xuất chi tiết học viên.
+              • <strong>Ý kiến định tính & Nội dung hữu ích:</strong> Dữ liệu tổng hợp từ sheet <code>ĐGC</code> hiện
+              đang tổng hợp định lượng 2 tiêu chí đánh giá mức độ cải thiện. Các câu hỏi mở về <em>"Nội dung học viên
+                thấy hữu ích nhất"</em> và <em>"Ý kiến góp ý, đề xuất cải tiến khác"</em> đang được lưu trữ tại phiếu
+              khảo sát chi tiết của từng học viên và sẽ được tích hợp phân tích ngữ nghĩa / trích xuất từ khóa khi có
+              tệp xuất chi tiết học viên.
             </p>
           </div>
-          <div style="background: white; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.75rem 1rem; min-width: 260px; box-shadow: var(--shadow-sm);">
-            <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.35rem;">
+          <div
+            style="background: white; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.75rem 1rem; min-width: 260px; box-shadow: var(--shadow-sm);">
+            <div
+              style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.35rem;">
               Khảo sát theo hình thức
             </div>
-            <div id="dgcFormatBreakdownStats" style="display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.8rem;">
+            <div id="dgcFormatBreakdownStats"
+              style="display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.8rem;">
               <!-- Rendered dynamically -->
             </div>
           </div>
@@ -1930,7 +2111,8 @@
 
       <!-- DATA TABLE SECTION -->
       <section class="card">
-        <div class="card-header" style="flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; align-items: center;">
+        <div class="card-header"
+          style="flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; align-items: center;">
           <div>
             <h3>
               <i class="fa-solid fa-table-list" style="color: var(--brand-primary);"></i>
@@ -1941,7 +2123,8 @@
             </p>
           </div>
           <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <span id="dgcTableCountBadge" class="badge" style="background: #F1F5F9; color: #334155; font-size: 0.8rem; padding: 0.35rem 0.65rem;">
+            <span id="dgcTableCountBadge" class="badge"
+              style="background: #F1F5F9; color: #334155; font-size: 0.8rem; padding: 0.35rem 0.65rem;">
               0 lớp
             </span>
           </div>
@@ -1952,15 +2135,25 @@
             <thead>
               <tr>
                 <th style="width: 4%; text-align: center;">STT</th>
-                <th data-dgc-sort="ma_lop" style="width: 22%;">MÃ LỚP / CHƯƠNG TRÌNH <i class="fa-solid fa-sort"></i></th>
-                <th data-dgc-sort="hinh_thuc_hoc" style="width: 11%; text-align: center;">HÌNH THỨC <i class="fa-solid fa-sort"></i></th>
-                <th data-dgc-sort="ngay_bd" style="width: 10%; text-align: center;">THỜI GIAN <i class="fa-solid fa-sort"></i></th>
+                <th data-dgc-sort="ma_lop" style="width: 22%;">MÃ LỚP / CHƯƠNG TRÌNH <i class="fa-solid fa-sort"></i>
+                </th>
+                <th data-dgc-sort="hinh_thuc_hoc" style="width: 11%; text-align: center;">HÌNH THỨC <i
+                    class="fa-solid fa-sort"></i></th>
+                <th data-dgc-sort="ngay_bd" style="width: 10%; text-align: center;">THỜI GIAN <i
+                    class="fa-solid fa-sort"></i></th>
                 <th data-dgc-sort="cbql" style="width: 12%;">CB QUẢN LÝ <i class="fa-solid fa-sort"></i></th>
-                <th data-dgc-sort="tong_phieu" style="width: 6%; text-align: center;" title="Tổng số phiếu khảo sát">PHIẾU <i class="fa-solid fa-sort"></i></th>
-                <th data-dgc-sort="diem_kt" style="width: 8%; text-align: center;" title="Điểm TB tự đánh giá Cải thiện Kiến thức (Thang 5)">ĐIỂM KT <i class="fa-solid fa-sort"></i></th>
-                <th data-dgc-sort="diem_kn" style="width: 8%; text-align: center;" title="Điểm TB tự đánh giá Cải thiện Kỹ năng (Thang 5)">ĐIỂM KN <i class="fa-solid fa-sort"></i></th>
-                <th data-dgc-sort="diem_tb" style="width: 8.5%; text-align: center;" title="Điểm trung bình cộng Kiến thức & Kỹ năng (Thang 5)">ĐIỂM ĐGC <i class="fa-solid fa-sort"></i></th>
-                <th data-dgc-sort="ty_le_tich_cuc_tb" style="width: 7.5%; text-align: center;" title="Tỷ lệ đánh giá tích cực Mức 4 - 5">TÍCH CỰC <i class="fa-solid fa-sort"></i></th>
+                <th data-dgc-sort="tong_phieu" style="width: 6%; text-align: center;" title="Tổng số phiếu khảo sát">
+                  PHIẾU <i class="fa-solid fa-sort"></i></th>
+                <th data-dgc-sort="diem_kt" style="width: 8%; text-align: center;"
+                  title="Điểm TB tự đánh giá Cải thiện Kiến thức (Thang 5)">ĐIỂM KT <i class="fa-solid fa-sort"></i>
+                </th>
+                <th data-dgc-sort="diem_kn" style="width: 8%; text-align: center;"
+                  title="Điểm TB tự đánh giá Cải thiện Kỹ năng (Thang 5)">ĐIỂM KN <i class="fa-solid fa-sort"></i></th>
+                <th data-dgc-sort="diem_tb" style="width: 8.5%; text-align: center;"
+                  title="Điểm trung bình cộng Kiến thức & Kỹ năng (Thang 5)">ĐIỂM ĐGC <i class="fa-solid fa-sort"></i>
+                </th>
+                <th data-dgc-sort="ty_le_tich_cuc_tb" style="width: 7.5%; text-align: center;"
+                  title="Tỷ lệ đánh giá tích cực Mức 4 - 5">TÍCH CỰC <i class="fa-solid fa-sort"></i></th>
                 <th style="width: 5%; text-align: center;">CHI TIẾT</th>
               </tr>
             </thead>
@@ -1978,7 +2171,8 @@
       <section class="card no-print" style="margin-bottom: 1.25rem;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
           <div>
-            <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--brand-primary); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+            <h2
+              style="font-size: 1.25rem; font-weight: 800; color: var(--brand-primary); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
               <i class="fa-solid fa-file-invoice"></i> BÁO CÁO TỔNG HỢP KẾT QUẢ ĐÀO TẠO
             </h2>
             <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0.25rem 0 0 0;">
@@ -1988,27 +2182,36 @@
 
           <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
             <!-- Segmented Mode Control -->
-            <div class="btn-group" style="display: inline-flex; background: #F1F5F9; padding: 3px; border-radius: 8px; border: 1px solid #CBD5E1;">
-              <button type="button" id="btnReportModeClass" class="btn btn-sm active" style="font-size: 0.8rem; padding: 0.35rem 0.85rem; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
+            <div class="btn-group"
+              style="display: inline-flex; background: #F1F5F9; padding: 3px; border-radius: 8px; border: 1px solid #CBD5E1;">
+              <button type="button" id="btnReportModeClass" class="btn btn-sm active"
+                style="font-size: 0.8rem; padding: 0.35rem 0.85rem; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
                 <i class="fa-solid fa-chalkboard-user"></i> Báo cáo theo Lớp học
               </button>
-              <button type="button" id="btnReportModeProgram" class="btn btn-sm" style="font-size: 0.8rem; padding: 0.35rem 0.85rem; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+              <button type="button" id="btnReportModeProgram" class="btn btn-sm"
+                style="font-size: 0.8rem; padding: 0.35rem 0.85rem; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                 <i class="fa-solid fa-graduation-cap"></i> Báo cáo theo Chương trình
               </button>
-              <button type="button" id="btnReportModeTime" class="btn btn-sm" style="font-size: 0.8rem; padding: 0.35rem 0.85rem; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+              <button type="button" id="btnReportModeTime" class="btn btn-sm"
+                style="font-size: 0.8rem; padding: 0.35rem 0.85rem; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                 <i class="fa-solid fa-calendar-days"></i> Báo cáo theo Thời gian
               </button>
             </div>
 
             <!-- Export Actions -->
             <div style="display: flex; align-items: center; gap: 0.4rem;">
-              <button type="button" id="btnReportPrint" class="btn" style="font-size: 0.8rem; padding: 0.35rem 0.85rem; background: #FFF1F2; color: var(--brand-primary); border: 1px solid #FECDD3; border-radius: 6px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;" title="In báo cáo hoặc Xuất file PDF">
+              <button type="button" id="btnReportPrint" class="btn"
+                style="font-size: 0.8rem; padding: 0.35rem 0.85rem; background: #FFF1F2; color: var(--brand-primary); border: 1px solid #FECDD3; border-radius: 6px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;"
+                title="In báo cáo hoặc Xuất file PDF">
                 <i class="fa-solid fa-print"></i> In / Xuất PDF
               </button>
-              <button type="button" id="btnReportExportExcel" class="btn btn-export" style="font-size: 0.8rem; padding: 0.35rem 0.85rem; background: #0F5132; color: white;" title="Xuất báo cáo tổng hợp ra Excel">
+              <button type="button" id="btnReportExportExcel" class="btn btn-export"
+                style="font-size: 0.8rem; padding: 0.35rem 0.85rem; background: #0F5132; color: white;"
+                title="Xuất báo cáo tổng hợp ra Excel">
                 <i class="fa-solid fa-file-excel"></i> Xuất Excel
               </button>
-              <button type="button" id="btnReportExportCsv" class="btn btn-export" style="font-size: 0.8rem; padding: 0.35rem 0.85rem;" title="Xuất dữ liệu chi tiết ra CSV">
+              <button type="button" id="btnReportExportCsv" class="btn btn-export"
+                style="font-size: 0.8rem; padding: 0.35rem 0.85rem;" title="Xuất dữ liệu chi tiết ra CSV">
                 <i class="fa-solid fa-file-csv"></i> Xuất CSV
               </button>
             </div>
@@ -2020,16 +2223,20 @@
       <section class="filter-panel no-print" style="margin-bottom: 1.25rem;">
         <!-- MODE 1: CLASS SELECTOR AREA -->
         <div id="reportClassSelectorArea">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.65rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div
+            style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.65rem; flex-wrap: wrap; gap: 0.5rem;">
             <div style="display: flex; align-items: center; gap: 0.5rem;">
               <i class="fa-solid fa-magnifying-glass" style="color: var(--brand-primary);"></i>
               <strong style="font-size: 0.9rem; color: #1E293B;">TRA CỨU VÀ CHỌN LỚP HỌC</strong>
-              <span id="reportClassAvailableBadge" class="badge" style="background: #E0F2FE; color: #0284C7; font-size: 0.75rem; padding: 2px 6px;">0 lớp</span>
+              <span id="reportClassAvailableBadge" class="badge"
+                style="background: #E0F2FE; color: #0284C7; font-size: 0.75rem; padding: 2px 6px;">0 lớp</span>
             </div>
-            <span style="font-size: 0.78rem; color: var(--text-muted);">Hệ thống tự động liên kết 5 phân hệ đánh giá cho lớp được chọn</span>
+            <span style="font-size: 0.78rem; color: var(--text-muted);">Hệ thống tự động liên kết 5 phân hệ đánh giá cho
+              lớp được chọn</span>
           </div>
 
-          <div class="filter-grid" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 0.75rem; align-items: end;">
+          <div class="filter-grid"
+            style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 0.75rem; align-items: end;">
             <!-- Select Class dropdown -->
             <div class="selector-item">
               <label for="selectReportClass"><i class="fa-solid fa-chalkboard"></i> Chọn Mã Lớp Học</label>
@@ -2062,7 +2269,8 @@
 
             <!-- Action View -->
             <div class="selector-item actions-cell" style="display: flex; align-items: flex-end;">
-              <button type="button" id="btnLoadClassReport" class="btn" style="background: var(--brand-primary); color: white; font-weight: 700; padding: 0.5rem 1rem; font-size: 0.82rem; border-radius: 6px;">
+              <button type="button" id="btnLoadClassReport" class="btn"
+                style="background: var(--brand-primary); color: white; font-weight: 700; padding: 0.5rem 1rem; font-size: 0.82rem; border-radius: 6px;">
                 <i class="fa-solid fa-eye"></i> Xem báo cáo
               </button>
             </div>
@@ -2071,19 +2279,24 @@
 
         <!-- MODE 2: PROGRAM SELECTOR AREA -->
         <div id="reportProgramSelectorArea" style="display: none;">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.65rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div
+            style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.65rem; flex-wrap: wrap; gap: 0.5rem;">
             <div style="display: flex; align-items: center; gap: 0.5rem;">
               <i class="fa-solid fa-magnifying-glass" style="color: var(--brand-primary);"></i>
               <strong style="font-size: 0.9rem; color: #1E293B;">TRA CỨU VÀ CHỌN CHƯƠNG TRÌNH ĐÀO TẠO</strong>
-              <span id="reportProgramAvailableBadge" class="badge" style="background: #E0F2FE; color: #0284C7; font-size: 0.75rem; padding: 2px 6px;">0 chương trình</span>
+              <span id="reportProgramAvailableBadge" class="badge"
+                style="background: #E0F2FE; color: #0284C7; font-size: 0.75rem; padding: 2px 6px;">0 chương trình</span>
             </div>
-            <span style="font-size: 0.78rem; color: var(--text-muted);">Tổng hợp dữ liệu toàn bộ các lớp thuộc chương trình</span>
+            <span style="font-size: 0.78rem; color: var(--text-muted);">Tổng hợp dữ liệu toàn bộ các lớp thuộc chương
+              trình</span>
           </div>
 
-          <div class="filter-grid" style="display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr auto; gap: 0.75rem; align-items: end;">
+          <div class="filter-grid"
+            style="display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr auto; gap: 0.75rem; align-items: end;">
             <!-- Select Program dropdown -->
             <div class="selector-item">
-              <label for="selectReportProgram"><i class="fa-solid fa-graduation-cap"></i> Chọn Chương Trình Đào Tạo</label>
+              <label for="selectReportProgram"><i class="fa-solid fa-graduation-cap"></i> Chọn Chương Trình Đào
+                Tạo</label>
               <select id="selectReportProgram" style="font-weight: 700; color: var(--brand-primary);">
                 <option value="">-- Vui lòng chọn chương trình --</option>
               </select>
@@ -2109,7 +2322,8 @@
 
             <!-- Format filter -->
             <div class="selector-item">
-              <label for="filterReportProgramFormat"><i class="fa-solid fa-chalkboard-user"></i> Hình thức đào tạo</label>
+              <label for="filterReportProgramFormat"><i class="fa-solid fa-chalkboard-user"></i> Hình thức đào
+                tạo</label>
               <select id="filterReportProgramFormat">
                 <option value="">Tất cả hình thức</option>
               </select>
@@ -2117,7 +2331,8 @@
 
             <!-- Action View -->
             <div class="selector-item actions-cell" style="display: flex; align-items: flex-end;">
-              <button type="button" id="btnLoadProgramReport" class="btn" style="background: var(--brand-primary); color: white; font-weight: 700; padding: 0.5rem 1rem; font-size: 0.82rem; border-radius: 6px;">
+              <button type="button" id="btnLoadProgramReport" class="btn"
+                style="background: var(--brand-primary); color: white; font-weight: 700; padding: 0.5rem 1rem; font-size: 0.82rem; border-radius: 6px;">
                 <i class="fa-solid fa-eye"></i> Xem báo cáo
               </button>
             </div>
@@ -2126,29 +2341,38 @@
 
         <!-- MODE 3: TIME-BASED ANALYTICS SELECTOR AREA -->
         <div id="reportTimeSelectorArea" style="display: none;">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div
+            style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
             <div style="display: flex; align-items: center; gap: 0.5rem;">
               <i class="fa-solid fa-chart-column" style="color: var(--brand-primary); font-size: 1.1rem;"></i>
-              <strong style="font-size: 0.95rem; color: #1E293B;">BÁO CÁO ĐÀO TẠO THEO THỜI GIAN (THÁNG / QUÝ / NĂM)</strong>
-              <span id="reportTimeScopeBadge" class="badge" style="background: #FFF1F2; color: var(--brand-primary); font-size: 0.75rem; padding: 3px 8px; font-weight: 700; border: 1px solid #FECDD3;">Toàn bộ năm 2026</span>
+              <strong style="font-size: 0.95rem; color: #1E293B;">BÁO CÁO ĐÀO TẠO THEO THỜI GIAN (THÁNG / QUÝ /
+                NĂM)</strong>
+              <span id="reportTimeScopeBadge" class="badge"
+                style="background: #FFF1F2; color: var(--brand-primary); font-size: 0.75rem; padding: 3px 8px; font-weight: 700; border: 1px solid #FECDD3;">Toàn
+                bộ năm 2026</span>
             </div>
             <div style="display: flex; align-items: center; gap: 0.5rem;">
               <span style="font-size: 0.78rem; font-weight: 700; color: #64748B;">CẤP ĐỘ THỜI GIAN:</span>
-              <div class="btn-group" id="reportTimeGranularityGroup" style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #CBD5E1;">
-                <button type="button" id="btnTimeGranMonth" class="btn btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.75rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+              <div class="btn-group" id="reportTimeGranularityGroup"
+                style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #CBD5E1;">
+                <button type="button" id="btnTimeGranMonth" class="btn btn-sm"
+                  style="font-size: 0.75rem; padding: 0.25rem 0.75rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                   THÁNG
                 </button>
-                <button type="button" id="btnTimeGranQuarter" class="btn btn-sm active" style="font-size: 0.75rem; padding: 0.25rem 0.75rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
+                <button type="button" id="btnTimeGranQuarter" class="btn btn-sm active"
+                  style="font-size: 0.75rem; padding: 0.25rem 0.75rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
                   QUÝ
                 </button>
-                <button type="button" id="btnTimeGranYear" class="btn btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.75rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+                <button type="button" id="btnTimeGranYear" class="btn btn-sm"
+                  style="font-size: 0.75rem; padding: 0.25rem 0.75rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                   NĂM
                 </button>
               </div>
             </div>
           </div>
 
-          <div class="filter-grid" style="display: grid; grid-template-columns: 0.9fr 1.3fr 1.6fr 1.2fr 1.1fr auto; gap: 0.75rem; align-items: end;">
+          <div class="filter-grid"
+            style="display: grid; grid-template-columns: 0.9fr 1.3fr 1.6fr 1.2fr 1.1fr auto; gap: 0.75rem; align-items: end;">
             <!-- Year selector -->
             <div class="selector-item">
               <label for="selectTimeYear"><i class="fa-solid fa-calendar-check"></i> Năm đào tạo</label>
@@ -2193,17 +2417,21 @@
 
             <!-- Actions -->
             <div class="selector-item actions-cell" style="display: flex; align-items: flex-end; gap: 0.4rem;">
-              <button type="button" id="btnApplyTimeReport" class="btn" style="background: var(--brand-primary); color: white; font-weight: 700; padding: 0.5rem 0.85rem; font-size: 0.82rem; border-radius: 6px; white-space: nowrap;">
+              <button type="button" id="btnApplyTimeReport" class="btn"
+                style="background: var(--brand-primary); color: white; font-weight: 700; padding: 0.5rem 0.85rem; font-size: 0.82rem; border-radius: 6px; white-space: nowrap;">
                 <i class="fa-solid fa-filter"></i> Xem báo cáo
               </button>
-              <button type="button" id="btnResetTimeFilters" class="btn" style="background: #F1F5F9; color: #475569; font-weight: 600; padding: 0.5rem 0.75rem; font-size: 0.82rem; border-radius: 6px; border: 1px solid #CBD5E1; white-space: nowrap;" title="Đặt lại bộ lọc">
+              <button type="button" id="btnResetTimeFilters" class="btn"
+                style="background: #F1F5F9; color: #475569; font-weight: 600; padding: 0.5rem 0.75rem; font-size: 0.82rem; border-radius: 6px; border: 1px solid #CBD5E1; white-space: nowrap;"
+                title="Đặt lại bộ lọc">
                 <i class="fa-solid fa-rotate-right"></i>
               </button>
             </div>
           </div>
 
           <!-- Custom Date Range Selector (Từ ngày – Đến ngày) & Quick Presets -->
-          <div class="time-custom-range-bar" style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-color); display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+          <div class="time-custom-range-bar"
+            style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-color); display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
             <div style="display: flex; align-items: flex-end; flex-wrap: wrap; gap: 0.55rem;">
               <div class="selector-item" style="flex: 0 0 auto; min-width: 155px;">
                 <label for="inputTimeDateFrom"><i class="fa-regular fa-calendar"></i> Từ ngày (Kết thúc lớp)</label>
@@ -2211,30 +2439,40 @@
               </div>
               <span style="color: #64748B; font-weight: 700; padding-bottom: 0.42rem;">—</span>
               <div class="selector-item" style="flex: 0 0 auto; min-width: 155px;">
-                <label for="inputTimeDateTo"><i class="fa-regular fa-calendar-check"></i> Đến ngày (Kết thúc lớp)</label>
+                <label for="inputTimeDateTo"><i class="fa-regular fa-calendar-check"></i> Đến ngày (Kết thúc
+                  lớp)</label>
                 <input type="date" id="inputTimeDateTo">
               </div>
               <div style="display: flex; align-items: center; gap: 0.4rem;">
-                <button type="button" id="btnApplyTimeDateRange" class="btn btn-sm" style="background: #0F5132; color: white; font-weight: 700; padding: 0.42rem 0.85rem; font-size: 0.78rem; border-radius: 6px; border: none; cursor: pointer; white-space: nowrap;">
+                <button type="button" id="btnApplyTimeDateRange" class="btn btn-sm"
+                  style="background: #0F5132; color: white; font-weight: 700; padding: 0.42rem 0.85rem; font-size: 0.78rem; border-radius: 6px; border: none; cursor: pointer; white-space: nowrap;">
                   <i class="fa-solid fa-check"></i> Áp dụng khoảng ngày
                 </button>
-                <button type="button" id="btnClearTimeDateRange" class="btn btn-sm" style="display: none; background: #FFF1F2; color: var(--brand-primary); font-weight: 700; padding: 0.42rem 0.7rem; font-size: 0.78rem; border-radius: 6px; border: 1px solid #FECDD3; cursor: pointer; white-space: nowrap;" title="Xóa bộ lọc khoảng ngày tùy chỉnh">
+                <button type="button" id="btnClearTimeDateRange" class="btn btn-sm"
+                  style="display: none; background: #FFF1F2; color: var(--brand-primary); font-weight: 700; padding: 0.42rem 0.7rem; font-size: 0.78rem; border-radius: 6px; border: 1px solid #FECDD3; cursor: pointer; white-space: nowrap;"
+                  title="Xóa bộ lọc khoảng ngày tùy chỉnh">
                   <i class="fa-solid fa-xmark"></i> Bỏ khoảng ngày
                 </button>
               </div>
             </div>
 
             <div class="slicer-presets" style="display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;">
-              <span style="font-size: 0.72rem; font-weight: 700; color: #64748B; margin-right: 0.15rem;">Chọn nhanh:</span>
-              <button type="button" class="preset-btn time-range-preset-btn" data-range="h1" title="6 tháng đầu năm (01/01 – 30/06)">6 tháng đầu năm</button>
-              <button type="button" class="preset-btn time-range-preset-btn" data-range="h2" title="6 tháng cuối năm (01/07 – 31/12)">6 tháng cuối năm</button>
-              <button type="button" class="preset-btn time-range-preset-btn" data-range="last3m" title="3 tháng gần nhất có dữ liệu">3 tháng gần nhất</button>
-              <button type="button" class="preset-btn time-range-preset-btn" data-range="ytd" title="Từ đầu năm đến ngày lớp mới nhất">Từ đầu năm (YTD)</button>
+              <span style="font-size: 0.72rem; font-weight: 700; color: #64748B; margin-right: 0.15rem;">Chọn
+                nhanh:</span>
+              <button type="button" class="preset-btn time-range-preset-btn" data-range="h1"
+                title="6 tháng đầu năm (01/01 – 30/06)">6 tháng đầu năm</button>
+              <button type="button" class="preset-btn time-range-preset-btn" data-range="h2"
+                title="6 tháng cuối năm (01/07 – 31/12)">6 tháng cuối năm</button>
+              <button type="button" class="preset-btn time-range-preset-btn" data-range="last3m"
+                title="3 tháng gần nhất có dữ liệu">3 tháng gần nhất</button>
+              <button type="button" class="preset-btn time-range-preset-btn" data-range="ytd"
+                title="Từ đầu năm đến ngày lớp mới nhất">Từ đầu năm (YTD)</button>
             </div>
           </div>
 
           <!-- Active Filter Scope & Removable Filter Chips -->
-          <div id="reportTimeActiveFiltersBar" style="display: none; margin-top: 0.65rem; padding: 0.45rem 0.75rem; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px; font-size: 0.78rem; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.45rem;">
+          <div id="reportTimeActiveFiltersBar"
+            style="display: none; margin-top: 0.65rem; padding: 0.45rem 0.75rem; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px; font-size: 0.78rem; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.45rem;">
             <!-- Rendered dynamically -->
           </div>
         </div>
@@ -2242,21 +2480,26 @@
 
       <!-- ADMINISTRATIVE HEADER FOR PRINT (PRINT ONLY) -->
       <section class="report-admin-header print-only" style="margin-bottom: 1.5rem;">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1E293B; padding-bottom: 1rem;">
+        <div
+          style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1E293B; padding-bottom: 1rem;">
           <div style="text-align: center; width: 45%;">
-            <div style="font-size: 11pt; font-weight: 700; text-transform: uppercase;">TRƯỜNG ĐÀO TẠO CÁN BỘ AGRIBANK</div>
-            <div style="font-size: 10pt; font-weight: 700; text-transform: uppercase;">PHÒNG QUẢN LÝ ĐÀO TẠO VÀ THƯ VIỆN</div>
+            <div style="font-size: 11pt; font-weight: 700; text-transform: uppercase;">TRƯỜNG ĐÀO TẠO CÁN BỘ AGRIBANK
+            </div>
+            <div style="font-size: 10pt; font-weight: 700; text-transform: uppercase;">PHÒNG QUẢN LÝ ĐÀO TẠO VÀ THƯ VIỆN
+            </div>
             <div style="font-size: 9pt; margin-top: 3px;">Số: ...... /BC-ĐT</div>
           </div>
           <div style="text-align: center; width: 50%;">
-            <div style="font-size: 11pt; font-weight: 700; text-transform: uppercase;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+            <div style="font-size: 11pt; font-weight: 700; text-transform: uppercase;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT
+              NAM</div>
             <div style="font-size: 10pt; font-weight: 700;">Độc lập - Tự do - Hạnh phúc</div>
             <div style="font-size: 9pt; font-style: italic; margin-top: 4px;">Hà Nội, ngày ... tháng ... năm 2026</div>
           </div>
         </div>
 
         <div style="text-align: center; margin-top: 1.25rem;">
-          <h1 id="reportPrintTitle" style="font-size: 14pt; font-weight: 800; text-transform: uppercase; margin: 0 0 0.35rem 0;">
+          <h1 id="reportPrintTitle"
+            style="font-size: 14pt; font-weight: 800; text-transform: uppercase; margin: 0 0 0.35rem 0;">
             BẢNG TỔNG HỢP KẾT QUẢ ĐÁNH GIÁ KHÓA HỌC
           </h1>
           <div id="reportPrintMeta" style="font-size: 10.5pt; font-style: italic; color: #334155;">
@@ -2267,22 +2510,28 @@
 
       <!-- EMPTY STATE (WHEN NO SELECTION) -->
       <div id="reportEmptyState" class="card" style="text-align: center; padding: 4rem 1.5rem; margin-bottom: 1.5rem;">
-        <i class="fa-solid fa-file-magnifying-glass" style="font-size: 3.5rem; color: var(--brand-primary); opacity: 0.6; margin-bottom: 1rem;"></i>
+        <i class="fa-solid fa-file-magnifying-glass"
+          style="font-size: 3.5rem; color: var(--brand-primary); opacity: 0.6; margin-bottom: 1rem;"></i>
         <h3 style="font-size: 1.25rem; font-weight: 800; color: #1E293B; margin-bottom: 0.5rem;">
           Vui lòng chọn Mã Lớp học hoặc Chương trình đào tạo
         </h3>
-        <p style="font-size: 0.88rem; color: var(--text-muted); max-width: 620px; margin: 0 auto 1.25rem auto; line-height: 1.6;">
-          Phân hệ Báo cáo chung liên kết và tổng hợp tự động số liệu từ 5 phân hệ đánh giá: 
-          <em>Nội dung đào tạo, Phương pháp & Hình thức, Tổ chức & CSVC, Đánh giá Giảng viên</em> và <em>Đánh giá chung cuối khóa</em>.
+        <p
+          style="font-size: 0.88rem; color: var(--text-muted); max-width: 620px; margin: 0 auto 1.25rem auto; line-height: 1.6;">
+          Phân hệ Báo cáo chung liên kết và tổng hợp tự động số liệu từ 5 phân hệ đánh giá:
+          <em>Nội dung đào tạo, Phương pháp & Hình thức, Tổ chức & CSVC, Đánh giá Giảng viên</em> và <em>Đánh giá chung
+            cuối khóa</em>.
         </p>
         <div style="display: inline-flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center;">
-          <button type="button" class="btn btn-sm" onclick="document.getElementById('btnReportModeClass').click();" style="background: #F1F5F9; color: #334155; font-weight: 700; padding: 0.45rem 1rem;">
+          <button type="button" class="btn btn-sm" onclick="document.getElementById('btnReportModeClass').click();"
+            style="background: #F1F5F9; color: #334155; font-weight: 700; padding: 0.45rem 1rem;">
             <i class="fa-solid fa-chalkboard-user"></i> Chọn Lớp học
           </button>
-          <button type="button" class="btn btn-sm" onclick="document.getElementById('btnReportModeProgram').click();" style="background: var(--brand-primary); color: white; font-weight: 700; padding: 0.45rem 1rem;">
+          <button type="button" class="btn btn-sm" onclick="document.getElementById('btnReportModeProgram').click();"
+            style="background: var(--brand-primary); color: white; font-weight: 700; padding: 0.45rem 1rem;">
             <i class="fa-solid fa-graduation-cap"></i> Chọn Chương trình
           </button>
-          <button type="button" class="btn btn-sm" onclick="document.getElementById('btnReportModeTime').click();" style="background: #0284C7; color: white; font-weight: 700; padding: 0.45rem 1rem;">
+          <button type="button" class="btn btn-sm" onclick="document.getElementById('btnReportModeTime').click();"
+            style="background: #0284C7; color: white; font-weight: 700; padding: 0.45rem 1rem;">
             <i class="fa-solid fa-calendar-days"></i> Báo cáo Thời gian
           </button>
         </div>
@@ -2291,13 +2540,17 @@
       <!-- MAIN REPORT CONTENT (DYNAMICALLY POPULATED) -->
       <div id="reportContentArea" style="display: none;">
         <!-- OVERVIEW SECTION: METADATA CARD & KPI CARDS -->
-        <section class="card" id="reportOverviewCard" style="margin-bottom: 1.25rem; border-left: 4px solid var(--brand-primary);">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+        <section class="card" id="reportOverviewCard"
+          style="margin-bottom: 1.25rem; border-left: 4px solid var(--brand-primary);">
+          <div
+            style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
             <div>
-              <span id="reportTargetTypeBadge" class="badge" style="background: var(--brand-primary); color: white; font-size: 0.75rem; padding: 2px 8px;">
+              <span id="reportTargetTypeBadge" class="badge"
+                style="background: var(--brand-primary); color: white; font-size: 0.75rem; padding: 2px 8px;">
                 BÁO CÁO LỚP HỌC
               </span>
-              <h2 id="reportTargetTitle" style="font-size: 1.25rem; font-weight: 800; color: #1E293B; margin: 0.4rem 0 0 0;">
+              <h2 id="reportTargetTitle"
+                style="font-size: 1.25rem; font-weight: 800; color: #1E293B; margin: 0.4rem 0 0 0;">
                 Tên Đối Tượng Báo Cáo
               </h2>
             </div>
@@ -2318,8 +2571,10 @@
         </section>
 
         <!-- SPECIAL SECTION FOR PROGRAM MODE: CLASS LIST & CROSS-CLASS COMPARISON -->
-        <section class="card report-flow-section" id="reportProgramComparisonSection" style="margin-bottom: 1.25rem; display: none;">
-          <div class="card-header report-print-heading" style="flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
+        <section class="card report-flow-section" id="reportProgramComparisonSection"
+          style="margin-bottom: 1.25rem; display: none;">
+          <div class="card-header report-print-heading"
+            style="flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
             <div>
               <h3 style="display: flex; align-items: center; gap: 0.5rem;">
                 <i class="fa-solid fa-list-check" style="color: var(--brand-primary);"></i>
@@ -2333,7 +2588,8 @@
 
           <!-- Table 1: Cross-Class 5-Module Score Comparison Table -->
           <div style="margin-bottom: 1.25rem;">
-            <div class="report-print-heading" style="font-size: 0.88rem; font-weight: 800; color: var(--brand-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
+            <div class="report-print-heading"
+              style="font-size: 0.88rem; font-weight: 800; color: var(--brand-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
               <i class="fa-solid fa-table-columns"></i> BẢNG SO SÁNH KẾT QUẢ ĐÁNH GIÁ 5 PHÂN HỆ GIỮA CÁC LỚP
             </div>
             <div class="table-container">
@@ -2361,7 +2617,8 @@
 
           <!-- Table 2: Detailed Class List Table with drill-down button -->
           <div>
-            <div class="report-print-heading" style="font-size: 0.88rem; font-weight: 800; color: #1E293B; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
+            <div class="report-print-heading"
+              style="font-size: 0.88rem; font-weight: 800; color: #1E293B; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
               <i class="fa-solid fa-clipboard-list"></i> DANH SÁCH CHI TIẾT CÁC LỚP HỌC THUỘC CHƯƠNG TRÌNH
             </div>
             <div class="table-container">
@@ -2422,12 +2679,15 @@
       <div id="reportTimeContentArea" style="display: none;">
         <!-- OVERVIEW CARD: SCOPE HEADER & EXECUTIVE INSIGHTS -->
         <section class="card report-flow-section" id="reportTimeOverviewCard" style="margin-bottom: 1.25rem;">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.85rem;">
+          <div
+            style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.85rem;">
             <div>
-              <span id="reportTimeTargetTypeBadge" class="badge" style="background: var(--brand-primary); color: white; font-size: 0.75rem; padding: 3px 8px;">
+              <span id="reportTimeTargetTypeBadge" class="badge"
+                style="background: var(--brand-primary); color: white; font-size: 0.75rem; padding: 3px 8px;">
                 BÁO CÁO THEO THỜI GIAN
               </span>
-              <h2 id="reportTimeTargetTitle" style="font-size: 1.25rem; font-weight: 800; color: #1E293B; margin: 0.4rem 0 0 0;">
+              <h2 id="reportTimeTargetTitle"
+                style="font-size: 1.25rem; font-weight: 800; color: #1E293B; margin: 0.4rem 0 0 0;">
                 BÁO CÁO PHÂN TÍCH ĐÀO TẠO NĂM 2026
               </h2>
             </div>
@@ -2442,7 +2702,8 @@
           </div>
 
           <!-- Executive Storytelling & Insights Card -->
-          <div id="reportTimeInsightsCard" class="report-print-visual" style="background: linear-gradient(135deg, #FFF1F2 0%, #FFFBEB 100%); border: 1px solid #FECDD3; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
+          <div id="reportTimeInsightsCard" class="report-print-visual"
+            style="background: linear-gradient(135deg, #FFF1F2 0%, #FFFBEB 100%); border: 1px solid #FECDD3; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
             <!-- Rendered dynamically -->
           </div>
 
@@ -2453,17 +2714,23 @@
         </section>
 
         <!-- 6 CORE VISUALIZATIONS SECTION -->
-        <div class="report-sections-stack" style="display: flex; flex-direction: column; gap: 1.25rem; margin-bottom: 1.25rem;">
+        <div class="report-sections-stack"
+          style="display: flex; flex-direction: column; gap: 1.25rem; margin-bottom: 1.25rem;">
           <!-- ROW 1: Visual 1 & Visual 2 -->
-          <div class="time-charts-grid-row report-print-visual" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 1.25rem;">
+          <div class="time-charts-grid-row report-print-visual"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 1.25rem;">
             <!-- Visual 1: Training Volume & Attendance Trend -->
             <section class="card chart-card">
-              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-                <h3 style="font-size: 0.95rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+              <div class="card-header"
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <h3
+                  style="font-size: 0.95rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
                   <i class="fa-solid fa-chart-line" style="color: var(--brand-primary);"></i>
                   QUY MÔ ĐÀO TẠO & XU HƯỚNG HỌC VIÊN
                 </h3>
-                <span class="badge" style="background: #E0F2FE; color: #0284C7; font-size: 0.72rem; padding: 2px 6px;">Số lớp & Lượt HV</span>
+                <span class="badge"
+                  style="background: #E0F2FE; color: #0284C7; font-size: 0.72rem; padding: 2px 6px;">Số lớp & Lượt
+                  HV</span>
               </div>
               <div style="position: relative; height: 320px; width: 100%;">
                 <canvas id="timeVolumeTrendChart"></canvas>
@@ -2472,12 +2739,16 @@
 
             <!-- Visual 2: Delivery Modes Breakdown -->
             <section class="card chart-card">
-              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-                <h3 style="font-size: 0.95rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+              <div class="card-header"
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <h3
+                  style="font-size: 0.95rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
                   <i class="fa-solid fa-chart-pie" style="color: #7E22CE;"></i>
                   CƠ CẤU HÌNH THỨC ĐÀO TẠO QUA CÁC KỲ
                 </h3>
-                <span class="badge" style="background: #F3E8FF; color: #7E22CE; font-size: 0.72rem; padding: 2px 6px;">Tỷ trọng 100%</span>
+                <span class="badge"
+                  style="background: #F3E8FF; color: #7E22CE; font-size: 0.72rem; padding: 2px 6px;">Tỷ trọng
+                  100%</span>
               </div>
               <div style="position: relative; height: 320px; width: 100%;">
                 <canvas id="timeFormatCompositionChart"></canvas>
@@ -2486,19 +2757,25 @@
           </div>
 
           <!-- ROW 2: Visual 3 & Visual 4 -->
-          <div class="time-charts-grid-row report-print-visual" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 1.25rem;">
+          <div class="time-charts-grid-row report-print-visual"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 1.25rem;">
             <!-- Visual 3: Quality Trend Across 5 Modules -->
             <section class="card chart-card">
-              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
-                <h3 style="font-size: 0.95rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+              <div class="card-header"
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+                <h3
+                  style="font-size: 0.95rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
                   <i class="fa-solid fa-arrow-trend-up" style="color: #059669;"></i>
                   XU HƯỚNG CHẤT LƯỢNG 5 PHÂN HỆ ĐÁNH GIÁ
                 </h3>
-                <div class="btn-group no-print" style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #CBD5E1;">
-                  <button type="button" id="btnTimeQualityScoreRaw" class="btn btn-sm active" style="font-size: 0.72rem; padding: 0.2rem 0.55rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
+                <div class="btn-group no-print"
+                  style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #CBD5E1;">
+                  <button type="button" id="btnTimeQualityScoreRaw" class="btn btn-sm active"
+                    style="font-size: 0.72rem; padding: 0.2rem 0.55rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
                     Điểm gốc
                   </button>
-                  <button type="button" id="btnTimeQualityScoreNorm" class="btn btn-sm" style="font-size: 0.72rem; padding: 0.2rem 0.55rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+                  <button type="button" id="btnTimeQualityScoreNorm" class="btn btn-sm"
+                    style="font-size: 0.72rem; padding: 0.2rem 0.55rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                     Chuẩn hóa (%)
                   </button>
                 </div>
@@ -2510,13 +2787,16 @@
 
             <!-- Visual 4: Rating Distribution Over Time -->
             <section class="card chart-card">
-              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
-                <h3 style="font-size: 0.95rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+              <div class="card-header"
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+                <h3
+                  style="font-size: 0.95rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
                   <i class="fa-solid fa-chart-column" style="color: #D97706;"></i>
                   PHÂN BỐ 4 MỨC ĐÁNH GIÁ QUA CÁC KỲ
                 </h3>
                 <div class="no-print" style="display: inline-flex; align-items: center; gap: 0.35rem;">
-                  <select id="selectTimeRatingDistModule" style="font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 6px; border: 1px solid #CBD5E1; font-weight: 600; color: #1E293B;">
+                  <select id="selectTimeRatingDistModule"
+                    style="font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 6px; border: 1px solid #CBD5E1; font-weight: 600; color: #1E293B;">
                     <option value="all">Toàn bộ phân hệ</option>
                     <option value="nddt">Nội dung đào tạo</option>
                     <option value="ppht">Phương pháp & Hình thức</option>
@@ -2534,12 +2814,15 @@
           <div class="time-charts-grid-row time-charts-grid-asymmetric report-print-visual">
             <!-- Visual 5: Direct vs Hybrid Quality Comparison -->
             <section class="card chart-card">
-              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-                <h3 style="font-size: 0.95rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+              <div class="card-header"
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <h3
+                  style="font-size: 0.95rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
                   <i class="fa-solid fa-code-compare" style="color: #0284C7;"></i>
                   SO SÁNH CHẤT LƯỢNG: TRỰC TIẾP VS TRỰC TUYẾN/KẾT HỢP
                 </h3>
-                <span class="badge" style="background: #E0F2FE; color: #0284C7; font-size: 0.72rem; padding: 2px 6px;">5 Phân hệ</span>
+                <span class="badge" style="background: #E0F2FE; color: #0284C7; font-size: 0.72rem; padding: 2px 6px;">5
+                  Phân hệ</span>
               </div>
               <div style="position: relative; height: 400px; width: 100%;">
                 <canvas id="timeFormatComparisonChart"></canvas>
@@ -2548,44 +2831,60 @@
 
             <!-- Visual 6: Lecturer Evaluation (matching Đánh giá giảng viên screen) -->
             <section class="card chart-card" id="timeGvEvaluationCard">
-              <div class="card-header" style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+              <div class="card-header"
+                style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
                 <div>
-                  <h3 style="font-size: 0.95rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+                  <h3
+                    style="font-size: 0.95rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
                     <i class="fa-solid fa-chart-line" style="color: var(--brand-primary);"></i>
                     ĐÁNH GIÁ GIẢNG VIÊN
                   </h3>
                   <p style="font-size: 0.76rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">
-                    Phân tích điểm trung bình 3 tiêu chí đánh giá (dạng đường), tổng số lớp và số tiết giảng dạy (dạng cột)
+                    Phân tích điểm trung bình 3 tiêu chí đánh giá (dạng đường), tổng số lớp và số tiết giảng dạy (dạng
+                    cột)
                   </p>
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
-                  <div class="report-slicer-group" style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+                  <div class="report-slicer-group"
+                    style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
                     <!-- Slicer đối tượng: Giảng viên / Đơn vị -->
-                    <div class="btn-group" style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #E2E8F0;">
-                      <button type="button" id="btnTimeGvToggleLecturer" class="btn btn-sm active" style="font-size: 0.74rem; padding: 0.24rem 0.55rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
+                    <div class="btn-group"
+                      style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #E2E8F0;">
+                      <button type="button" id="btnTimeGvToggleLecturer" class="btn btn-sm active"
+                        style="font-size: 0.74rem; padding: 0.24rem 0.55rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
                         <i class="fa-solid fa-user-tie"></i> Theo Giảng viên
                       </button>
-                      <button type="button" id="btnTimeGvToggleUnit" class="btn btn-sm" style="font-size: 0.74rem; padding: 0.24rem 0.55rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+                      <button type="button" id="btnTimeGvToggleUnit" class="btn btn-sm"
+                        style="font-size: 0.74rem; padding: 0.24rem 0.55rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                         <i class="fa-solid fa-building-columns"></i> Theo Đơn vị / Nguồn
                       </button>
                     </div>
 
                     <!-- Slicer con: Tiêu chí lọc Top -->
-                    <div class="btn-group gv-rank-slicer" style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #CBD5E1;">
-                      <button type="button" id="btnTimeGvRankGpa" class="btn btn-sm active" data-time-gv-rank="gpa" title="Lọc theo Top Điểm GPA cao nhất" style="font-size: 0.74rem; padding: 0.24rem 0.55rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: #8C1D40; color: white;">
+                    <div class="btn-group gv-rank-slicer"
+                      style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #CBD5E1;">
+                      <button type="button" id="btnTimeGvRankGpa" class="btn btn-sm active" data-time-gv-rank="gpa"
+                        title="Lọc theo Top Điểm GPA cao nhất"
+                        style="font-size: 0.74rem; padding: 0.24rem 0.55rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: #8C1D40; color: white;">
                         <i class="fa-solid fa-star" style="color: #FBBF24;"></i> Top Điểm GPA
                       </button>
-                      <button type="button" id="btnTimeGvRankClasses" class="btn btn-sm" data-time-gv-rank="classes" title="Lọc theo Top Số lớp giảng dạy" style="font-size: 0.74rem; padding: 0.24rem 0.55rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+                      <button type="button" id="btnTimeGvRankClasses" class="btn btn-sm" data-time-gv-rank="classes"
+                        title="Lọc theo Top Số lớp giảng dạy"
+                        style="font-size: 0.74rem; padding: 0.24rem 0.55rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                         <i class="fa-solid fa-chalkboard-user" style="color: #0284C7;"></i> Top Số lớp
                       </button>
-                      <button type="button" id="btnTimeGvRankHours" class="btn btn-sm" data-time-gv-rank="hours" title="Lọc theo Top Số tiết giảng dạy" style="font-size: 0.74rem; padding: 0.24rem 0.55rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+                      <button type="button" id="btnTimeGvRankHours" class="btn btn-sm" data-time-gv-rank="hours"
+                        title="Lọc theo Top Số tiết giảng dạy"
+                        style="font-size: 0.74rem; padding: 0.24rem 0.55rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                         <i class="fa-solid fa-clock" style="color: #059669;"></i> Top Số tiết
                       </button>
                     </div>
 
                     <!-- Slicer giới hạn số lượng Top -->
                     <div style="display: inline-flex; align-items: center; gap: 0.25rem;">
-                      <select id="selectTimeGvTopLimit" class="form-select form-select-sm" title="Chọn số lượng hiển thị" style="font-size: 0.74rem; padding: 0.22rem 0.45rem; border-radius: 6px; border: 1px solid #CBD5E1; background: white; font-weight: 700; color: #1E293B; cursor: pointer;">
+                      <select id="selectTimeGvTopLimit" class="form-select form-select-sm"
+                        title="Chọn số lượng hiển thị"
+                        style="font-size: 0.74rem; padding: 0.22rem 0.45rem; border-radius: 6px; border: 1px solid #CBD5E1; background: white; font-weight: 700; color: #1E293B; cursor: pointer;">
                         <option value="15" selected>Top 15</option>
                         <option value="10">Top 10</option>
                         <option value="20">Top 20</option>
@@ -2595,17 +2894,22 @@
                     </div>
                   </div>
 
-                  <div class="scroll-chart-hint" style="font-size: 0.74rem; font-weight: 700; color: var(--brand-primary); background: #FFF1F2; padding: 0.2rem 0.55rem; border-radius: 12px; border: 1px solid #FECDD3; display: inline-flex; align-items: center; gap: 0.35rem;">
-                    <i class="fa-solid fa-arrows-left-right"></i> <span id="timeGvScrollHintText">Hiển thị <strong id="timeGvScrollCountHint">0</strong> mục</span>
+                  <div class="scroll-chart-hint"
+                    style="font-size: 0.74rem; font-weight: 700; color: var(--brand-primary); background: #FFF1F2; padding: 0.2rem 0.55rem; border-radius: 12px; border: 1px solid #FECDD3; display: inline-flex; align-items: center; gap: 0.35rem;">
+                    <i class="fa-solid fa-arrows-left-right"></i> <span id="timeGvScrollHintText">Hiển thị <strong
+                        id="timeGvScrollCountHint">0</strong> mục</span>
                   </div>
                 </div>
               </div>
-              <div id="timeGvEmptyState" style="display: none; height: 420px; align-items: center; justify-content: center; flex-direction: column; color: #64748B; gap: 0.4rem; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 8px;">
+              <div id="timeGvEmptyState"
+                style="display: none; height: 420px; align-items: center; justify-content: center; flex-direction: column; color: #64748B; gap: 0.4rem; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 8px;">
                 <i class="fa-solid fa-chalkboard-user" style="font-size: 1.75rem; color: #CBD5E1;"></i>
-                <span style="font-size: 0.85rem; font-weight: 600;">Không có dữ liệu đánh giá giảng viên trong kỳ báo cáo đã chọn</span>
+                <span style="font-size: 0.85rem; font-weight: 600;">Không có dữ liệu đánh giá giảng viên trong kỳ báo
+                  cáo đã chọn</span>
               </div>
               <div class="chart-scroll-outer" id="timeGvComparisonScrollOuter">
-                <div class="chart-scroll-inner" id="timeGvComparisonScrollInner" style="min-width: 100%; height: 420px; position: relative;">
+                <div class="chart-scroll-inner" id="timeGvComparisonScrollInner"
+                  style="min-width: 100%; height: 420px; position: relative;">
                   <canvas id="timeGvAnalyticsChart"></canvas>
                 </div>
               </div>
@@ -2614,38 +2918,51 @@
         </div>
 
         <!-- ROW 4: Visual 7 (Location & Logistics Evaluation - Matching CSVC screen) -->
-        <div class="time-charts-grid-row time-charts-grid-full report-print-visual" style="margin-bottom: 1.25rem; width: 100%; max-width: 100%; min-width: 0;">
-          <section class="card chart-card" id="timeLocationEvaluationCard" style="width: 100%; max-width: 100%; min-width: 0;">
-            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div class="time-charts-grid-row time-charts-grid-full report-print-visual"
+          style="margin-bottom: 1.25rem; width: 100%; max-width: 100%; min-width: 0;">
+          <section class="card chart-card" id="timeLocationEvaluationCard"
+            style="width: 100%; max-width: 100%; min-width: 0;">
+            <div class="card-header"
+              style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
               <div>
-                <h3 style="font-size: 0.95rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+                <h3
+                  style="font-size: 0.95rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
                   <i class="fa-solid fa-location-dot" style="color: #0F5132;"></i>
                   ĐÁNH GIÁ CHẤT LƯỢNG THEO ĐỊA ĐIỂM TỔ CHỨC
                 </h3>
                 <p style="font-size: 0.76rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">
-                  Phân tích điểm trung bình 3 tiêu chí CSVC (dạng đường) và tổng số lớp tổ chức theo từng địa điểm (dạng cột)
+                  Phân tích điểm trung bình 3 tiêu chí CSVC (dạng đường) và tổng số lớp tổ chức theo từng địa điểm (dạng
+                  cột)
                 </p>
               </div>
               <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                <div class="btn-group" style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #E2E8F0;">
-                  <button type="button" id="btnTimeLocToggleLoc" class="btn btn-sm active" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
+                <div class="btn-group"
+                  style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #E2E8F0;">
+                  <button type="button" id="btnTimeLocToggleLoc" class="btn btn-sm active"
+                    style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
                     Theo Địa điểm
                   </button>
-                  <button type="button" id="btnTimeLocToggleProg" class="btn btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+                  <button type="button" id="btnTimeLocToggleProg" class="btn btn-sm"
+                    style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                     Theo Chương trình
                   </button>
                 </div>
-                <div class="scroll-chart-hint" style="font-size: 0.74rem; font-weight: 700; color: var(--brand-primary); background: #FFF1F2; padding: 0.2rem 0.55rem; border-radius: 12px; border: 1px solid #FECDD3; display: inline-flex; align-items: center; gap: 0.35rem;">
-                  <i class="fa-solid fa-arrows-left-right"></i> <span id="timeLocScrollHintText">Kéo ngang xem tất cả <strong id="timeLocScrollCountHint">0</strong> địa điểm</span>
+                <div class="scroll-chart-hint"
+                  style="font-size: 0.74rem; font-weight: 700; color: var(--brand-primary); background: #FFF1F2; padding: 0.2rem 0.55rem; border-radius: 12px; border: 1px solid #FECDD3; display: inline-flex; align-items: center; gap: 0.35rem;">
+                  <i class="fa-solid fa-arrows-left-right"></i> <span id="timeLocScrollHintText">Kéo ngang xem tất cả
+                    <strong id="timeLocScrollCountHint">0</strong> địa điểm</span>
                 </div>
               </div>
             </div>
-            <div id="timeLocationEmptyState" style="display: none; height: 380px; align-items: center; justify-content: center; flex-direction: column; color: #64748B; gap: 0.4rem; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 8px;">
+            <div id="timeLocationEmptyState"
+              style="display: none; height: 380px; align-items: center; justify-content: center; flex-direction: column; color: #64748B; gap: 0.4rem; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 8px;">
               <i class="fa-solid fa-location-dot" style="font-size: 1.75rem; color: #CBD5E1;"></i>
-              <span style="font-size: 0.85rem; font-weight: 600;">Không có dữ liệu đánh giá địa điểm trong kỳ báo cáo đã chọn</span>
+              <span style="font-size: 0.85rem; font-weight: 600;">Không có dữ liệu đánh giá địa điểm trong kỳ báo cáo đã
+                chọn</span>
             </div>
             <div class="chart-scroll-outer" id="timeLocationScrollOuter">
-              <div class="chart-scroll-inner" id="timeLocationScrollInner" style="min-width: 100%; height: 380px; position: relative;">
+              <div class="chart-scroll-inner" id="timeLocationScrollInner"
+                style="min-width: 100%; height: 380px; position: relative;">
                 <canvas id="timeLocationChart"></canvas>
               </div>
             </div>
@@ -2654,9 +2971,11 @@
 
         <!-- TIME-BASED SUMMARY TABLE CARD -->
         <section class="card report-flow-section" id="reportTimeSummaryTableCard" style="margin-bottom: 1.25rem;">
-          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div class="card-header"
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
             <div>
-              <h3 style="font-size: 1rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+              <h3
+                style="font-size: 1rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
                 <i class="fa-solid fa-table-list" style="color: var(--brand-primary);"></i>
                 BẢNG TỔNG HỢP & ĐỐI CHIẾU KẾT QUẢ ĐÀO TẠO THEO KỲ
               </h3>
@@ -2664,7 +2983,8 @@
                 Tổng hợp các chỉ số quy mô và chất lượng đào tạo qua từng mốc thời gian
               </p>
             </div>
-            <span style="font-size: 0.75rem; color: #64748B; font-style: italic;">Nhấp vào dòng hoặc nút Thao tác để xem danh sách lớp học</span>
+            <span style="font-size: 0.75rem; color: #64748B; font-style: italic;">Nhấp vào dòng hoặc nút Thao tác để xem
+              danh sách lớp học</span>
           </div>
 
           <div class="table-container" style="overflow-x: auto;">
@@ -2695,19 +3015,24 @@
         </section>
 
         <!-- DRILL-DOWN: DETAILED PROGRAM & CLASS LISTS FOR SELECTED PERIOD -->
-        <section class="card report-flow-section" id="reportTimeClassDrilldownSection" style="margin-bottom: 1.25rem; display: none;">
-          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+        <section class="card report-flow-section" id="reportTimeClassDrilldownSection"
+          style="margin-bottom: 1.25rem; display: none;">
+          <div class="card-header"
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
             <div>
-              <h3 style="font-size: 1rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+              <h3
+                style="font-size: 1rem; font-weight: 800; color: #1E293B; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
                 <i class="fa-solid fa-list-check" style="color: var(--brand-primary);"></i>
                 <span id="reportTimeDrilldownTitle">CHI TIẾT CHƯƠNG TRÌNH &amp; LỚP HỌC TRONG KỲ</span>
               </h3>
-              <p id="reportTimeDrilldownSubtitle" style="font-size: 0.8rem; color: var(--text-muted); margin: 0.25rem 0 0 0;">
+              <p id="reportTimeDrilldownSubtitle"
+                style="font-size: 0.8rem; color: var(--text-muted); margin: 0.25rem 0 0 0;">
                 Tra cứu và đối chiếu chi tiết các chương trình, lớp học tổ chức trong kỳ báo cáo đã chọn
               </p>
             </div>
             <div class="no-print">
-              <button type="button" id="btnTimeReturnToSummary" class="btn btn-sm" style="background: #F1F5F9; color: #334155; font-weight: 700; border: 1px solid #CBD5E1; padding: 0.35rem 0.85rem; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;">
+              <button type="button" id="btnTimeReturnToSummary" class="btn btn-sm"
+                style="background: #F1F5F9; color: #334155; font-weight: 700; border: 1px solid #CBD5E1; padding: 0.35rem 0.85rem; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;">
                 <i class="fa-solid fa-arrow-left"></i> Quay lại Bảng tổng hợp
               </button>
             </div>
@@ -2715,11 +3040,13 @@
 
           <!-- TABLE 1: DANH SÁCH CHI TIẾT CHƯƠNG TRÌNH TRONG KỲ -->
           <div style="margin-bottom: 1.5rem;">
-            <div style="font-size: 0.9rem; font-weight: 800; color: var(--brand-primary); margin-bottom: 0.55rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+            <div
+              style="font-size: 0.9rem; font-weight: 800; color: var(--brand-primary); margin-bottom: 0.55rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
               <span style="display: flex; align-items: center; gap: 0.45rem;">
                 <i class="fa-solid fa-graduation-cap"></i> DANH SÁCH CHI TIẾT CHƯƠNG TRÌNH TRONG KỲ
               </span>
-              <span id="reportTimeProgramsCountBadge" class="badge" style="background: #F3E8FF; color: #7C3AED; font-size: 0.74rem; padding: 2px 8px;">0 chương trình</span>
+              <span id="reportTimeProgramsCountBadge" class="badge"
+                style="background: #F3E8FF; color: #7C3AED; font-size: 0.74rem; padding: 2px 8px;">0 chương trình</span>
             </div>
             <div class="table-container time-programs-table-wrapper" style="max-height: 440px;">
               <table class="data-table" id="reportTimeProgramsTable">
@@ -2751,11 +3078,13 @@
 
           <!-- TABLE 2: DANH SÁCH CHI TIẾT CÁC LỚP HỌC TRONG KỲ -->
           <div>
-            <div style="font-size: 0.9rem; font-weight: 800; color: #1E293B; margin-bottom: 0.55rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+            <div
+              style="font-size: 0.9rem; font-weight: 800; color: #1E293B; margin-bottom: 0.55rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
               <span style="display: flex; align-items: center; gap: 0.45rem;">
                 <i class="fa-solid fa-chalkboard-user"></i> DANH SÁCH CHI TIẾT CÁC LỚP HỌC TRONG KỲ
               </span>
-              <span id="reportTimeClassesCountBadge" class="badge" style="background: #E0F2FE; color: #0284C7; font-size: 0.74rem; padding: 2px 8px;">0 lớp học</span>
+              <span id="reportTimeClassesCountBadge" class="badge"
+                style="background: #E0F2FE; color: #0284C7; font-size: 0.74rem; padding: 2px 8px;">0 lớp học</span>
             </div>
             <div class="table-container" style="max-height: 440px; overflow: auto;">
               <table class="data-table" id="reportTimeClassesTable">
@@ -2787,7 +3116,8 @@
       </div>
 
       <!-- ADMINISTRATIVE SIGNATURE BLOCK (PRINT ONLY) -->
-      <section class="report-signature-block print-only" style="margin-top: 2rem; padding-top: 1.5rem; page-break-inside: avoid;">
+      <section class="report-signature-block print-only"
+        style="margin-top: 2rem; padding-top: 1.5rem; page-break-inside: avoid;">
         <div style="display: flex; justify-content: space-between; text-align: center;">
           <div style="width: 45%;">
             <div style="font-weight: 700; text-transform: uppercase; font-size: 11pt;">NGƯỜI LẬP BÁO CÁO</div>
@@ -2796,7 +3126,8 @@
             <div style="font-weight: 700; font-size: 11pt;">Bộ phận Phân tích Dữ liệu Đào tạo</div>
           </div>
           <div style="width: 45%;">
-            <div style="font-weight: 700; text-transform: uppercase; font-size: 11pt;">LÃNH ĐẠO PHÒNG QLĐT & THƯ VIỆN</div>
+            <div style="font-weight: 700; text-transform: uppercase; font-size: 11pt;">LÃNH ĐẠO PHÒNG QLĐT & THƯ VIỆN
+            </div>
             <div style="font-size: 9.5pt; font-style: italic; color: #64748B;">(Ký, ghi rõ họ tên)</div>
             <div style="height: 70px;"></div>
             <div style="font-weight: 700; font-size: 11pt;">Trưởng / Phó Trưởng Phòng</div>
@@ -2841,10 +3172,12 @@
     <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 860px;">
       <div class="modal-header">
         <div>
-          <span class="badge" id="modalNddtClassCode" style="background: var(--brand-primary); color: white;">Mã Lớp</span>
+          <span class="badge" id="modalNddtClassCode" style="background: var(--brand-primary); color: white;">Mã
+            Lớp</span>
           <h2 id="modalNddtClassName" style="margin-top: 0.3rem; font-size: 1.25rem;">Tên Chương Trình Đào Tạo</h2>
         </div>
-        <button class="modal-close" id="btnCloseNddtModal" type="button" onclick="window.closeNddtModal(event)" aria-label="Đóng">&times;</button>
+        <button class="modal-close" id="btnCloseNddtModal" type="button" onclick="window.closeNddtModal(event)"
+          aria-label="Đóng">&times;</button>
       </div>
 
       <div class="modal-grid" id="modalNddtInfoGrid" style="margin-bottom: 1.25rem;">
@@ -2852,18 +3185,22 @@
       </div>
 
       <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
-          <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--brand-primary); display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+          <h3
+            style="font-size: 1.05rem; font-weight: 800; color: var(--brand-primary); display: flex; align-items: center; gap: 0.5rem; margin: 0;">
             <i class="fa-solid fa-chart-pie"></i> PHÂN BỐ ĐÁNH GIÁ THEO 3 TIÊU CHÍ CỐT LÕI
           </h3>
-          <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Thang điểm 4 mức (Tốt: 4, Khá: 3, Bình thường: 2, Hạn chế: 1)</span>
+          <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Thang điểm 4 mức (Tốt: 4, Khá: 3,
+            Bình thường: 2, Hạn chế: 1)</span>
         </div>
         <div id="modalNddtCriteriaContent" style="display: flex; flex-direction: column; gap: 1rem;">
           <!-- 3 criteria breakdown boxes rendered dynamically -->
         </div>
       </div>
 
-      <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem; padding-top: 0.85rem; border-top: 1px solid var(--border-color);">
+      <div
+        style="display: flex; justify-content: flex-end; margin-top: 1.25rem; padding-top: 0.85rem; border-top: 1px solid var(--border-color);">
         <button type="button" class="btn" onclick="window.closeNddtModal(event)"
           style="padding: 0.5rem 1.25rem; font-size: 0.85rem; font-weight: 700; background: #F3F4F6; color: #374151; border: 1px solid var(--border-color); border-radius: var(--radius-sm); cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;">
           <i class="fa-solid fa-xmark"></i> Đóng cửa sổ
@@ -2878,10 +3215,12 @@
     <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 860px;">
       <div class="modal-header">
         <div>
-          <span class="badge" id="modalPphtdtClassCode" style="background: var(--brand-primary); color: white;">Mã Lớp</span>
+          <span class="badge" id="modalPphtdtClassCode" style="background: var(--brand-primary); color: white;">Mã
+            Lớp</span>
           <h2 id="modalPphtdtClassName" style="margin-top: 0.3rem; font-size: 1.25rem;">Tên Chương Trình Đào Tạo</h2>
         </div>
-        <button class="modal-close" id="btnClosePphtdtModal" type="button" onclick="window.closePphtdtModal(event)" aria-label="Đóng">&times;</button>
+        <button class="modal-close" id="btnClosePphtdtModal" type="button" onclick="window.closePphtdtModal(event)"
+          aria-label="Đóng">&times;</button>
       </div>
 
       <div class="modal-grid" id="modalPphtdtInfoGrid" style="margin-bottom: 1.25rem;">
@@ -2889,18 +3228,22 @@
       </div>
 
       <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
-          <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--brand-primary); display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+          <h3
+            style="font-size: 1.05rem; font-weight: 800; color: var(--brand-primary); display: flex; align-items: center; gap: 0.5rem; margin: 0;">
             <i class="fa-solid fa-chart-pie"></i> PHÂN BỐ ĐÁNH GIÁ THEO 2 TIÊU CHÍ CỐT LÕI
           </h3>
-          <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Thang điểm 4 mức (Tốt: 4, Khá: 3, Bình thường: 2, Hạn chế: 1)</span>
+          <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Thang điểm 4 mức (Tốt: 4, Khá: 3,
+            Bình thường: 2, Hạn chế: 1)</span>
         </div>
         <div id="modalPphtdtCriteriaContent" style="display: flex; flex-direction: column; gap: 1rem;">
           <!-- 2 criteria breakdown boxes rendered dynamically -->
         </div>
       </div>
 
-      <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem; padding-top: 0.85rem; border-top: 1px solid var(--border-color);">
+      <div
+        style="display: flex; justify-content: flex-end; margin-top: 1.25rem; padding-top: 0.85rem; border-top: 1px solid var(--border-color);">
         <button type="button" class="btn" onclick="window.closePphtdtModal(event)"
           style="padding: 0.5rem 1.25rem; font-size: 0.85rem; font-weight: 700; background: #F3F4F6; color: #374151; border: 1px solid var(--border-color); border-radius: var(--radius-sm); cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;">
           <i class="fa-solid fa-xmark"></i> Đóng cửa sổ
@@ -2914,10 +3257,12 @@
     <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 860px;">
       <div class="modal-header">
         <div>
-          <span class="badge" id="modalCsvcClassCode" style="background: var(--brand-primary); color: white;">Mã Lớp</span>
+          <span class="badge" id="modalCsvcClassCode" style="background: var(--brand-primary); color: white;">Mã
+            Lớp</span>
           <h2 id="modalCsvcClassName" style="margin-top: 0.3rem; font-size: 1.25rem;">Tên Chương Trình Đào Tạo</h2>
         </div>
-        <button class="modal-close" id="btnCloseCsvcModal" type="button" onclick="window.closeCsvcModal(event)" aria-label="Đóng">&times;</button>
+        <button class="modal-close" id="btnCloseCsvcModal" type="button" onclick="window.closeCsvcModal(event)"
+          aria-label="Đóng">&times;</button>
       </div>
 
       <div class="modal-grid" id="modalCsvcInfoGrid" style="margin-bottom: 1.25rem;">
@@ -2925,18 +3270,22 @@
       </div>
 
       <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
-          <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--brand-primary); display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+          <h3
+            style="font-size: 1.05rem; font-weight: 800; color: var(--brand-primary); display: flex; align-items: center; gap: 0.5rem; margin: 0;">
             <i class="fa-solid fa-chart-pie"></i> PHÂN BỐ ĐÁNH GIÁ THEO 3 TIÊU CHÍ CỐT LÕI
           </h3>
-          <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Thang điểm 4 mức (Tốt: 4, Khá: 3, Bình thường: 2, Hạn chế: 1)</span>
+          <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Thang điểm 4 mức (Tốt: 4, Khá: 3,
+            Bình thường: 2, Hạn chế: 1)</span>
         </div>
         <div id="modalCsvcCriteriaContent" style="display: flex; flex-direction: column; gap: 1rem;">
           <!-- 3 criteria breakdown boxes rendered dynamically -->
         </div>
       </div>
 
-      <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem; padding-top: 0.85rem; border-top: 1px solid var(--border-color);">
+      <div
+        style="display: flex; justify-content: flex-end; margin-top: 1.25rem; padding-top: 0.85rem; border-top: 1px solid var(--border-color);">
         <button type="button" class="btn" onclick="window.closeCsvcModal(event)"
           style="padding: 0.5rem 1.25rem; font-size: 0.85rem; font-weight: 700; background: #F3F4F6; color: #374151; border: 1px solid var(--border-color); border-radius: var(--radius-sm); cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;">
           <i class="fa-solid fa-xmark"></i> Đóng cửa sổ
@@ -2945,16 +3294,18 @@
     </div>
   </div>
 
-  
+
   <!-- GV DETAIL MODAL -->
   <div class="modal-overlay" id="gvDetailModal" onclick="window.closeGvModalOnOverlay(event)">
     <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 880px;">
       <div class="modal-header">
         <div>
-          <span class="badge" id="modalGvClassCode" style="background: var(--brand-primary); color: white;">Mã Lớp</span>
+          <span class="badge" id="modalGvClassCode" style="background: var(--brand-primary); color: white;">Mã
+            Lớp</span>
           <h2 id="modalGvLecturerName" style="margin-top: 0.3rem; font-size: 1.25rem;">Họ Tên Giảng Viên</h2>
         </div>
-        <button class="modal-close" id="btnCloseGvModal" type="button" onclick="window.closeGvModal(event)" aria-label="Đóng">&times;</button>
+        <button class="modal-close" id="btnCloseGvModal" type="button" onclick="window.closeGvModal(event)"
+          aria-label="Đóng">&times;</button>
       </div>
 
       <div class="modal-grid" id="modalGvInfoGrid" style="margin-bottom: 1.25rem;">
@@ -2962,18 +3313,22 @@
       </div>
 
       <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
-          <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--brand-primary); display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+          <h3
+            style="font-size: 1.05rem; font-weight: 800; color: var(--brand-primary); display: flex; align-items: center; gap: 0.5rem; margin: 0;">
             <i class="fa-solid fa-chart-pie"></i> PHÂN BỐ ĐÁNH GIÁ THEO 3 TIÊU CHÍ CỐT LÕI
           </h3>
-          <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Thang điểm 5 mức (5: Xuất sắc, 4: Tốt, 3: Khá, 2: Bình thường, 1: Hạn chế)</span>
+          <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Thang điểm 5 mức (5: Xuất sắc, 4:
+            Tốt, 3: Khá, 2: Bình thường, 1: Hạn chế)</span>
         </div>
         <div id="modalGvCriteriaContent" style="display: flex; flex-direction: column; gap: 1rem;">
           <!-- 3 criteria breakdown boxes rendered dynamically -->
         </div>
       </div>
 
-      <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem; padding-top: 0.85rem; border-top: 1px solid var(--border-color);">
+      <div
+        style="display: flex; justify-content: flex-end; margin-top: 1.25rem; padding-top: 0.85rem; border-top: 1px solid var(--border-color);">
         <button type="button" class="btn" onclick="window.closeGvModal(event)"
           style="padding: 0.5rem 1.25rem; font-size: 0.85rem; font-weight: 700; background: #F3F4F6; color: #374151; border: 1px solid var(--border-color); border-radius: var(--radius-sm); cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;">
           <i class="fa-solid fa-xmark"></i> Đóng cửa sổ
@@ -2987,10 +3342,12 @@
     <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 880px;">
       <div class="modal-header">
         <div>
-          <span class="badge" id="modalDgcClassCode" style="background: var(--brand-primary); color: white;">Mã Lớp</span>
+          <span class="badge" id="modalDgcClassCode" style="background: var(--brand-primary); color: white;">Mã
+            Lớp</span>
           <h2 id="modalDgcClassName" style="margin-top: 0.3rem; font-size: 1.25rem;">Tên Chương Trình Đào Tạo</h2>
         </div>
-        <button class="modal-close" id="btnCloseDgcModal" type="button" onclick="window.closeDgcModal(event)" aria-label="Đóng">&times;</button>
+        <button class="modal-close" id="btnCloseDgcModal" type="button" onclick="window.closeDgcModal(event)"
+          aria-label="Đóng">&times;</button>
       </div>
 
       <div class="modal-grid" id="modalDgcInfoGrid" style="margin-bottom: 1.25rem;">
@@ -2998,18 +3355,22 @@
       </div>
 
       <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
-          <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--brand-primary); display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+          <h3
+            style="font-size: 1.05rem; font-weight: 800; color: var(--brand-primary); display: flex; align-items: center; gap: 0.5rem; margin: 0;">
             <i class="fa-solid fa-chart-pie"></i> PHÂN BỐ TỰ ĐÁNH GIÁ THEO 2 TIÊU CHÍ CỐT LÕI
           </h3>
-          <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Thang điểm 5 mức (5: Rất rõ rệt, 4: Rõ rệt, 3: Khá, 2: Ít, 1: Rất ít)</span>
+          <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Thang điểm 5 mức (5: Rất rõ rệt,
+            4: Rõ rệt, 3: Khá, 2: Ít, 1: Rất ít)</span>
         </div>
         <div id="modalDgcCriteriaContent" style="display: flex; flex-direction: column; gap: 1rem;">
           <!-- 2 criteria breakdown boxes rendered dynamically -->
         </div>
       </div>
 
-      <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem; padding-top: 0.85rem; border-top: 1px solid var(--border-color);">
+      <div
+        style="display: flex; justify-content: flex-end; margin-top: 1.25rem; padding-top: 0.85rem; border-top: 1px solid var(--border-color);">
         <button type="button" class="btn" onclick="window.closeDgcModal(event)"
           style="padding: 0.5rem 1.25rem; font-size: 0.85rem; font-weight: 700; background: #F3F4F6; color: #374151; border: 1px solid var(--border-color); border-radius: var(--radius-sm); cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;">
           <i class="fa-solid fa-xmark"></i> Đóng cửa sổ
@@ -3025,8 +3386,8 @@
 
   <!-- JavaScript Files -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="data.js?v=9669_v29"></script>
-  <script src="app.js?v=9669_v56"></script>
+  <script src="data.js?v=9669_v30"></script>
+  <script src="app.js?v=9669_v58"></script>
   <script src="mobile-responsive.js?v=9669_v1"></script>
 </body>
 
