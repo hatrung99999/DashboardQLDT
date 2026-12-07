@@ -1359,8 +1359,9 @@ document.addEventListener('DOMContentLoaded', () => {
     normalizeAllModuleData();
     updateBookmarkBadges();
 
-    // Initialize Tab Navigation FIRST so tabs always work regardless of module state
+    // Initialize Tab Navigation & Sidebar Rail FIRST so UI shell works regardless of module state
     initTabNavigation();
+    initSidebarRail();
 
     // Initialize all 7 modules with isolated error boundaries
     try { setupDashboard(); } catch (e) { console.error("Error in setupDashboard:", e); }
@@ -1395,6 +1396,17 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.screen-content').forEach(c => {
       c.classList.toggle('active', c.id === targetId);
     });
+
+    const activeTab = document.querySelector(`.screen-tab[data-screen="${targetId}"]`);
+    const modulePill = document.getElementById('desktopModulePill');
+    if (modulePill && activeTab && activeTab.dataset.title) {
+      modulePill.textContent = activeTab.dataset.title;
+    }
+    const railTooltip = document.getElementById('railTooltip');
+    if (railTooltip) {
+      railTooltip.classList.remove('visible');
+      railTooltip.setAttribute('aria-hidden', 'true');
+    }
 
     if (targetId === 'screenClassStatus') {
       activeView = 'overview';
@@ -1449,6 +1461,97 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  function resizeActiveChartsAfterShellChange() {
+    if (activeView === 'overview') {
+      try { renderClassAttendanceChart(); } catch (e) { }
+    }
+    if (typeof Chart === 'undefined' || typeof Chart.getChart !== 'function') return;
+    document.querySelectorAll('.screen-content.active canvas').forEach(canvas => {
+      if (activeView === 'overview' && canvas.id === 'classAttendanceChart') return;
+      const chart = Chart.getChart(canvas);
+      if (chart && typeof chart.resize === 'function') {
+        try { chart.resize(); } catch (e) { }
+      }
+    });
+  }
+
+  function initSidebarRail() {
+    const sidebar = document.getElementById('appSidebar');
+    if (!sidebar) return;
+
+    const STORAGE_KEY = 'agribank_sidebar_expanded_v1';
+    const edgeBtn = document.getElementById('btnRailToggleEdge');
+    const footerBtn = document.getElementById('btnRailFooterToggle');
+    const topbarBtn = document.getElementById('btnDesktopSidebarToggle');
+    const footerIcon = document.getElementById('railFooterIcon');
+    const footerLabel = document.getElementById('railFooterLabel');
+    const tooltip = document.getElementById('railTooltip');
+    const tooltipTitle = document.getElementById('railTooltipTitle');
+    const tooltipSub = document.getElementById('railTooltipSub');
+
+    const hideTooltip = () => {
+      if (!tooltip) return;
+      tooltip.classList.remove('visible');
+      tooltip.setAttribute('aria-hidden', 'true');
+    };
+
+    const showTooltipForItem = (item) => {
+      if (!tooltip || !tooltipTitle || !tooltipSub) return;
+      if (document.body.classList.contains('sidebar-expanded') || window.innerWidth <= 900) return;
+      const rect = item.getBoundingClientRect();
+      tooltipTitle.textContent = item.dataset.title || item.textContent.trim();
+      tooltipSub.textContent = item.dataset.sub || '';
+      const centerY = Math.max(36, Math.min(window.innerHeight - 36, rect.top + rect.height / 2));
+      tooltip.style.top = centerY + 'px';
+      tooltip.style.left = (rect.right + 10) + 'px';
+      tooltip.setAttribute('aria-hidden', 'false');
+      tooltip.classList.add('visible');
+    };
+
+    const setExpanded = (expanded, persist = true) => {
+      document.body.classList.toggle('sidebar-expanded', expanded);
+      [edgeBtn, footerBtn, topbarBtn].forEach(btn => {
+        if (btn) btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      });
+      if (footerIcon) {
+        footerIcon.className = expanded ? 'fa-solid fa-angles-left' : 'fa-solid fa-angles-right';
+      }
+      if (footerLabel) {
+        footerLabel.textContent = expanded ? 'Thu gọn menu' : 'Mở rộng menu';
+      }
+      if (expanded) hideTooltip();
+      if (persist) {
+        try { localStorage.setItem(STORAGE_KEY, expanded ? '1' : '0'); } catch (e) { }
+      }
+      setTimeout(resizeActiveChartsAfterShellChange, 265);
+    };
+
+    let savedExpanded = false;
+    try {
+      savedExpanded = localStorage.getItem(STORAGE_KEY) === '1';
+    } catch (e) { }
+    setExpanded(savedExpanded, false);
+
+    const toggle = () => setExpanded(!document.body.classList.contains('sidebar-expanded'), true);
+    edgeBtn?.addEventListener('click', toggle);
+    footerBtn?.addEventListener('click', toggle);
+    topbarBtn?.addEventListener('click', toggle);
+
+    sidebar.addEventListener('transitionend', (e) => {
+      if (e.target === sidebar && e.propertyName === 'width') {
+        resizeActiveChartsAfterShellChange();
+      }
+    });
+
+    sidebar.querySelectorAll('.rail-item').forEach(item => {
+      item.addEventListener('mouseenter', () => showTooltipForItem(item));
+      item.addEventListener('focus', () => showTooltipForItem(item));
+      item.addEventListener('mouseleave', hideTooltip);
+      item.addEventListener('blur', hideTooltip);
+      item.addEventListener('click', hideTooltip);
+    });
+  }
+
   function getDisplayFormat(c) {
     if (!c) return 'Trực tiếp';
     const raw = (c.hinh_thuc_hoc || c.hinh_thuc_dt || 'Trực tiếp').trim();
@@ -1485,7 +1588,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const text = getDisplayFormat(c);
     const lower = text.toLowerCase();
     if (lower.includes('kết hợp') || (lower.includes('tiếp') && lower.includes('tuyến'))) {
-      return `<span class="badge-format-hybrid"><i class="fa-solid fa-shapes"></i> ${text.toUpperCase()}</span>`;
+      return `<span class="badge-format-hybrid"><i class="fa-solid fa-shapes"></i> TRỰC TIẾP<br>KẾT HỢP TRỰC TUYẾN</span>`;
     } else if (lower.includes('tuyến') || lower.includes('online') || lower.includes('polycom')) {
       return `<span class="badge-format-online"><i class="fa-solid fa-desktop"></i> ${text.toUpperCase()}</span>`;
     } else {
@@ -1694,15 +1797,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const plannedData = aggregatedClasses.map(c => c.planned);
     const actualData = aggregatedClasses.map(c => c.actual);
 
+    const scrollWrapper = document.getElementById('classChartScrollWrapper');
     const scrollInner = document.getElementById('classChartScrollInner');
     const maxVisibleClasses = 9;
+    const wrapperWidth = (scrollWrapper && scrollWrapper.clientWidth > 120) ? scrollWrapper.clientWidth : 850;
+    const nativeDpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Guard against Chromium (32,767px) & mobile WebKit (16,384px) max <canvas> backing store limits
+    const maxPhysicalCanvasW = (window.innerWidth <= 900) ? 15000 : 28000;
+    let chartDpr = nativeDpr;
 
     if (scrollInner) {
       if (labels.length > maxVisibleClasses) {
-        const widthPercent = (labels.length / maxVisibleClasses) * 100;
-        scrollInner.style.width = `${widthPercent}%`;
+        const desiredPerClass = Math.max(58, Math.min(72, Math.floor(wrapperWidth / 12)));
+        let targetWidth = Math.max(wrapperWidth, labels.length * desiredPerClass);
+        if (targetWidth > maxPhysicalCanvasW) {
+          targetWidth = maxPhysicalCanvasW;
+        }
+        if (targetWidth * chartDpr > maxPhysicalCanvasW) {
+          chartDpr = Math.max(1, Math.floor((maxPhysicalCanvasW / targetWidth) * 100) / 100);
+        }
+        scrollInner.style.width = `${targetWidth}px`;
+        scrollInner.style.minWidth = `${targetWidth}px`;
       } else {
         scrollInner.style.width = '100%';
+        scrollInner.style.minWidth = '100%';
       }
     }
 
@@ -1790,6 +1908,7 @@ document.addEventListener('DOMContentLoaded', () => {
       },
       plugins: [smartDataLabelsPlugin],
       options: {
+        devicePixelRatio: chartDpr,
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
@@ -5352,10 +5471,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     tbody.innerHTML = sorted.map((row, idx) => {
-      let fmtBadge = getFormatBadge(row);
-      if (fmtBadge && fmtBadge.includes('TRỰC TIẾP KẾT HỢP TRỰC TUYẾN')) {
-        fmtBadge = fmtBadge.replace('TRỰC TIẾP KẾT HỢP TRỰC TUYẾN', 'TRỰC TIẾP KẾT HỢP<br>TRỰC TUYẾN');
-      }
+      const fmtBadge = getFormatBadge(row);
       const scoreColor = (row.diem_tb || 0) >= 3.8 ? '#0F5132' : ((row.diem_tb || 0) >= 3.5 ? '#1D4ED8' : '#B91C1C');
       const scoreBg = (row.diem_tb || 0) >= 3.8 ? '#ECFDF5' : ((row.diem_tb || 0) >= 3.5 ? '#EFF6FF' : '#FEF2F2');
       const timeStr = (row.ngay_bd_raw || row.ngay_bd || '') + ' - ' + (row.ngay_kt_raw || row.ngay_kt || '');
@@ -6644,7 +6760,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '<span style="background: #E0F2FE; color: #0369A1; font-size: 0.68rem; font-weight: 700; padding: 1px 5px; border-radius: 3px;">Mời ngoài</span>';
 
       const fullProg = String(item.ten_ct_full || item.chuong_trinh || '');
-      const fmtBadge = getFormatBadge(item).replace('TRỰC TIẾP KẾT HỢP TRỰC TUYẾN', 'TRỰC TIẾP KẾT HỢP<br>TRỰC TUYẾN');
+      const fmtBadge = getFormatBadge(item);
 
       return '<tr onclick="window.openGvModalById(' + item.id + ')" style="cursor: pointer;">' +
         '<td style="text-align: center; color: var(--text-muted); font-weight: 600;">' + (idx + 1) + '</td>' +
@@ -8037,7 +8153,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '<strong style="color: var(--brand-primary); font-size: 0.85rem;">' + (item.ma_lop || '') + '</strong>' +
         '<div style="font-size: 0.75rem; color: #64748B; margin-top: 2px;">' + (item.ten_ct_full || item.chuong_trinh || '') + '</div>' +
         '</td>' +
-        '<td style="text-align: center;"><span class="badge ' + fmtBadgeClass + '" style="font-size: 0.72rem;">' + (item.hinh_thuc_hoc || 'Trực tiếp') + '</span></td>' +
+        '<td style="text-align: center;"><span class="badge ' + fmtBadgeClass + '" style="font-size: 0.72rem; display: inline-block; line-height: 1.25; text-align: center;">' + (item.hinh_thuc_hoc === 'Trực tiếp kết hợp Trực tuyến' ? 'Trực tiếp<br>kết hợp Trực tuyến' : (item.hinh_thuc_hoc || 'Trực tiếp')) + '</span></td>' +
         '<td style="text-align: center; font-size: 0.78rem; color: #475569;">' + dateStr + '</td>' +
         '<td style="font-size: 0.8rem; color: #334155;">' + (item.cbql || '—') + '</td>' +
         '<td style="text-align: center; font-weight: 700;">' + (item.tong_phieu || 0).toLocaleString('vi-VN') + '</td>' +
@@ -8693,7 +8809,7 @@ document.addEventListener('DOMContentLoaded', () => {
     text = (text || 'Trực tiếp').trim();
     const lower = text.toLowerCase();
     if (lower.includes('kết hợp') || (lower.includes('tiếp') && lower.includes('tuyến')) || lower.includes('hybrid')) {
-      return '<span class="badge-format-hybrid"><i class="fa-solid fa-shapes"></i> TRỰC TIẾP KẾT HỢP TRỰC TUYẾN</span>';
+      return '<span class="badge-format-hybrid"><i class="fa-solid fa-shapes"></i> TRỰC TIẾP<br>KẾT HỢP TRỰC TUYẾN</span>';
     } else if (lower.includes('tuyến') || lower.includes('online') || lower.includes('polycom') || lower.includes('zoom')) {
       return '<span class="badge-format-online"><i class="fa-solid fa-desktop"></i> TRỰC TUYẾN</span>';
     } else {

@@ -19,7 +19,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <!-- Dashboard Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=9669_v59">
+  <link rel="stylesheet" href="styles.css?v=9669_v66">
 </head>
 
 <body>
@@ -170,74 +170,159 @@
     </div>
   </div>
 
-  <div class="dashboard-container">
+  <!-- FLOATING TOOLTIP FOR COLLAPSED SIDEBAR RAIL -->
+  <div id="railTooltip" class="rail-floating-tooltip" role="tooltip" aria-hidden="true">
+    <strong id="railTooltipTitle"></strong>
+    <small id="railTooltipSub"></small>
+  </div>
 
-    <!-- APP HEADER (Matching User Screenshot) -->
-    <header class="app-header">
-      <div class="mobile-header-left">
-        <button type="button" id="btnMobileMenuOpen" class="mobile-menu-trigger" aria-label="Mở menu điều hướng"
-          aria-expanded="false" aria-controls="mobileNavDrawer">
-          <i class="fa-solid fa-bars"></i>
+  <div class="app-shell">
+
+    <!-- DESKTOP LEFT SIDEBAR: 70px ICON RAIL (DEFAULT) <-> 236px EXPANDED -->
+    <aside class="app-sidebar" id="appSidebar" aria-label="Điều hướng phân hệ">
+      <button type="button" class="rail-toggle-edge" id="btnRailToggleEdge"
+        aria-label="Mở rộng hoặc thu gọn thanh điều hướng" aria-expanded="false"
+        title="Mở rộng / Thu gọn thanh điều hướng (70px ↔ 236px)">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+
+      <div class="rail-brand">
+        <div class="rail-logo-box">
+          <img src="agribank-logo.jpg" alt="Logo Agribank" class="rail-logo-img">
+        </div>
+        <div class="rail-brand-text">
+          <div class="rail-brand-org">AGRIBANK</div>
+          <div class="rail-brand-app">Quản Lý Đào Tạo</div>
+        </div>
+      </div>
+
+      <div class="rail-section-label"><span>7 Phân hệ quản lý</span></div>
+
+      <nav class="screen-tabs-bar rail-nav" aria-label="Điều hướng 7 phân hệ">
+        <button type="button" class="screen-tab rail-item active" id="tabClassStatus" data-screen="screenClassStatus"
+          data-title="1. Tình hình lớp học" data-sub="Kế hoạch, thực tế & tiến độ lớp"
+          onclick="if(window.switchScreen) window.switchScreen('screenClassStatus')">
+          <span class="rail-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+          <span class="rail-label-wrap">
+            <span class="rail-label-title">Tình hình lớp học</span>
+            <span class="rail-label-sub">Kế hoạch &amp; thực tế</span>
+          </span>
         </button>
-        <div class="brand-title">
-          <div class="brand-logo-img">
-            <img src="agribank-logo.jpg" alt="Logo Agribank" class="logo-img">
-          </div>
-          <div class="brand-text">
-            <h1 class="brand-org-name">TRƯỜNG ĐÀO TẠO CÁN BỘ AGRIBANK</h1>
-            <div class="brand-dash-title"><span class="dot-green"></span> <span class="brand-dash-full">DASHBOARD QUẢN
-                LÝ ĐÀO TẠO</span><span class="brand-dash-short" id="mobileHeaderModuleLabel">Tình hình lớp học</span>
+
+        <button type="button" class="screen-tab rail-item" id="tabContentEval" data-screen="screenContentEval"
+          data-title="2. Nội dung đào tạo" data-sub="3 tiêu chí nội dung (Thang 4.0)"
+          onclick="if(window.switchScreen) window.switchScreen('screenContentEval')">
+          <span class="rail-icon"><i class="fa-solid fa-book-open"></i></span>
+          <span class="rail-label-wrap">
+            <span class="rail-label-title">Nội dung đào tạo</span>
+            <span class="rail-label-sub">Thang điểm 4.0</span>
+          </span>
+        </button>
+
+        <button type="button" class="screen-tab rail-item" id="tabPphtdt" data-screen="screenPphtdt"
+          data-title="3. Phương pháp & Hình thức" data-sub="Hoạt động & hình thức đào tạo"
+          onclick="if(window.switchScreen) window.switchScreen('screenPphtdt')">
+          <span class="rail-icon"><i class="fa-solid fa-chalkboard-user"></i></span>
+          <span class="rail-label-wrap">
+            <span class="rail-label-title">Phương pháp &amp; Hình thức</span>
+            <span class="rail-label-sub">Hình thức &amp; phương pháp</span>
+          </span>
+        </button>
+
+        <button type="button" class="screen-tab rail-item" id="tabCsvc" data-screen="screenCsvc"
+          data-title="4. Tổ chức & CSVC" data-sub="Tổ chức, cơ sở vật chất & hậu cần"
+          onclick="if(window.switchScreen) window.switchScreen('screenCsvc')">
+          <span class="rail-icon"><i class="fa-solid fa-building-circle-check"></i></span>
+          <span class="rail-label-wrap">
+            <span class="rail-label-title">Tổ chức &amp; CSVC</span>
+            <span class="rail-label-sub">Địa điểm &amp; cơ sở vật chất</span>
+          </span>
+        </button>
+
+        <button type="button" class="screen-tab rail-item" id="tabGv" data-screen="screenGv"
+          data-title="5. Đánh giá Giảng viên" data-sub="Chuyên môn, sư phạm, tác phong (5.0)"
+          onclick="if(window.switchScreen) window.switchScreen('screenGv')">
+          <span class="rail-icon"><i class="fa-solid fa-user-tie"></i></span>
+          <span class="rail-label-wrap">
+            <span class="rail-label-title">Đánh giá Giảng viên</span>
+            <span class="rail-label-sub">KTCM · KNSP · TDTP</span>
+          </span>
+        </button>
+
+        <button type="button" class="screen-tab rail-item" id="tabDgc" data-screen="screenDgc"
+          data-title="6. Đánh giá chung" data-sub="Tự đánh giá & ý kiến học viên"
+          onclick="if(window.switchScreen) window.switchScreen('screenDgc')">
+          <span class="rail-icon"><i class="fa-solid fa-clipboard-check"></i></span>
+          <span class="rail-label-wrap">
+            <span class="rail-label-title">Đánh giá chung</span>
+            <span class="rail-label-sub">Phản hồi cuối khóa</span>
+          </span>
+        </button>
+
+        <button type="button" class="screen-tab rail-item" id="tabGeneralReport" data-screen="screenGeneralReport"
+          data-title="7. Báo cáo chung" data-sub="Theo Lớp, Chương trình & Thời gian"
+          onclick="if(window.switchScreen) window.switchScreen('screenGeneralReport')">
+          <span class="rail-icon"><i class="fa-solid fa-file-invoice"></i></span>
+          <span class="rail-label-wrap">
+            <span class="rail-label-title">Báo cáo chung</span>
+            <span class="rail-label-sub">Thời gian &amp; chương trình</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="rail-footer">
+        <button type="button" class="rail-collapse-btn" id="btnRailFooterToggle" aria-expanded="false"
+          title="Mở rộng / Thu gọn thanh điều hướng">
+          <i class="fa-solid fa-angles-right" id="railFooterIcon"></i>
+          <span id="railFooterLabel">Mở rộng menu</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="app-main" id="appMain">
+      <div class="dashboard-container">
+
+        <!-- APP HEADER -->
+        <header class="app-header">
+          <div class="mobile-header-left">
+            <button type="button" id="btnMobileMenuOpen" class="mobile-menu-trigger" aria-label="Mở menu điều hướng"
+              aria-expanded="false" aria-controls="mobileNavDrawer">
+              <i class="fa-solid fa-bars"></i>
+            </button>
+            <button type="button" id="btnDesktopSidebarToggle" class="desktop-sidebar-toggle"
+              aria-label="Mở rộng hoặc thu gọn thanh điều hướng" aria-expanded="false"
+              title="Mở rộng / Thu gọn thanh điều hướng (70px ↔ 236px)">
+              <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+            <div class="brand-title">
+              <div class="brand-logo-img">
+                <img src="agribank-logo.jpg" alt="Logo Agribank" class="logo-img">
+              </div>
+              <div class="brand-text">
+                <h1 class="brand-org-name">TRƯỜNG ĐÀO TẠO CÁN BỘ AGRIBANK</h1>
+                <div class="brand-dash-title"><span class="dot-green"></span> <span class="brand-dash-full">DASHBOARD QUẢN
+                    LÝ ĐÀO TẠO</span><span class="desktop-module-pill" id="desktopModulePill">1. Tình hình lớp học</span><span
+                    class="brand-dash-short" id="mobileHeaderModuleLabel">Tình hình lớp học</span>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- Header Controls: Realtime Google Sheet Sync -->
-      <div class="header-right-actions">
-        <div class="sync-actions-group">
-          <button id="btnSyncNow" class="btn btn-sync" title="Bấm để đồng bộ dữ liệu mới nhất từ Google Sheet">
-            <i class="fa-solid fa-arrows-rotate" id="syncIcon"></i>
-            <span id="syncBtnLabel">Đồng bộ dữ liệu</span>
-          </button>
-          <div class="sync-status-badge" id="syncStatusBadge" title="Trạng thái kết nối Google Sheet">
-            <span class="pulse-dot"></span>
-            <span id="syncStatusText">Đồng bộ dữ liệu</span>
+          <!-- Header Controls: Realtime Google Sheet Sync -->
+          <div class="header-right-actions">
+            <div class="sync-actions-group">
+              <button id="btnSyncNow" class="btn btn-sync" title="Bấm để đồng bộ dữ liệu mới nhất từ Google Sheet">
+                <i class="fa-solid fa-arrows-rotate" id="syncIcon"></i>
+                <span id="syncBtnLabel">Đồng bộ dữ liệu</span>
+              </button>
+              <div class="sync-status-badge" id="syncStatusBadge" title="Trạng thái kết nối Google Sheet">
+                <span class="pulse-dot"></span>
+                <span id="syncStatusText">Đồng bộ dữ liệu</span>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-    </header>
-
-    <!-- SCREEN NAVIGATION TABS -->
-    <nav class="screen-tabs-bar">
-      <button type="button" class="screen-tab active" id="tabClassStatus" data-screen="screenClassStatus"
-        onclick="if(window.switchScreen) window.switchScreen('screenClassStatus')">
-        <i class="fa-solid fa-graduation-cap"></i> Tình hình lớp học
-      </button>
-      <button type="button" class="screen-tab" id="tabContentEval" data-screen="screenContentEval"
-        onclick="if(window.switchScreen) window.switchScreen('screenContentEval')">
-        <i class="fa-solid fa-book-open"></i> Nội dung đào tạo
-      </button>
-      <button type="button" class="screen-tab" id="tabPphtdt" data-screen="screenPphtdt"
-        onclick="if(window.switchScreen) window.switchScreen('screenPphtdt')">
-        <i class="fa-solid fa-chalkboard-user"></i> Phương pháp & Hình thức
-      </button>
-      <button type="button" class="screen-tab" id="tabCsvc" data-screen="screenCsvc"
-        onclick="if(window.switchScreen) window.switchScreen('screenCsvc')">
-        <i class="fa-solid fa-building-circle-check"></i> Tổ chức & CSVC
-      </button>
-      <button type="button" class="screen-tab" id="tabGv" data-screen="screenGv"
-        onclick="if(window.switchScreen) window.switchScreen('screenGv')">
-        <i class="fa-solid fa-user-tie"></i> Đánh giá Giảng viên
-      </button>
-      <button type="button" class="screen-tab" id="tabDgc" data-screen="screenDgc"
-        onclick="if(window.switchScreen) window.switchScreen('screenDgc')">
-        <i class="fa-solid fa-clipboard-check"></i> Đánh giá chung
-      </button>
-      <button type="button" class="screen-tab" id="tabGeneralReport" data-screen="screenGeneralReport"
-        onclick="if(window.switchScreen) window.switchScreen('screenGeneralReport')">
-        <i class="fa-solid fa-file-invoice"></i> Báo cáo chung
-      </button>
-    </nav>
+        </header>
 
     <!-- SCREEN 1: TÌNH HÌNH LỚP HỌC (LOCKED & PRESERVED) -->
     <main id="screenClassStatus" class="screen-content active">
@@ -3141,7 +3226,9 @@
       Dashboard Quản lý Đào tạo 2026 &copy; Trường Đào tạo Cán bộ Agribank | Hệ thống Phân tích Dữ liệu Cao cấp
     </footer>
 
-  </div>
+      </div> <!-- /.dashboard-container -->
+    </div> <!-- /.app-main -->
+  </div> <!-- /.app-shell -->
 
   <!-- DETAIL MODAL -->
   <div class="modal-overlay" id="detailModal" onclick="window.closeModalOnOverlay(event)">
@@ -3387,7 +3474,7 @@
   <!-- JavaScript Files -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="data.js?v=9669_v30"></script>
-  <script src="app.js?v=9669_v58"></script>
+  <script src="app.js?v=9669_v63"></script>
   <script src="mobile-responsive.js?v=9669_v1"></script>
 </body>
 
