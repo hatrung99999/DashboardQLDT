@@ -382,6 +382,251 @@ document.addEventListener('DOMContentLoaded', () => {
     return { startIso: startIso, endIso: endIso || startIso };
   }
 
+  // --- SHARED OPTION 1 BENTO KPI & MINI-VISUAL HELPERS (ALL 7 SCREENS) ---
+  function escapeKpiSvgText(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /**
+   * Bucket any filtered dataset by contiguous YYYY-MM months (from endIso/startIso)
+   * and compute { label, val } points strictly from real filtered items.
+   */
+  function buildBentoMonthlySeries(items, valueAggregator) {
+    if (!Array.isArray(items) || items.length === 0) return [];
+    const monthBuckets = new Map();
+    items.forEach(item => {
+      const bounds = resolveItemDateBounds(item);
+      const iso = bounds.endIso || bounds.startIso;
+      if (!iso || iso.length < 7) return;
+      const ym = iso.slice(0, 7);
+      if (!monthBuckets.has(ym)) monthBuckets.set(ym, []);
+      monthBuckets.get(ym).push(item);
+    });
+    if (monthBuckets.size === 0) return [];
+
+    const sortedYms = Array.from(monthBuckets.keys()).sort();
+    const minYm = sortedYms[0];
+    const maxYm = sortedYms[sortedYms.length - 1];
+    const [y1, m1] = minYm.split('-').map(Number);
+    const [y2, m2] = maxYm.split('-').map(Number);
+    const totalMonthsSpan = (y2 - y1) * 12 + (m2 - m1) + 1;
+
+    let keys = sortedYms;
+    if (totalMonthsSpan > 1 && totalMonthsSpan <= 12) {
+      keys = [];
+      for (let i = 0; i < totalMonthsSpan; i++) {
+        const dt = new Date(Date.UTC(y1, (m1 - 1) + i, 1));
+        const ymKey = dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0');
+        keys.push(ymKey);
+      }
+    } else if (keys.length > 12) {
+      keys = keys.slice(-12);
+    }
+
+    return keys.map(ym => {
+      const bucket = monthBuckets.get(ym) || [];
+      const mo = parseInt(ym.slice(5, 7), 10);
+      const yr = ym.slice(0, 4);
+      return {
+        key: ym,
+        label: 'Tháng ' + String(mo).padStart(2, '0') + '/' + yr,
+        shortLabel: 'T' + mo,
+        val: Number(valueAggregator(bucket)) || 0
+      };
+    });
+  }
+
+  function renderBentoBarSparklineSvg(series, accentColor, tintColors, width, height) {
+    const w = width || 62;
+    const h = height || 28;
+    if (!Array.isArray(series) || series.length === 0) return '';
+    const maxVal = Math.max(...series.map(s => Number(s.val) || 0), 0);
+    const count = series.length;
+    const gap = count > 8 ? 2 : (count > 5 ? 2.5 : 3.5);
+    const barW = Math.max(3, Math.min(12, (w - gap * Math.max(0, count - 1)) / count));
+    const totalUsedW = count * barW + Math.max(0, count - 1) * gap;
+    const startX = Math.max(0, w - totalUsedW);
+    let rects = '';
+    series.forEach((pt, idx) => {
+      const val = Number(pt.val) || 0;
+      const x = (startX + idx * (barW + gap)).toFixed(1);
+      let barH = 2.5;
+      let fill = '#E2E8F0';
+      if (maxVal > 0 && val > 0) {
+        barH = Math.max(4, Math.round((val / maxVal) * (h - 3)));
+        const shadeIdx = Math.min(tintColors.length - 1, Math.floor((idx / Math.max(1, count - 1)) * (tintColors.length - 1)));
+        fill = (idx === count - 1) ? accentColor : tintColors[shadeIdx];
+      }
+      const y = (h - barH).toFixed(1);
+      const rx = barW >= 6 ? 2 : 1;
+      rects += '<rect x="' + x + '" y="' + y + '" width="' + barW.toFixed(1) + '" height="' + barH + '" rx="' + rx + '" fill="' + fill + '"><title>' + escapeKpiSvgText(pt.label || pt.shortLabel) + ': ' + val.toLocaleString('vi-VN') + '</title></rect>';
+    });
+    return '<svg class="kpi-mini-sparkline" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + rects + '</svg>';
+  }
+
+  function renderBentoAreaSparklineSvg(series, strokeColor, gradId, width, height) {
+    const w = width || 68;
+    const h = height || 28;
+    if (!Array.isArray(series) || series.length === 0) return '';
+    const maxVal = Math.max(...series.map(s => Number(s.val) || 0), 0);
+    if (maxVal <= 0) {
+      return '<svg class="kpi-mini-sparkline" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' +
+        '<line x1="2" y1="' + (h - 3) + '" x2="' + (w - 2) + '" y2="' + (h - 3) + '" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="3 3" />' +
+        '</svg>';
+    }
+    const padX = 3;
+    const padTop = 4;
+    const padBot = 3;
+    const usableW = Math.max(1, w - padX * 2);
+    const usableH = Math.max(1, h - padTop - padBot);
+    const coords = series.map((pt, idx) => {
+      const val = Number(pt.val) || 0;
+      const x = series.length === 1 ? (w / 2) : (padX + (idx / (series.length - 1)) * usableW);
+      const y = (h - padBot) - ((val / maxVal) * usableH);
+      return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), label: pt.label || pt.shortLabel || '', val };
+    });
+    if (coords.length === 1) {
+      const c = coords[0];
+      return '<svg class="kpi-mini-sparkline" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' +
+        '<line x1="4" y1="' + c.y + '" x2="' + (w - 4) + '" y2="' + c.y + '" stroke="' + strokeColor + '" stroke-width="2" stroke-linecap="round" />' +
+        '<circle cx="' + c.x + '" cy="' + c.y + '" r="3.2" fill="' + strokeColor + '"><title>' + escapeKpiSvgText(c.label) + ': ' + c.val.toLocaleString('vi-VN') + '</title></circle>' +
+        '</svg>';
+    }
+    const linePath = coords.map((c, i) => (i === 0 ? 'M ' : 'L ') + c.x + ' ' + c.y).join(' ');
+    const areaPath = linePath + ' L ' + coords[coords.length - 1].x + ' ' + h + ' L ' + coords[0].x + ' ' + h + ' Z';
+    const last = coords[coords.length - 1];
+    const dots = coords.map(c => '<circle cx="' + c.x + '" cy="' + c.y + '" r="2.2" fill="' + strokeColor + '" fill-opacity="0"><title>' + escapeKpiSvgText(c.label) + ': ' + c.val.toLocaleString('vi-VN') + '</title></circle>').join('');
+    return '<svg class="kpi-mini-sparkline" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' +
+      '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + strokeColor + '" stop-opacity="0.28"/><stop offset="100%" stop-color="' + strokeColor + '" stop-opacity="0.02"/></linearGradient></defs>' +
+      '<path d="' + areaPath + '" fill="url(#' + gradId + ')"/>' +
+      '<path d="' + linePath + '" fill="none" stroke="' + strokeColor + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="' + last.x + '" cy="' + last.y + '" r="3.2" fill="' + strokeColor + '"/>' +
+      dots +
+      '</svg>';
+  }
+
+  function renderBentoDonutRingHtml(percentVal, strokeColor, trackColor, innerHtml) {
+    const pNum = Math.min(100, Math.max(0, Number(percentVal) || 0));
+    const circ = 125.66; // 2 * PI * 20
+    const offset = (circ * (1 - pNum / 100)).toFixed(1);
+    return '<div class="kpi-bento-ring-wrap">' +
+      '<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">' +
+      '<circle cx="26" cy="26" r="20" fill="none" stroke="' + trackColor + '" stroke-width="5.8"/>' +
+      '<circle cx="26" cy="26" r="20" fill="none" stroke="' + strokeColor + '" stroke-width="5.8" stroke-linecap="round" stroke-dasharray="' + circ + '" stroke-dashoffset="' + offset + '" transform="rotate(-90 26 26)"/>' +
+      '</svg>' +
+      '<span class="kpi-bento-ring-text" style="color: ' + strokeColor + ';">' + innerHtml + '</span>' +
+      '</div>';
+  }
+
+  // --- SHARED OPTION 1 EXECUTIVE CRISP CHART.JS HELPERS & PLUGINS ---
+  function getAgChartDpr() {
+    return Math.max(window.devicePixelRatio || 1, 2);
+  }
+
+  function makeAgChartGradient(colorTop, colorBottom) {
+    return function (context) {
+      const chart = context && context.chart;
+      if (!chart || !chart.chartArea || !chart.ctx || typeof chart.ctx.createLinearGradient !== 'function') {
+        return colorTop;
+      }
+      const { top, bottom } = chart.chartArea;
+      const g = chart.ctx.createLinearGradient(0, top, 0, bottom);
+      g.addColorStop(0, colorTop);
+      g.addColorStop(1, colorBottom);
+      return g;
+    };
+  }
+
+  function getAgExecutiveTooltipBase(extraOpts) {
+    return Object.assign({
+      backgroundColor: 'rgba(15, 23, 42, 0.96)',
+      titleColor: '#F8FAFC',
+      bodyColor: '#E2E8F0',
+      borderColor: 'rgba(148, 163, 184, 0.25)',
+      borderWidth: 1,
+      titleFont: { family: 'Plus Jakarta Sans', weight: '800', size: 12 },
+      bodyFont: { family: 'Plus Jakarta Sans', weight: '600', size: 11.5 },
+      padding: 11,
+      cornerRadius: 8,
+      usePointStyle: true,
+      boxPadding: 5
+    }, extraOpts || {});
+  }
+
+  const agChartCrosshairPlugin = {
+    id: 'agChartCrosshair',
+    afterDatasetsDraw: function (chart) {
+      if (!chart || !chart.chartArea || !chart.tooltip || typeof chart.tooltip.getActiveElements !== 'function') return;
+      const active = chart.tooltip.getActiveElements();
+      if (!active || active.length === 0 || !active[0].element) return;
+      const x = active[0].element.x;
+      const { top, bottom } = chart.chartArea;
+      const ctx = chart.ctx;
+      if (!ctx) return;
+      ctx.save();
+      ctx.beginPath();
+      if (typeof ctx.setLineDash === 'function') ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.5)';
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, bottom);
+      ctx.stroke();
+      ctx.restore();
+    }
+  };
+
+  const agChartBenchmarkPlugin = {
+    id: 'agChartBenchmark',
+    afterDatasetsDraw: function (chart) {
+      const cfg = chart && chart.options && chart.options.plugins && chart.options.plugins.agBenchmark;
+      if (!cfg || !cfg.value || !chart.chartArea || !chart.scales) return;
+      const yScale = chart.scales[cfg.scaleId || 'y'];
+      if (!yScale || typeof yScale.getPixelForValue !== 'function') return;
+      const yPos = yScale.getPixelForValue(cfg.value);
+      const { left, right, top, bottom } = chart.chartArea;
+      if (yPos < top || yPos > bottom) return;
+      const ctx = chart.ctx;
+      if (!ctx) return;
+      ctx.save();
+      ctx.beginPath();
+      if (typeof ctx.setLineDash === 'function') ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.3;
+      ctx.strokeStyle = cfg.color || 'rgba(5, 150, 105, 0.65)';
+      ctx.moveTo(left, yPos);
+      ctx.lineTo(right, yPos);
+      ctx.stroke();
+
+      if (cfg.label) {
+        if (typeof ctx.setLineDash === 'function') ctx.setLineDash([]);
+        ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
+        const tw = ctx.measureText(cfg.label).width;
+        const bw = tw + 10;
+        const bh = 16;
+        const bx = right - bw - 4;
+        const by = Math.max(top + 2, yPos - bh - 3);
+        ctx.fillStyle = cfg.pillBg || 'rgba(236, 253, 245, 0.94)';
+        ctx.strokeStyle = cfg.color || '#059669';
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(bx, by, bw, bh, 4);
+        } else {
+          ctx.rect(bx, by, bw, bh);
+        }
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = cfg.textColor || '#0F5132';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(cfg.label, bx + 5, by + bh / 2);
+      }
+      ctx.restore();
+    }
+  };
+
   /**
    * Map a named time preset into normalized [from, to] ISO date bounds.
    */
@@ -1158,6 +1403,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Refresh Report Dropdowns & Current Report View
       if (typeof populateReportProgramDropdown === 'function') populateReportProgramDropdown();
       if (typeof populateReportClassDropdown === 'function') populateReportClassDropdown();
+      if (typeof populateTimeReportDropdowns === 'function') populateTimeReportDropdowns();
 
       if (typeof reportState !== 'undefined' && reportState) {
         if (reportState.mode === 'program' && reportState.selectedProgram) {
@@ -1699,9 +1945,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- CLASS OVERVIEW METRICS & CHARTS ---
   function updateKPIs() {
     const uniquePrograms = new Set(filteredClasses.map(c => c.ma_ct).filter(Boolean));
+    const uniqueClasses = new Set(filteredClasses.map(c => c.ma_lop || c.ten_ct).filter(Boolean));
     const totalPlanned = filteredClasses.reduce((sum, c) => sum + (c.hv_kh || 0), 0);
     const totalActual = filteredClasses.reduce((sum, c) => sum + (c.hv_thuc_te || 0), 0);
-    const attendanceRate = totalPlanned > 0 ? ((totalActual / totalPlanned) * 100).toFixed(1) : '0.0';
+    const attendanceRateNum = totalPlanned > 0 ? ((totalActual / totalPlanned) * 100) : 0;
+    const attendanceRate = attendanceRateNum.toFixed(1);
 
     const elemProg = document.getElementById('kpiProgramCount');
     const elemClass = document.getElementById('kpiClassCount');
@@ -1709,12 +1957,54 @@ document.addEventListener('DOMContentLoaded', () => {
     const elemActual = document.getElementById('kpiActualHV');
     const elemRate = document.getElementById('kpiAttendanceRate');
 
-    if (elemProg) elemProg.textContent = uniquePrograms.size;
-    const uniqueClasses = new Set(filteredClasses.map(c => c.ma_lop || c.ten_ct).filter(Boolean));
-    if (elemClass) elemClass.textContent = uniqueClasses.size;
-    if (elemPlanned) elemPlanned.textContent = totalPlanned.toLocaleString();
-    if (elemActual) elemActual.textContent = totalActual.toLocaleString();
+    if (elemProg) elemProg.textContent = uniquePrograms.size.toLocaleString('vi-VN');
+    if (elemClass) elemClass.textContent = uniqueClasses.size.toLocaleString('vi-VN');
+    if (elemPlanned) elemPlanned.textContent = totalPlanned.toLocaleString('vi-VN');
+    if (elemActual) elemActual.textContent = totalActual.toLocaleString('vi-VN');
     if (elemRate) elemRate.textContent = attendanceRate;
+
+    // Option 1 Bento mini-visuals (real data from filteredClasses)
+    const progSeries = buildBentoMonthlySeries(filteredClasses, arr => new Set(arr.map(c => c.ma_ct).filter(Boolean)).size);
+    const classSeries = buildBentoMonthlySeries(filteredClasses, arr => new Set(arr.map(c => c.ma_lop || c.ten_ct).filter(Boolean)).size);
+    const hvKhSeries = buildBentoMonthlySeries(filteredClasses, arr => arr.reduce((s, c) => s + (c.hv_kh || 0), 0));
+
+    const progSparkEl = document.getElementById('kpiClassProgramSpark');
+    if (progSparkEl) progSparkEl.innerHTML = renderBentoBarSparklineSvg(progSeries, '#7E22CE', ['#E9D5FF', '#C084FC', '#A855F7'], 64, 28);
+    const progMonthsEl = document.getElementById('kpiClassProgramMonthsPill');
+    if (progMonthsEl) {
+      const activeMo = progSeries.filter(p => p.val > 0).length;
+      progMonthsEl.textContent = activeMo + ' tháng';
+    }
+
+    const classSparkEl = document.getElementById('kpiClassCountSpark');
+    if (classSparkEl) classSparkEl.innerHTML = renderBentoAreaSparklineSvg(classSeries, '#AE1C3F', 's1ClassGrad', 68, 28);
+    const hybridPillEl = document.getElementById('kpiClassHybridPill');
+    if (hybridPillEl) {
+      const hybridClassKeys = new Set();
+      filteredClasses.forEach(c => {
+        const fmt = String(c.hinh_thuc_hoc || c.hinh_thuc_dt || '').toLowerCase();
+        if (fmt.includes('kết hợp') || fmt.includes('trực tuyến') || fmt.includes('online')) {
+          hybridClassKeys.add(c.ma_lop || c.ten_ct);
+        }
+      });
+      hybridPillEl.textContent = hybridClassKeys.size + ' kết hợp';
+    }
+
+    const plannedSparkEl = document.getElementById('kpiPlannedHvSpark');
+    if (plannedSparkEl) plannedSparkEl.innerHTML = renderBentoBarSparklineSvg(hvKhSeries, '#8C1D40', ['#FECDD3', '#FDA4AF', '#FB7185'], 58, 26);
+    const plannedBarEl = document.getElementById('kpiPlannedHvBarFill');
+    if (plannedBarEl) plannedBarEl.style.width = totalPlanned > 0 ? '100%' : '0%';
+    const plannedTargetEl = document.getElementById('kpiPlannedHvTargetLabel');
+    if (plannedTargetEl) plannedTargetEl.textContent = totalPlanned > 0 ? '100% mục tiêu' : '0 chỉ tiêu';
+
+    const pctPillEl = document.getElementById('kpiActualHvPctPill');
+    if (pctPillEl) pctPillEl.textContent = attendanceRate + '% KH';
+    const planRefEl = document.getElementById('kpiActualHvPlanRef');
+    if (planRefEl) planRefEl.textContent = totalPlanned.toLocaleString('vi-VN');
+    const miniValEl = document.getElementById('kpiActualHvMiniVal');
+    if (miniValEl) miniValEl.textContent = totalActual.toLocaleString('vi-VN') + ' HV';
+    const actualBarEl = document.getElementById('kpiActualHvBarFill');
+    if (actualBarEl) actualBarEl.style.width = Math.min(100, Math.max(0, attendanceRateNum)).toFixed(1) + '%';
 
     renderAttendanceGaugeChart(attendanceRate);
   }
@@ -2676,11 +2966,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalPosVotes = c1.pos + c2.pos + c3.pos;
     const posRate = totalCritVotes > 0 ? (totalPosVotes / totalCritVotes * 100) : 0;
 
-    if (classCountElem) classCountElem.textContent = uniqueClasses.size.toLocaleString();
-    if (programCountElem) programCountElem.textContent = uniquePrograms.size.toLocaleString();
-    if (totalVotesElem) totalVotesElem.textContent = totalVotes.toLocaleString();
+    if (classCountElem) classCountElem.textContent = uniqueClasses.size.toLocaleString('vi-VN');
+    if (programCountElem) programCountElem.textContent = uniquePrograms.size.toLocaleString('vi-VN');
+    if (totalVotesElem) totalVotesElem.textContent = totalVotes.toLocaleString('vi-VN');
     if (avgScoreElem) avgScoreElem.textContent = overallAvg > 0 ? overallAvg.toFixed(2) : '-';
-    if (posRateElem) posRateElem.textContent = posRate > 0 ? posRate.toFixed(1) : '-';
+    if (posRateElem) posRateElem.textContent = posRate > 0 ? posRate.toFixed(1) : '0.0';
 
     if (ratingBadgeElem) {
       if (overallAvg >= 3.8) {
@@ -2701,6 +2991,34 @@ document.addEventListener('DOMContentLoaded', () => {
     if (crit1Elem) crit1Elem.textContent = s1 > 0 ? s1.toFixed(2) : '-';
     if (crit2Elem) crit2Elem.textContent = s2 > 0 ? s2.toFixed(2) : '-';
     if (crit3Elem) crit3Elem.textContent = s3 > 0 ? s3.toFixed(2) : '-';
+
+    // Option 1 Bento mini-visuals (real data from filteredNddtItems)
+    const clsSeries = buildBentoMonthlySeries(filteredNddtItems, arr => new Set(arr.map(r => r.ma_lop).filter(Boolean)).size);
+    const progSeries = buildBentoMonthlySeries(filteredNddtItems, arr => new Set(arr.map(r => r.chuong_trinh).filter(Boolean)).size);
+    const voteSeries = buildBentoMonthlySeries(filteredNddtItems, arr => arr.reduce((sum, r) => sum + (r.tong_phieu || 0), 0));
+
+    const clsSparkEl = document.getElementById('kpiNddtClassSpark');
+    if (clsSparkEl) clsSparkEl.innerHTML = renderBentoAreaSparklineSvg(clsSeries, '#AE1C3F', 's2ClassGrad', 68, 28);
+    const progSparkEl = document.getElementById('kpiNddtProgSpark');
+    if (progSparkEl) progSparkEl.innerHTML = renderBentoBarSparklineSvg(progSeries, '#7E22CE', ['#E9D5FF', '#C084FC', '#A855F7'], 62, 28);
+    const progMonthsEl = document.getElementById('kpiNddtProgMonthsPill');
+    if (progMonthsEl) progMonthsEl.textContent = progSeries.filter(p => p.val > 0).length + ' tháng';
+    const votesSparkEl = document.getElementById('kpiNddtVotesSpark');
+    if (votesSparkEl) votesSparkEl.innerHTML = renderBentoAreaSparklineSvg(voteSeries, '#0284C7', 's2VoteGrad', 68, 28);
+
+    const scoreBarEl = document.getElementById('kpiNddtScoreBar');
+    if (scoreBarEl) scoreBarEl.style.width = overallAvg > 0 ? Math.min(100, (overallAvg / 4) * 100).toFixed(1) + '%' : '0%';
+    const posDonutEl = document.getElementById('kpiNddtPosDonut');
+    if (posDonutEl) {
+      const ringClr = posRate >= 80 ? '#059669' : (posRate >= 50 ? '#D97706' : '#EF4444');
+      posDonutEl.innerHTML = renderBentoDonutRingHtml(posRate, ringClr, '#D1FAE5', Math.round(posRate) + '%');
+    }
+    const c1Bar = document.getElementById('kpiCrit1Bar');
+    if (c1Bar) c1Bar.style.width = s1 > 0 ? Math.min(100, (s1 / 4) * 100).toFixed(1) + '%' : '0%';
+    const c2Bar = document.getElementById('kpiCrit2Bar');
+    if (c2Bar) c2Bar.style.width = s2 > 0 ? Math.min(100, (s2 / 4) * 100).toFixed(1) + '%' : '0%';
+    const c3Bar = document.getElementById('kpiCrit3Bar');
+    if (c3Bar) c3Bar.style.width = s3 > 0 ? Math.min(100, (s3 / 4) * 100).toFixed(1) + '%' : '0%';
   }
 
   function renderNddtCharts() {
@@ -2927,50 +3245,56 @@ document.addEventListener('DOMContentLoaded', () => {
           {
             label: tplCfg.chartLabels[0],
             data: data1,
-            borderColor: '#A12846', // Agribank Crimson Bordeaux (sắc sảo, sang trọng, không chói)
-            backgroundColor: '#A12846',
-            pointBackgroundColor: '#A12846',
-            pointBorderColor: '#ffffff',
-            pointBorderWidth: 2,
+            borderColor: '#A12846',
+            backgroundColor: makeAgChartGradient('rgba(161, 40, 70, 0.14)', 'rgba(161, 40, 70, 0.0)'),
+            fill: true,
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#A12846',
+            pointBorderWidth: 2.3,
             pointRadius: 4.5,
-            pointHoverRadius: 6.5,
+            pointHoverRadius: 7,
             pointStyle: 'circle',
-            tension: 0.25,
-            borderWidth: 2.5
+            tension: 0.28,
+            borderWidth: 2.8,
+            clip: false
           },
           {
             label: tplCfg.chartLabels[1],
             data: data2,
-            borderColor: '#24825F', // Forest Jade (tươi sáng hơn đỏ nhưng không lóa, dịu mắt)
+            borderColor: '#24825F',
             backgroundColor: '#24825F',
-            pointBackgroundColor: '#24825F',
-            pointBorderColor: '#ffffff',
-            pointBorderWidth: 2,
-            pointRadius: 5,
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#24825F',
+            pointBorderWidth: 2.3,
+            pointRadius: 4.8,
             pointHoverRadius: 7,
-            pointStyle: 'rectRot', // Diamond
-            tension: 0.25,
-            borderWidth: 2.5
+            pointStyle: 'rectRot',
+            tension: 0.28,
+            borderWidth: 2.6,
+            clip: false
           },
           {
             label: tplCfg.chartLabels[2],
             data: data3,
-            borderColor: '#2E6DA4', // Ocean Slate Blue (lam đại dương trầm, thanh lịch, êm dịu)
+            borderColor: '#2E6DA4',
             backgroundColor: '#2E6DA4',
-            pointBackgroundColor: '#2E6DA4',
-            pointBorderColor: '#ffffff',
-            pointBorderWidth: 2,
-            pointRadius: 5,
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#2E6DA4',
+            pointBorderWidth: 2.3,
+            pointRadius: 4.8,
             pointHoverRadius: 7,
             pointStyle: 'triangle',
-            tension: 0.25,
-            borderWidth: 2.5
+            tension: 0.28,
+            borderWidth: 2.6,
+            clip: false
           }
         ]
       },
       options: {
+        devicePixelRatio: getAgChartDpr(),
         responsive: true,
         maintainAspectRatio: false,
+        layout: { padding: { top: 14, right: 10, left: 4 } },
         interaction: {
           mode: 'index',
           intersect: false
@@ -2978,41 +3302,48 @@ document.addEventListener('DOMContentLoaded', () => {
         scales: {
           y: {
             min: yMin,
-            max: 4.0,
+            max: 4.05,
+            border: { display: false, dash: [4, 4] },
             ticks: {
               stepSize: 0.2,
-              font: { family: 'Plus Jakarta Sans', weight: '600', size: 10.5 }
+              callback: v => v > 4.01 ? '' : Number(v).toFixed(1),
+              font: { family: 'Plus Jakarta Sans', weight: '600', size: 10.5 },
+              color: '#475569'
             },
-            grid: { color: '#E2E8F0' }
+            grid: { color: 'rgba(203, 213, 225, 0.55)' }
           },
           x: {
+            border: { display: false },
             ticks: {
               autoSkip: false,
               maxRotation: 45,
               minRotation: 45,
               font: { family: 'Plus Jakarta Sans', weight: '700', size: 10 },
-              color: '#374151'
+              color: '#334155'
             },
-            grid: { color: '#F1F5F9' }
+            grid: { display: false }
           }
         },
         plugins: {
           legend: {
             position: 'top',
             labels: {
-              boxWidth: 12,
+              boxWidth: 11,
               usePointStyle: true,
               font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 },
-              color: '#374151',
+              color: '#334155',
               padding: 12
             }
           },
-          tooltip: {
-            backgroundColor: '#1E293B',
-            titleFont: { family: 'Plus Jakarta Sans', weight: '700' },
-            bodyFont: { family: 'Plus Jakarta Sans' },
-            padding: 10,
-            cornerRadius: 6,
+          agBenchmark: {
+            value: 3.5,
+            label: 'Ngưỡng Đạt chuẩn (3.50)',
+            color: 'rgba(5, 150, 105, 0.65)',
+            pillBg: 'rgba(236, 253, 245, 0.94)',
+            textColor: '#0F5132',
+            scaleId: 'y'
+          },
+          tooltip: getAgExecutiveTooltipBase({
             callbacks: {
               title: function (items) {
                 if (!items || items.length === 0) return '';
@@ -3026,9 +3357,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 return label + ': ' + val.toFixed(2) + ' / 4.0';
               }
             }
-          }
+          })
         }
-      }
+      },
+      plugins: [agChartCrosshairPlugin, agChartBenchmarkPlugin]
     });
 
     // Enable drag-to-scroll on horizontal container
@@ -3685,6 +4017,32 @@ document.addEventListener('DOMContentLoaded', () => {
     if (posRateElem) posRateElem.textContent = posRate.toFixed(1);
     if (crit1Elem) crit1Elem.textContent = s1 > 0 ? s1.toFixed(2) : '-';
     if (crit2Elem) crit2Elem.textContent = s2 > 0 ? s2.toFixed(2) : '-';
+
+    // Option 1 Bento mini-visuals (real data from filteredPphtdtItems)
+    const clsSeries = buildBentoMonthlySeries(filteredPphtdtItems, arr => new Set(arr.map(r => (r.ma_lop || '').trim().toLowerCase()).filter(Boolean)).size);
+    const progSeries = buildBentoMonthlySeries(filteredPphtdtItems, arr => new Set(arr.map(r => r.chuong_trinh).filter(Boolean)).size);
+    const voteSeries = buildBentoMonthlySeries(filteredPphtdtItems, arr => arr.reduce((sum, r) => sum + (r.tong_phieu || 0), 0));
+
+    const clsSparkEl = document.getElementById('kpiPphtdtClassSpark');
+    if (clsSparkEl) clsSparkEl.innerHTML = renderBentoAreaSparklineSvg(clsSeries, '#AE1C3F', 's3ClassGrad', 68, 28);
+    const progSparkEl = document.getElementById('kpiPphtdtProgSpark');
+    if (progSparkEl) progSparkEl.innerHTML = renderBentoBarSparklineSvg(progSeries, '#7E22CE', ['#E9D5FF', '#C084FC', '#A855F7'], 62, 28);
+    const progMonthsEl = document.getElementById('kpiPphtdtProgMonthsPill');
+    if (progMonthsEl) progMonthsEl.textContent = progSeries.filter(p => p.val > 0).length + ' tháng';
+    const votesSparkEl = document.getElementById('kpiPphtdtVotesSpark');
+    if (votesSparkEl) votesSparkEl.innerHTML = renderBentoAreaSparklineSvg(voteSeries, '#0284C7', 's3VoteGrad', 68, 28);
+
+    const scoreBarEl = document.getElementById('kpiPphtdtScoreBar');
+    if (scoreBarEl) scoreBarEl.style.width = overallAvg > 0 ? Math.min(100, (overallAvg / 4) * 100).toFixed(1) + '%' : '0%';
+    const posDonutEl = document.getElementById('kpiPphtdtPosDonut');
+    if (posDonutEl) {
+      const ringClr = posRate >= 80 ? '#059669' : (posRate >= 50 ? '#D97706' : '#EF4444');
+      posDonutEl.innerHTML = renderBentoDonutRingHtml(posRate, ringClr, '#D1FAE5', Math.round(posRate) + '%');
+    }
+    const c1Bar = document.getElementById('kpiPphtdtCrit1Bar');
+    if (c1Bar) c1Bar.style.width = s1 > 0 ? Math.min(100, (s1 / 4) * 100).toFixed(1) + '%' : '0%';
+    const c2Bar = document.getElementById('kpiPphtdtCrit2Bar');
+    if (c2Bar) c2Bar.style.width = s2 > 0 ? Math.min(100, (s2 / 4) * 100).toFixed(1) + '%' : '0%';
   }
 
   function renderPphtdtCharts() {
@@ -3896,37 +4254,41 @@ document.addEventListener('DOMContentLoaded', () => {
             label: '1. Hoạt động học tập',
             data: dataC1,
             borderColor: '#1E5E47',
-            backgroundColor: 'rgba(30, 94, 71, 0.08)',
-            borderWidth: 2.5,
-            pointBackgroundColor: '#1E5E47',
-            pointBorderColor: '#FFFFFF',
-            pointBorderWidth: 1.5,
+            backgroundColor: makeAgChartGradient('rgba(30, 94, 71, 0.14)', 'rgba(30, 94, 71, 0.0)'),
+            borderWidth: 2.8,
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#1E5E47',
+            pointBorderWidth: 2.3,
             pointRadius: 4.5,
             pointHoverRadius: 7,
             pointStyle: 'circle',
-            tension: 0.25,
-            fill: false
+            tension: 0.28,
+            fill: true,
+            clip: false
           },
           {
             label: '2. Hình thức đào tạo',
             data: dataC2,
             borderColor: '#AE1C3F',
-            backgroundColor: 'rgba(174, 28, 63, 0.08)',
-            borderWidth: 2.5,
-            pointBackgroundColor: '#AE1C3F',
-            pointBorderColor: '#FFFFFF',
-            pointBorderWidth: 1.5,
-            pointRadius: 4.5,
+            backgroundColor: '#AE1C3F',
+            borderWidth: 2.6,
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#AE1C3F',
+            pointBorderWidth: 2.3,
+            pointRadius: 4.8,
             pointHoverRadius: 7,
             pointStyle: 'rectRot',
-            tension: 0.25,
-            fill: false
+            tension: 0.28,
+            fill: false,
+            clip: false
           }
         ]
       },
       options: {
+        devicePixelRatio: getAgChartDpr(),
         responsive: true,
         maintainAspectRatio: false,
+        layout: { padding: { top: 14, right: 10, left: 4 } },
         interaction: {
           mode: 'index',
           intersect: false
@@ -3934,41 +4296,48 @@ document.addEventListener('DOMContentLoaded', () => {
         scales: {
           y: {
             min: yMin,
-            max: 4.0,
+            max: 4.05,
+            border: { display: false, dash: [4, 4] },
             ticks: {
               stepSize: 0.2,
-              font: { family: 'Plus Jakarta Sans', weight: '600', size: 10.5 }
+              callback: v => v > 4.01 ? '' : Number(v).toFixed(1),
+              font: { family: 'Plus Jakarta Sans', weight: '600', size: 10.5 },
+              color: '#475569'
             },
-            grid: { color: '#E2E8F0' }
+            grid: { color: 'rgba(203, 213, 225, 0.55)' }
           },
           x: {
+            border: { display: false },
             ticks: {
               autoSkip: false,
               maxRotation: 45,
               minRotation: 45,
               font: { family: 'Plus Jakarta Sans', weight: '700', size: 10 },
-              color: '#374151'
+              color: '#334155'
             },
-            grid: { color: '#F1F5F9' }
+            grid: { display: false }
           }
         },
         plugins: {
           legend: {
             position: 'top',
             labels: {
-              boxWidth: 12,
+              boxWidth: 11,
               usePointStyle: true,
               font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 },
-              color: '#374151',
+              color: '#334155',
               padding: 12
             }
           },
-          tooltip: {
-            backgroundColor: '#1E293B',
-            titleFont: { family: 'Plus Jakarta Sans', weight: '700' },
-            bodyFont: { family: 'Plus Jakarta Sans' },
-            padding: 10,
-            cornerRadius: 6,
+          agBenchmark: {
+            value: 3.5,
+            label: 'Ngưỡng Đạt chuẩn (3.50)',
+            color: 'rgba(5, 150, 105, 0.65)',
+            pillBg: 'rgba(236, 253, 245, 0.94)',
+            textColor: '#0F5132',
+            scaleId: 'y'
+          },
+          tooltip: getAgExecutiveTooltipBase({
             callbacks: {
               title: function (items) {
                 if (!items || items.length === 0) return '';
@@ -3982,9 +4351,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 return label + ': ' + val.toFixed(2) + ' / 4.0';
               }
             }
-          }
+          })
         }
-      }
+      },
+      plugins: [agChartCrosshairPlugin, agChartBenchmarkPlugin]
     });
 
     // Drag-to-scroll
@@ -4869,6 +5239,16 @@ document.addEventListener('DOMContentLoaded', () => {
         elemBadge.textContent = 'Chưa có dữ liệu đánh giá';
         elemBadge.style.color = 'var(--text-muted)';
       }
+      ['kpiCsvcClassSpark', 'kpiCsvcLocSpark', 'kpiCsvcVotesSpark'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '';
+      });
+      ['kpiCsvcScoreBar', 'kpiCsvcCrit1Bar', 'kpiCsvcCrit2Bar', 'kpiCsvcCrit3Bar'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.width = '0%';
+      });
+      const donutEl = document.getElementById('kpiCsvcPosDonut');
+      if (donutEl) donutEl.innerHTML = renderBentoDonutRingHtml(0, '#94A3B8', '#E2E8F0', '0%');
       return;
     }
 
@@ -4951,6 +5331,32 @@ document.addEventListener('DOMContentLoaded', () => {
         elemBadge.style.color = '#B91C1C';
       }
     }
+
+    // Option 1 Bento mini-visuals (real data from filteredCsvcItems)
+    const clsSeries = buildBentoMonthlySeries(filteredCsvcItems, arr => new Set(arr.map(c => (c.ma_lop || '').trim().toLowerCase()).filter(Boolean)).size);
+    const locSeries = buildBentoMonthlySeries(filteredCsvcItems, arr => new Set(arr.map(c => (c.dia_diem || '').trim()).filter(Boolean)).size);
+    const voteSeries = buildBentoMonthlySeries(filteredCsvcItems, arr => arr.reduce((sum, item) => sum + (item.so_phieu || 0), 0));
+
+    const clsSparkEl = document.getElementById('kpiCsvcClassSpark');
+    if (clsSparkEl) clsSparkEl.innerHTML = renderBentoAreaSparklineSvg(clsSeries, '#AE1C3F', 's4ClassGrad', 68, 28);
+    const locSparkEl = document.getElementById('kpiCsvcLocSpark');
+    if (locSparkEl) locSparkEl.innerHTML = renderBentoBarSparklineSvg(locSeries, '#16A34A', ['#BBF7D0', '#86EFAC', '#4ADE80'], 62, 28);
+    const votesSparkEl = document.getElementById('kpiCsvcVotesSpark');
+    if (votesSparkEl) votesSparkEl.innerHTML = renderBentoAreaSparklineSvg(voteSeries, '#0284C7', 's4VoteGrad', 68, 28);
+
+    const scoreBarEl = document.getElementById('kpiCsvcScoreBar');
+    if (scoreBarEl) scoreBarEl.style.width = overallScore > 0 ? Math.min(100, (overallScore / 4) * 100).toFixed(1) + '%' : '0%';
+    const posDonutEl = document.getElementById('kpiCsvcPosDonut');
+    if (posDonutEl) {
+      const ringClr = posRate >= 80 ? '#059669' : (posRate >= 50 ? '#D97706' : '#EF4444');
+      posDonutEl.innerHTML = renderBentoDonutRingHtml(posRate, ringClr, '#D1FAE5', Math.round(posRate) + '%');
+    }
+    const c1Bar = document.getElementById('kpiCsvcCrit1Bar');
+    if (c1Bar) c1Bar.style.width = c1Score > 0 ? Math.min(100, (c1Score / 4) * 100).toFixed(1) + '%' : '0%';
+    const c2Bar = document.getElementById('kpiCsvcCrit2Bar');
+    if (c2Bar) c2Bar.style.width = c2Score > 0 ? Math.min(100, (c2Score / 4) * 100).toFixed(1) + '%' : '0%';
+    const c3Bar = document.getElementById('kpiCsvcCrit3Bar');
+    if (c3Bar) c3Bar.style.width = (c3_votes > 0 && c3Score > 0) ? Math.min(100, (c3Score / 4) * 100).toFixed(1) + '%' : '0%';
   }
 
   function renderCsvcCharts() {
@@ -4995,9 +5401,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const p3_1 = c3.tot ? ((c3[1] / c3.tot) * 100) : 0;
 
     const labels = [
-      '1. Công tác tổ chức (CTTC)',
-      '2. Cơ sở vật chất (CSVC)',
-      '3. Công tác hậu cần (HC)'
+      '1. Tổ chức (CTTC)',
+      '2. CSVC & Thiết bị',
+      '3. Hậu cần (HC)'
     ];
 
     const ctx = canvas.getContext('2d');
@@ -5012,8 +5418,8 @@ document.addEventListener('DOMContentLoaded', () => {
             backgroundColor: '#0F5132',
             rawCounts: [c1[4], c2[4], c3[4]],
             totalVotes: [c1.tot, c2.tot, c3.tot],
-            barThickness: 22,
-            maxBarThickness: 26,
+            barThickness: 26,
+            maxBarThickness: 30,
             borderRadius: 3
           },
           {
@@ -5022,8 +5428,8 @@ document.addEventListener('DOMContentLoaded', () => {
             backgroundColor: '#2563EB',
             rawCounts: [c1[3], c2[3], c3[3]],
             totalVotes: [c1.tot, c2.tot, c3.tot],
-            barThickness: 22,
-            maxBarThickness: 26,
+            barThickness: 26,
+            maxBarThickness: 30,
             borderRadius: 3
           },
           {
@@ -5032,8 +5438,8 @@ document.addEventListener('DOMContentLoaded', () => {
             backgroundColor: '#D97706',
             rawCounts: [c1[2], c2[2], c3[2]],
             totalVotes: [c1.tot, c2.tot, c3.tot],
-            barThickness: 22,
-            maxBarThickness: 26,
+            barThickness: 26,
+            maxBarThickness: 30,
             borderRadius: 3
           },
           {
@@ -5042,35 +5448,38 @@ document.addEventListener('DOMContentLoaded', () => {
             backgroundColor: '#DC2626',
             rawCounts: [c1[1], c2[1], c3[1]],
             totalVotes: [c1.tot, c2.tot, c3.tot],
-            barThickness: 22,
-            maxBarThickness: 26,
+            barThickness: 26,
+            maxBarThickness: 30,
             borderRadius: 3
           }
         ]
       },
       options: {
-        devicePixelRatio: Math.max(window.devicePixelRatio || 1, 2),
+        devicePixelRatio: getAgChartDpr(),
         indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
         layout: {
-          padding: { top: 0, bottom: 5, left: 0, right: 10 }
+          padding: { top: 8, bottom: 8, left: 0, right: 8 }
         },
         scales: {
           x: {
             stacked: true,
             max: 100,
+            border: { display: false },
             ticks: {
+              stepSize: 20,
               callback: (v) => v + '%',
-              font: { family: 'Plus Jakarta Sans', weight: '700', size: 10.5 },
+              font: { family: 'Plus Jakarta Sans', weight: '700', size: 10 },
               color: '#334155'
             },
             grid: { color: '#F1F5F9' }
           },
           y: {
             stacked: true,
+            border: { display: false },
             ticks: {
-              font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 },
+              font: { family: 'Plus Jakarta Sans', weight: '700', size: 10.5 },
               color: '#1E293B'
             },
             grid: { display: false }
@@ -5080,12 +5489,12 @@ document.addEventListener('DOMContentLoaded', () => {
           legend: {
             position: 'top',
             labels: {
-              boxWidth: 10,
-              boxHeight: 10,
+              boxWidth: 9,
+              boxHeight: 9,
               usePointStyle: true,
-              font: { family: 'Plus Jakarta Sans', weight: '700', size: 11.5 },
+              font: { family: 'Plus Jakarta Sans', weight: '700', size: 10.5 },
               color: '#1E293B',
-              padding: 12
+              padding: 8
             }
           },
           tooltip: {
@@ -5193,9 +5602,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Set dynamic width for horizontal scroll
     if (scrollInner) {
-      const containerWidth = scrollOuter ? (scrollOuter.clientWidth || 750) : 750;
-      const minRequiredWidth = itemList.length * 74;
-      if (itemList.length <= 8 || minRequiredWidth <= containerWidth) {
+      const containerWidth = scrollOuter ? (scrollOuter.clientWidth || 880) : 880;
+      const minRequiredWidth = itemList.length * 64;
+      if (itemList.length <= 12 || minRequiredWidth <= containerWidth) {
         scrollInner.style.width = '100%';
       } else {
         scrollInner.style.width = minRequiredWidth + 'px';
@@ -5226,17 +5635,17 @@ document.addEventListener('DOMContentLoaded', () => {
         datasets: [
           {
             type: 'bar',
-            label: 'Số lớp tổ chức (cột mờ)',
+            label: 'Số lớp tổ chức',
             data: dataClasses,
             yAxisID: 'yClasses',
-            backgroundColor: 'rgba(140, 29, 64, 0.22)',
-            hoverBackgroundColor: 'rgba(140, 29, 64, 0.38)',
-            borderColor: 'rgba(140, 29, 64, 0.75)',
-            borderWidth: 1.5,
-            borderRadius: 4,
+            backgroundColor: makeAgChartGradient('rgba(140, 29, 64, 0.34)', 'rgba(140, 29, 64, 0.08)'),
+            hoverBackgroundColor: 'rgba(140, 29, 64, 0.45)',
+            borderColor: 'rgba(140, 29, 64, 0.55)',
+            borderWidth: 1,
+            borderRadius: { topLeft: 6, topRight: 6 },
             barPercentage: 0.56,
             categoryPercentage: 0.78,
-            maxBarThickness: 32,
+            maxBarThickness: 34,
             order: 10
           },
           {
@@ -5246,13 +5655,14 @@ document.addEventListener('DOMContentLoaded', () => {
             yAxisID: 'y',
             borderColor: '#0F5132',
             backgroundColor: '#0F5132',
-            borderWidth: 3,
-            pointRadius: 5.5,
-            pointHoverRadius: 8,
-            pointBackgroundColor: '#0F5132',
-            pointBorderColor: '#FFFFFF',
-            pointBorderWidth: 2,
-            tension: 0.2,
+            borderWidth: 2.8,
+            pointRadius: 5,
+            pointHoverRadius: 7.5,
+            pointStyle: 'circle',
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#0F5132',
+            pointBorderWidth: 2.4,
+            tension: 0.25,
             spanGaps: true,
             order: 1,
             clip: false
@@ -5264,13 +5674,14 @@ document.addEventListener('DOMContentLoaded', () => {
             yAxisID: 'y',
             borderColor: '#8C1D40',
             backgroundColor: '#8C1D40',
-            borderWidth: 3,
-            pointRadius: 5.5,
-            pointHoverRadius: 8,
-            pointBackgroundColor: '#8C1D40',
-            pointBorderColor: '#FFFFFF',
-            pointBorderWidth: 2,
-            tension: 0.2,
+            borderWidth: 2.8,
+            pointRadius: 5,
+            pointHoverRadius: 7.5,
+            pointStyle: 'rectRot',
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#8C1D40',
+            pointBorderWidth: 2.4,
+            tension: 0.25,
             spanGaps: true,
             order: 2,
             clip: false
@@ -5282,14 +5693,15 @@ document.addEventListener('DOMContentLoaded', () => {
             yAxisID: 'y',
             borderColor: '#D97706',
             backgroundColor: '#D97706',
-            borderWidth: 3,
-            pointRadius: 5.5,
-            pointHoverRadius: 8,
-            pointBackgroundColor: '#D97706',
-            pointBorderColor: '#FFFFFF',
-            pointBorderWidth: 2,
+            borderWidth: 2.8,
+            pointRadius: 5,
+            pointHoverRadius: 7.5,
+            pointStyle: 'triangle',
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#D97706',
+            pointBorderWidth: 2.4,
             borderDash: [5, 4],
-            tension: 0.2,
+            tension: 0.25,
             spanGaps: true,
             order: 3,
             clip: false
@@ -5297,7 +5709,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ]
       },
       options: {
-        devicePixelRatio: Math.max(window.devicePixelRatio || 1, 2),
+        devicePixelRatio: getAgChartDpr(),
         responsive: true,
         maintainAspectRatio: false,
         layout: {
@@ -5318,6 +5730,7 @@ document.addEventListener('DOMContentLoaded', () => {
             position: 'left',
             min: yMin,
             max: 4.15,
+            border: { display: false, dash: [4, 4] },
             title: {
               display: true,
               text: 'Điểm đánh giá (thang 4.0)',
@@ -5336,7 +5749,7 @@ document.addEventListener('DOMContentLoaded', () => {
             grid: {
               color: function (context) {
                 if (context.tick && context.tick.value > 4.05) return 'transparent';
-                return '#E2E8F0';
+                return 'rgba(203, 213, 225, 0.55)';
               },
               lineWidth: 1
             }
@@ -5346,6 +5759,7 @@ document.addEventListener('DOMContentLoaded', () => {
             position: 'right',
             min: 0,
             max: yClassMax,
+            border: { display: false },
             title: {
               display: true,
               text: 'Số lớp tổ chức',
@@ -5361,6 +5775,7 @@ document.addEventListener('DOMContentLoaded', () => {
             grid: { display: false }
           },
           x: {
+            border: { display: false },
             ticks: {
               autoSkip: false,
               maxRotation: 45,
@@ -5369,29 +5784,31 @@ document.addEventListener('DOMContentLoaded', () => {
               color: '#1E293B',
               padding: 6
             },
-            grid: { color: '#F1F5F9', lineWidth: 1 }
+            grid: { display: false }
           }
         },
         plugins: {
           legend: {
             position: 'top',
+            align: 'start',
             labels: {
               boxWidth: 10,
               boxHeight: 10,
               usePointStyle: true,
-              font: { family: 'Plus Jakarta Sans', weight: '700', size: 11.5 },
+              font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 },
               color: '#1E293B',
               padding: 12
             }
           },
-          tooltip: {
-            backgroundColor: 'rgba(15, 23, 42, 0.95)',
-            titleFont: { family: 'Plus Jakarta Sans', weight: '800', size: 12.5 },
-            bodyFont: { family: 'Plus Jakarta Sans', weight: '600', size: 11.5 },
-            borderColor: '#475569',
-            borderWidth: 1,
-            padding: 10,
-            cornerRadius: 8,
+          agBenchmark: {
+            value: 3.5,
+            label: 'Ngưỡng Đạt chuẩn (3.50)',
+            color: 'rgba(5, 150, 105, 0.65)',
+            pillBg: 'rgba(236, 253, 245, 0.94)',
+            textColor: '#0F5132',
+            scaleId: 'y'
+          },
+          tooltip: getAgExecutiveTooltipBase({
             callbacks: {
               title: function (items) {
                 if (!items || items.length === 0) return '';
@@ -5412,9 +5829,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 return label + ': ' + val.toFixed(2) + ' / 4.0';
               }
             }
-          }
+          })
         }
-      }
+      },
+      plugins: [agChartCrosshairPlugin, agChartBenchmarkPlugin]
     });
 
     // Drag-to-scroll
@@ -6122,6 +6540,16 @@ document.addEventListener('DOMContentLoaded', () => {
       crit1Elem.textContent = '0.00';
       crit2Elem.textContent = '0.00';
       crit3Elem.textContent = '0.00';
+      ['kpiGvLecturersSpark', 'kpiGvClassSpark', 'kpiGvVotesSpark'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '';
+      });
+      ['kpiGvScoreBar', 'kpiGvCrit1Bar', 'kpiGvCrit2Bar', 'kpiGvCrit3Bar'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.width = '0%';
+      });
+      const donutEl = document.getElementById('kpiGvPosDonut');
+      if (donutEl) donutEl.innerHTML = renderBentoDonutRingHtml(0, '#94A3B8', '#E2E8F0', '0%');
       return;
     }
 
@@ -6203,6 +6631,32 @@ document.addEventListener('DOMContentLoaded', () => {
         badgeElem.style.color = '#DC2626';
       }
     }
+
+    // Option 1 Bento mini-visuals (real data from filteredGvItems)
+    const lecSeries = buildBentoMonthlySeries(filteredGvItems, arr => new Set(arr.map(x => normalizeLecturerKey(x.ten_gv)).filter(Boolean)).size);
+    const clsSeries = buildBentoMonthlySeries(filteredGvItems, arr => new Set(arr.map(x => normalizeReportClassKey(x.ma_lop)).filter(Boolean)).size);
+    const voteSeries = buildBentoMonthlySeries(filteredGvItems, arr => arr.reduce((sum, item) => sum + (item.tong_phieu || 0), 0));
+
+    const lecSparkEl = document.getElementById('kpiGvLecturersSpark');
+    if (lecSparkEl) lecSparkEl.innerHTML = renderBentoBarSparklineSvg(lecSeries, '#BE185D', ['#FBCFE8', '#F472B6', '#EC4899'], 62, 28);
+    const clsSparkEl = document.getElementById('kpiGvClassSpark');
+    if (clsSparkEl) clsSparkEl.innerHTML = renderBentoAreaSparklineSvg(clsSeries, '#AE1C3F', 's5ClassGrad', 68, 28);
+    const votesSparkEl = document.getElementById('kpiGvVotesSpark');
+    if (votesSparkEl) votesSparkEl.innerHTML = renderBentoAreaSparklineSvg(voteSeries, '#0284C7', 's5VoteGrad', 68, 28);
+
+    const scoreBarEl = document.getElementById('kpiGvScoreBar');
+    if (scoreBarEl) scoreBarEl.style.width = overallScore > 0 ? Math.min(100, (overallScore / 5) * 100).toFixed(1) + '%' : '0%';
+    const posDonutEl = document.getElementById('kpiGvPosDonut');
+    if (posDonutEl) {
+      const ringClr = overallPosRate >= 80 ? '#059669' : (overallPosRate >= 50 ? '#D97706' : '#EF4444');
+      posDonutEl.innerHTML = renderBentoDonutRingHtml(overallPosRate, ringClr, '#D1FAE5', Math.round(overallPosRate) + '%');
+    }
+    const c1Bar = document.getElementById('kpiGvCrit1Bar');
+    if (c1Bar) c1Bar.style.width = score1 > 0 ? Math.min(100, (score1 / 5) * 100).toFixed(1) + '%' : '0%';
+    const c2Bar = document.getElementById('kpiGvCrit2Bar');
+    if (c2Bar) c2Bar.style.width = score2 > 0 ? Math.min(100, (score2 / 5) * 100).toFixed(1) + '%' : '0%';
+    const c3Bar = document.getElementById('kpiGvCrit3Bar');
+    if (c3Bar) c3Bar.style.width = score3 > 0 ? Math.min(100, (score3 / 5) * 100).toFixed(1) + '%' : '0%';
   }
 
   function renderGvCharts() {
@@ -6478,7 +6932,6 @@ document.addEventListener('DOMContentLoaded', () => {
       data: {
         labels: labels,
         datasets: [
-          // LINE 1: 1. Chuyên môn (KTCM) - Đỏ Bordeaux Agribank (Tương phản mạnh, trọng tâm)
           {
             type: 'line',
             label: '1. Chuyên môn (KTCM)',
@@ -6487,16 +6940,16 @@ document.addEventListener('DOMContentLoaded', () => {
             backgroundColor: '#8C1D40',
             borderWidth: 2.8,
             pointRadius: 5,
-            pointHoverRadius: 7,
+            pointHoverRadius: 7.5,
             pointStyle: 'circle',
             pointBackgroundColor: '#FFFFFF',
             pointBorderColor: '#8C1D40',
-            pointBorderWidth: 2.5,
-            tension: 0.25,
+            pointBorderWidth: 2.4,
+            tension: 0.26,
             yAxisID: 'yScores',
-            order: 1
+            order: 1,
+            clip: false
           },
-          // LINE 2: 2. Sư phạm (KNSP) - Xanh dương Sapphire (Đối lập sắc bén với đỏ)
           {
             type: 'line',
             label: '2. Sư phạm (KNSP)',
@@ -6505,16 +6958,16 @@ document.addEventListener('DOMContentLoaded', () => {
             backgroundColor: '#0284C7',
             borderWidth: 2.8,
             pointRadius: 5,
-            pointHoverRadius: 7,
+            pointHoverRadius: 7.5,
             pointStyle: 'rectRot',
             pointBackgroundColor: '#FFFFFF',
             pointBorderColor: '#0284C7',
-            pointBorderWidth: 2.5,
-            tension: 0.25,
+            pointBorderWidth: 2.4,
+            tension: 0.26,
             yAxisID: 'yScores',
-            order: 1
+            order: 1,
+            clip: false
           },
-          // LINE 3: 3. Tác phong (TDTP) - Xanh lá ngọc ESG Agribank (Tươi sáng, dịu mắt, không lóa)
           {
             type: 'line',
             label: '3. Tác phong (TDTP)',
@@ -6523,48 +6976,50 @@ document.addEventListener('DOMContentLoaded', () => {
             backgroundColor: '#059669',
             borderWidth: 2.8,
             pointRadius: 5,
-            pointHoverRadius: 7,
+            pointHoverRadius: 7.5,
             pointStyle: 'triangle',
             pointBackgroundColor: '#FFFFFF',
             pointBorderColor: '#059669',
-            pointBorderWidth: 2.5,
-            tension: 0.25,
+            pointBorderWidth: 2.4,
+            tension: 0.26,
             yAxisID: 'yScores',
-            order: 1
+            order: 1,
+            clip: false
           },
-          // BAR 1: Tổng số tiết giảng dạy (Thanh Slate Gray trung tính nhẹ)
           {
             type: 'bar',
             label: 'Tổng số tiết',
             data: hoursData,
-            backgroundColor: 'rgba(148, 163, 184, 0.22)',
+            backgroundColor: makeAgChartGradient('rgba(100, 116, 139, 0.34)', 'rgba(148, 163, 184, 0.08)'),
             borderColor: 'rgba(100, 116, 139, 0.45)',
-            borderWidth: 1.2,
-            borderRadius: 4,
-            barPercentage: 0.55,
+            borderWidth: 1,
+            borderRadius: { topLeft: 6, topRight: 6 },
+            barPercentage: 0.58,
             categoryPercentage: 0.7,
             yAxisID: 'yVolume',
-            order: 2
+            order: 10
           },
-          // BAR 2: Tổng số lớp giảng dạy (Thanh Amber Cam đất nhẹ)
           {
             type: 'bar',
             label: 'Tổng số lớp',
             data: classCountData,
-            backgroundColor: 'rgba(217, 119, 6, 0.2)',
+            backgroundColor: makeAgChartGradient('rgba(217, 119, 6, 0.32)', 'rgba(251, 191, 36, 0.08)'),
             borderColor: 'rgba(217, 119, 6, 0.45)',
-            borderWidth: 1.2,
-            borderRadius: 4,
-            barPercentage: 0.55,
+            borderWidth: 1,
+            borderRadius: { topLeft: 6, topRight: 6 },
+            barPercentage: 0.58,
             categoryPercentage: 0.7,
             yAxisID: 'yVolume',
-            order: 2
+            order: 10
           }
         ]
       },
       options: {
+        devicePixelRatio: getAgChartDpr(),
         responsive: true,
         maintainAspectRatio: false,
+        layout: { padding: { top: 14, right: 10, left: 4 } },
+        interaction: { mode: 'index', intersect: false },
         onClick: (evt, elements) => {
           if (!elements || elements.length === 0) return;
           const idx = elements[0].index;
@@ -6597,13 +7052,21 @@ document.addEventListener('DOMContentLoaded', () => {
           legend: {
             position: 'top',
             labels: {
-              boxWidth: 13,
+              boxWidth: 12,
               padding: 10,
-              font: { size: 10.5, weight: '700' },
+              font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '700' },
               usePointStyle: true
             }
           },
-          tooltip: {
+          agBenchmark: {
+            value: 4.5,
+            label: 'Ngưỡng Xuất sắc (4.50)',
+            color: 'rgba(140, 29, 64, 0.55)',
+            pillBg: 'rgba(255, 241, 242, 0.94)',
+            textColor: '#8C1D40',
+            scaleId: 'yScores'
+          },
+          tooltip: getAgExecutiveTooltipBase({
             mode: 'index',
             intersect: false,
             callbacks: {
@@ -6643,49 +7106,52 @@ document.addEventListener('DOMContentLoaded', () => {
                 return ds.label + ': ' + Number(val).toFixed(2) + ' / 5.0';
               }
             }
-          }
+          })
         },
         scales: {
           yScores: {
             type: 'linear',
             position: 'left',
             min: 3.5,
-            max: 5.0,
+            max: 5.05,
+            border: { display: false, dash: [4, 4] },
             ticks: {
               stepSize: 0.25,
-              callback: function (v) { return Number(v).toFixed(2); },
-              font: { size: 10.5, weight: '700' },
+              callback: function (v) { return v > 5.01 ? '' : Number(v).toFixed(2); },
+              font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '700' },
               color: '#8C1D40'
             },
             title: {
               display: true,
               text: 'Điểm đánh giá (1.0 - 5.0)',
-              font: { size: 10, weight: '700' },
+              font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '700' },
               color: '#8C1D40'
             },
-            grid: { color: '#F1F5F9' }
+            grid: { color: 'rgba(203, 213, 225, 0.55)' }
           },
           yVolume: {
             type: 'linear',
             position: 'right',
             beginAtZero: true,
             suggestedMax: suggestedMaxHours,
+            border: { display: false },
             ticks: {
-              font: { size: 10, weight: '600' },
+              font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' },
               color: '#475569',
               callback: function (v) { return Number.isInteger(v) ? v : ''; }
             },
             title: {
               display: true,
               text: 'Số tiết / Số lớp',
-              font: { size: 10, weight: '700' },
+              font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '700' },
               color: '#475569'
             },
             grid: { display: false }
           },
           x: {
+            border: { display: false },
             ticks: {
-              font: { size: 10.5, weight: '600' },
+              font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '600' },
               color: '#1E293B',
               maxRotation: 45,
               minRotation: 30,
@@ -6694,7 +7160,8 @@ document.addEventListener('DOMContentLoaded', () => {
             grid: { display: false }
           }
         }
-      }
+      },
+      plugins: [agChartCrosshairPlugin, agChartBenchmarkPlugin]
     });
 
     // Enable drag-to-scroll on horizontal container
@@ -7622,6 +8089,16 @@ document.addEventListener('DOMContentLoaded', () => {
         ratingBadge.textContent = 'Chưa có dữ liệu';
         ratingBadge.style.color = '#64748B';
       }
+      ['kpiDgcClassSpark', 'kpiDgcVotesSpark'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '';
+      });
+      ['kpiDgcKtBar', 'kpiDgcKnBar', 'kpiDgcAvgBar'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.width = '0%';
+      });
+      const partDonutEl = document.getElementById('kpiDgcParticipationDonut');
+      if (partDonutEl) partDonutEl.innerHTML = renderBentoDonutRingHtml(0, '#94A3B8', '#E2E8F0', '0%');
       return;
     }
 
@@ -7635,14 +8112,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 3. Participation Rate vs HV thực tế
     const totalHv = filteredDgcItems.reduce((acc, cur) => acc + (cur.hv_thuc_te || 0), 0);
+    let participationRateNum = 0;
     if (partRateElem) {
       if (totalHv > 0) {
-        const rate = (totalVotes / totalHv) * 100;
-        partRateElem.textContent = rate.toFixed(1);
+        participationRateNum = (totalVotes / totalHv) * 100;
+        partRateElem.textContent = participationRateNum.toFixed(1);
         if (partSubtextElem) {
           partSubtextElem.textContent = totalVotes.toLocaleString('vi-VN') + ' phiếu / ' + totalHv.toLocaleString('vi-VN') + ' HV thực tế';
         }
       } else {
+        participationRateNum = 100.0;
         partRateElem.textContent = '100.0';
         if (partSubtextElem) {
           partSubtextElem.textContent = totalVotes.toLocaleString('vi-VN') + ' phiếu khảo sát';
@@ -7705,6 +8184,27 @@ document.addEventListener('DOMContentLoaded', () => {
         ratingBadge.style.color = '#DC2626';
       }
     }
+
+    // Option 1 Bento mini-visuals (real data from filteredDgcItems)
+    const clsSeries = buildBentoMonthlySeries(filteredDgcItems, arr => new Set(arr.map(i => i.ma_lop).filter(Boolean)).size);
+    const voteSeries = buildBentoMonthlySeries(filteredDgcItems, arr => arr.reduce((sum, cur) => sum + (cur.tong_phieu || 0), 0));
+
+    const clsSparkEl = document.getElementById('kpiDgcClassSpark');
+    if (clsSparkEl) clsSparkEl.innerHTML = renderBentoAreaSparklineSvg(clsSeries, '#0284C7', 's6ClassGrad', 68, 28);
+    const votesSparkEl = document.getElementById('kpiDgcVotesSpark');
+    if (votesSparkEl) votesSparkEl.innerHTML = renderBentoAreaSparklineSvg(voteSeries, '#AE1C3F', 's6VoteGrad', 68, 28);
+
+    const partDonutEl = document.getElementById('kpiDgcParticipationDonut');
+    if (partDonutEl) {
+      const partClr = participationRateNum >= 80 ? '#059669' : (participationRateNum >= 50 ? '#D97706' : '#EF4444');
+      partDonutEl.innerHTML = renderBentoDonutRingHtml(participationRateNum, partClr, '#D1FAE5', Math.round(Math.min(100, participationRateNum)) + '%');
+    }
+    const ktBar = document.getElementById('kpiDgcKtBar');
+    if (ktBar) ktBar.style.width = avgScoreKt > 0 ? Math.min(100, (avgScoreKt / 5) * 100).toFixed(1) + '%' : '0%';
+    const knBar = document.getElementById('kpiDgcKnBar');
+    if (knBar) knBar.style.width = avgScoreKn > 0 ? Math.min(100, (avgScoreKn / 5) * 100).toFixed(1) + '%' : '0%';
+    const avgBar = document.getElementById('kpiDgcAvgBar');
+    if (avgBar) avgBar.style.width = overallScore > 0 ? Math.min(100, (overallScore / 5) * 100).toFixed(1) + '%' : '0%';
   }
 
   function renderDgcCharts() {
@@ -7964,12 +8464,17 @@ document.addEventListener('DOMContentLoaded', () => {
             data: dataKt,
             borderColor: '#0284C7',
             backgroundColor: '#0284C7',
-            borderWidth: 2.5,
-            pointRadius: 4,
-            pointHoverRadius: 6,
+            borderWidth: 2.8,
+            pointRadius: 4.5,
+            pointHoverRadius: 7,
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#0284C7',
+            pointBorderWidth: 2.3,
             pointStyle: 'circle',
-            tension: 0.25,
-            yAxisID: 'y'
+            tension: 0.28,
+            yAxisID: 'y',
+            order: 1,
+            clip: false
           },
           {
             type: 'line',
@@ -7977,12 +8482,17 @@ document.addEventListener('DOMContentLoaded', () => {
             data: dataKn,
             borderColor: '#059669',
             backgroundColor: '#059669',
-            borderWidth: 2.5,
-            pointRadius: 4,
-            pointHoverRadius: 6,
+            borderWidth: 2.8,
+            pointRadius: 4.8,
+            pointHoverRadius: 7,
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#059669',
+            pointBorderWidth: 2.3,
             pointStyle: 'triangle',
-            tension: 0.25,
-            yAxisID: 'y'
+            tension: 0.28,
+            yAxisID: 'y',
+            order: 2,
+            clip: false
           },
           {
             type: 'line',
@@ -7990,30 +8500,38 @@ document.addEventListener('DOMContentLoaded', () => {
             data: dataAvg,
             borderColor: '#8C1D40',
             backgroundColor: '#8C1D40',
-            borderWidth: 2,
-            borderDash: [4, 4],
-            pointRadius: 3.5,
-            pointHoverRadius: 5.5,
+            borderWidth: 2.4,
+            borderDash: [5, 4],
+            pointRadius: 4.5,
+            pointHoverRadius: 7,
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#8C1D40',
+            pointBorderWidth: 2.2,
             pointStyle: 'rectRot',
-            tension: 0.25,
-            yAxisID: 'y'
+            tension: 0.28,
+            yAxisID: 'y',
+            order: 3,
+            clip: false
           },
           {
             type: 'bar',
             label: 'Số phiếu khảo sát',
             data: dataVotes,
-            backgroundColor: 'rgba(2, 132, 199, 0.2)',
-            borderColor: '#0284C7',
+            backgroundColor: makeAgChartGradient('rgba(2, 132, 199, 0.34)', 'rgba(2, 132, 199, 0.08)'),
+            borderColor: 'rgba(2, 132, 199, 0.55)',
             borderWidth: 1,
-            borderRadius: 4,
-            barThickness: 16,
-            yAxisID: 'y1'
+            borderRadius: { topLeft: 6, topRight: 6 },
+            maxBarThickness: 28,
+            yAxisID: 'y1',
+            order: 10
           }
         ]
       },
       options: {
+        devicePixelRatio: getAgChartDpr(),
         responsive: true,
         maintainAspectRatio: false,
+        layout: { padding: { top: 14, right: 10, left: 4 } },
         interaction: {
           mode: 'index',
           intersect: false
@@ -8022,12 +8540,21 @@ document.addEventListener('DOMContentLoaded', () => {
           legend: {
             position: 'top',
             labels: {
-              boxWidth: 14,
+              usePointStyle: true,
+              boxWidth: 12,
               padding: 10,
-              font: { size: 10.5, weight: '700' }
+              font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '700' }
             }
           },
-          tooltip: {
+          agBenchmark: {
+            value: 4.5,
+            label: 'Ngưỡng Xuất sắc (4.50)',
+            color: 'rgba(140, 29, 64, 0.55)',
+            pillBg: 'rgba(255, 241, 242, 0.94)',
+            textColor: '#8C1D40',
+            scaleId: 'y'
+          },
+          tooltip: getAgExecutiveTooltipBase({
             callbacks: {
               title: function (items) {
                 if (!items || items.length === 0) return '';
@@ -8042,14 +8569,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 return context.dataset.label + ': ' + context.parsed.y.toFixed(2) + ' / 5.0';
               }
             }
-          }
+          })
         },
         scales: {
           x: {
+            border: { display: false },
             ticks: {
               maxRotation: 45,
               minRotation: 30,
-              font: { size: 9.5, weight: '600' },
+              font: { family: 'Plus Jakarta Sans', size: 9.5, weight: '600' },
               color: '#334155'
             },
             grid: { display: false }
@@ -8058,38 +8586,43 @@ document.addEventListener('DOMContentLoaded', () => {
             type: 'linear',
             position: 'left',
             min: 3.0,
-            max: 5.0,
+            max: 5.05,
+            border: { display: false, dash: [4, 4] },
             ticks: {
               stepSize: 0.25,
-              font: { size: 10 },
-              callback: function (v) { return v.toFixed(2); }
+              font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' },
+              color: '#334155',
+              callback: function (v) { return v > 5.01 ? '' : v.toFixed(2); }
             },
             title: {
               display: true,
               text: 'Điểm đánh giá (1.0 - 5.0)',
-              font: { size: 10, weight: '700' },
+              font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '700' },
               color: '#64748B'
             },
-            grid: { color: '#F1F5F9' }
+            grid: { color: 'rgba(203, 213, 225, 0.55)' }
           },
           y1: {
             type: 'linear',
             position: 'right',
             min: 0,
+            border: { display: false },
             grid: { display: false },
             ticks: {
-              font: { size: 10 },
+              font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' },
+              color: '#0284C7',
               callback: function (v) { return v.toLocaleString('vi-VN'); }
             },
             title: {
               display: true,
               text: 'Số phiếu khảo sát',
-              font: { size: 10, weight: '700' },
-              color: '#64748B'
+              font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '700' },
+              color: '#0284C7'
             }
           }
         }
-      }
+      },
+      plugins: [agChartCrosshairPlugin, agChartBenchmarkPlugin]
     });
   }
 
@@ -8619,6 +9152,7 @@ document.addEventListener('DOMContentLoaded', () => {
     timeProgram: '',
     timeFormat: '',
     timeLocation: '',
+    timeUnit: '',
     timeQualityMode: 'raw', // 'raw' | 'norm'
     timeRatingDistModule: 'all', // 'all' | 'nddt' | 'ppht' | 'csvc'
     timeGvCompareMode: 'lecturer', // 'lecturer' | 'unit'
@@ -9549,15 +10083,16 @@ document.addEventListener('DOMContentLoaded', () => {
             backgroundColor: '#8C1D40',
             borderWidth: 2.8,
             pointRadius: 5,
-            pointHoverRadius: 7,
+            pointHoverRadius: 7.5,
             pointStyle: 'circle',
             pointBackgroundColor: '#FFFFFF',
             pointBorderColor: '#8C1D40',
-            pointBorderWidth: 2.5,
-            tension: 0.25,
+            pointBorderWidth: 2.4,
+            tension: 0.26,
             spanGaps: true,
             yAxisID: 'yScores',
-            order: 1
+            order: 1,
+            clip: false
           },
           {
             type: 'line',
@@ -9567,15 +10102,16 @@ document.addEventListener('DOMContentLoaded', () => {
             backgroundColor: '#0284C7',
             borderWidth: 2.8,
             pointRadius: 5,
-            pointHoverRadius: 7,
+            pointHoverRadius: 7.5,
             pointStyle: 'rectRot',
             pointBackgroundColor: '#FFFFFF',
             pointBorderColor: '#0284C7',
-            pointBorderWidth: 2.5,
-            tension: 0.25,
+            pointBorderWidth: 2.4,
+            tension: 0.26,
             spanGaps: true,
             yAxisID: 'yScores',
-            order: 1
+            order: 1,
+            clip: false
           },
           {
             type: 'line',
@@ -9585,58 +10121,70 @@ document.addEventListener('DOMContentLoaded', () => {
             backgroundColor: '#059669',
             borderWidth: 2.8,
             pointRadius: 5,
-            pointHoverRadius: 7,
+            pointHoverRadius: 7.5,
             pointStyle: 'triangle',
             pointBackgroundColor: '#FFFFFF',
             pointBorderColor: '#059669',
-            pointBorderWidth: 2.5,
-            tension: 0.25,
+            pointBorderWidth: 2.4,
+            tension: 0.26,
             spanGaps: true,
             yAxisID: 'yScores',
-            order: 1
+            order: 1,
+            clip: false
           },
           {
             type: 'bar',
             label: 'Tổng số tiết',
             data: hoursData,
-            backgroundColor: 'rgba(148, 163, 184, 0.22)',
+            backgroundColor: makeAgChartGradient('rgba(100, 116, 139, 0.34)', 'rgba(148, 163, 184, 0.08)'),
             borderColor: 'rgba(100, 116, 139, 0.45)',
-            borderWidth: 1.2,
-            borderRadius: 4,
-            barPercentage: 0.55,
+            borderWidth: 1,
+            borderRadius: { topLeft: 6, topRight: 6 },
+            barPercentage: 0.58,
             categoryPercentage: 0.7,
             yAxisID: 'yVolume',
-            order: 2
+            order: 10
           },
           {
             type: 'bar',
             label: 'Tổng số lớp',
             data: classCountData,
-            backgroundColor: 'rgba(217, 119, 6, 0.2)',
+            backgroundColor: makeAgChartGradient('rgba(217, 119, 6, 0.32)', 'rgba(251, 191, 36, 0.08)'),
             borderColor: 'rgba(217, 119, 6, 0.45)',
-            borderWidth: 1.2,
-            borderRadius: 4,
-            barPercentage: 0.55,
+            borderWidth: 1,
+            borderRadius: { topLeft: 6, topRight: 6 },
+            barPercentage: 0.58,
             categoryPercentage: 0.7,
             yAxisID: 'yVolume',
-            order: 2
+            order: 10
           }
         ]
       },
       options: {
+        devicePixelRatio: getAgChartDpr(),
         responsive: true,
         maintainAspectRatio: false,
+        layout: { padding: { top: 14, right: 10, left: 4 } },
+        interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: {
             position: 'top',
             labels: {
-              boxWidth: 13,
+              boxWidth: 12,
               padding: 10,
-              font: { size: 10.5, weight: '700' },
+              font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '700' },
               usePointStyle: true
             }
           },
-          tooltip: {
+          agBenchmark: {
+            value: 4.5,
+            label: 'Ngưỡng Xuất sắc (4.50)',
+            color: 'rgba(140, 29, 64, 0.55)',
+            pillBg: 'rgba(255, 241, 242, 0.94)',
+            textColor: '#8C1D40',
+            scaleId: 'yScores'
+          },
+          tooltip: getAgExecutiveTooltipBase({
             mode: 'index',
             intersect: false,
             callbacks: {
@@ -9671,49 +10219,52 @@ document.addEventListener('DOMContentLoaded', () => {
                 return ds.label + ': ' + Number(val).toFixed(2) + ' / 5.0';
               }
             }
-          }
+          })
         },
         scales: {
           yScores: {
             type: 'linear',
             position: 'left',
             min: minScore,
-            max: 5.0,
+            max: 5.05,
+            border: { display: false, dash: [4, 4] },
             ticks: {
               stepSize: 0.25,
-              callback: function (v) { return Number(v).toFixed(2); },
-              font: { size: 10.5, weight: '700' },
+              callback: function (v) { return v > 5.01 ? '' : Number(v).toFixed(2); },
+              font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '700' },
               color: '#8C1D40'
             },
             title: {
               display: true,
               text: 'Điểm đánh giá (1.0 - 5.0)',
-              font: { size: 10, weight: '700' },
+              font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '700' },
               color: '#8C1D40'
             },
-            grid: { color: '#F1F5F9' }
+            grid: { color: 'rgba(203, 213, 225, 0.55)' }
           },
           yVolume: {
             type: 'linear',
             position: 'right',
             beginAtZero: true,
             suggestedMax: suggestedMaxHours,
+            border: { display: false },
             ticks: {
-              font: { size: 10, weight: '600' },
+              font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' },
               color: '#475569',
               callback: function (v) { return Number.isInteger(v) ? v : ''; }
             },
             title: {
               display: true,
               text: 'Số tiết / Số lớp',
-              font: { size: 10, weight: '700' },
+              font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '700' },
               color: '#475569'
             },
             grid: { display: false }
           },
           x: {
+            border: { display: false },
             ticks: {
-              font: { size: 10.5, weight: '600' },
+              font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '600' },
               color: '#1E293B',
               maxRotation: 45,
               minRotation: 30,
@@ -9722,7 +10273,8 @@ document.addEventListener('DOMContentLoaded', () => {
             grid: { display: false }
           }
         }
-      }
+      },
+      plugins: [agChartCrosshairPlugin, agChartBenchmarkPlugin]
     };
   }
 
@@ -10774,7 +11326,7 @@ document.addEventListener('DOMContentLoaded', () => {
       metaElem.innerHTML = metaHtml;
     }
 
-    // KPI Grid (5 Executive KPI Cards with Visual Gauges)
+    // KPI Grid (5 Executive Bento KPI Cards — Option 1)
     if (kpiElem) {
       let kpiHtml = '';
       const formatNumber = (num) => {
@@ -10782,85 +11334,113 @@ document.addEventListener('DOMContentLoaded', () => {
         return Number(num).toLocaleString('vi-VN');
       };
 
-      const renderGaugeKpiHtml = (percentVal, displayStr, subtitleStr, theme) => {
+      const renderGaugeKpiHtml = (percentVal, displayStr, theme) => {
         const pNum = typeof percentVal === 'number' ? percentVal : parseFloat(percentVal) || 0;
         const clamped = Math.min(100, Math.max(0, pNum));
-        const dashOffset = (113.1 * (1 - clamped / 100)).toFixed(1);
+        const arcLen = 144.51;
+        const dashOffset = (arcLen * (1 - clamped / 100)).toFixed(1);
         let strokeColor = '#059669';
         if (theme === 'purple') {
           strokeColor = clamped >= 80 ? '#7E22CE' : (clamped >= 50 ? '#A855F7' : '#EF4444');
         } else {
-          strokeColor = pNum >= 100 ? '#059669' : (pNum >= 80 ? '#10B981' : (pNum >= 50 ? '#F59E0B' : '#EF4444'));
+          strokeColor = pNum >= 100 ? '#059669' : (pNum >= 80 ? '#059669' : (pNum >= 50 ? '#F59E0B' : '#EF4444'));
         }
 
-        return '<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0.15rem 0;">' +
-          '<div style="position: relative; width: 92px; height: 48px;">' +
-          '<svg viewBox="0 0 96 52" style="width: 92px; height: 48px; overflow: visible;">' +
-          '<path d="M 12 48 A 36 36 0 0 1 84 48" fill="none" stroke="#E2E8F0" stroke-width="7" stroke-linecap="round" />' +
-          '<path d="M 12 48 A 36 36 0 0 1 84 48" fill="none" stroke="' + strokeColor + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="' + dashOffset + '" />' +
-          '<text x="48" y="44" text-anchor="middle" font-family=\"\'Plus Jakarta Sans\', sans-serif\" font-size=\"14.5\" font-weight=\"800\" fill=\"#1E293B\">' + displayStr + '</text>' +
+        return '<div style="display: flex; justify-content: center; margin: 0.1rem 0;">' +
+          '<svg width="112" height="58" viewBox="0 0 116 62">' +
+          '<path d="M 12 54 A 46 46 0 0 1 104 54" fill="none" stroke="#E2E8F0" stroke-width="9.5" stroke-linecap="round"/>' +
+          '<path d="M 12 54 A 46 46 0 0 1 104 54" fill="none" stroke="' + strokeColor + '" stroke-width="9.5" stroke-linecap="round" stroke-dasharray="' + arcLen + '" stroke-dashoffset="' + dashOffset + '"/>' +
+          '<text x="58" y="49" text-anchor="middle" font-family="\'Plus Jakarta Sans\', sans-serif" font-size="16" font-weight="800" fill="#0F172A">' + displayStr + '</text>' +
           '</svg>' +
-          '</div>' +
-          '</div>' +
-          '<div style="font-size: 0.72rem; color: #64748B; margin-top: 0.25rem; text-align: center; white-space: nowrap;">' + subtitleStr + '</div>';
+          '</div>';
       };
 
       if (isProgram) {
         // Program KPIs (5 Cards)
         const distinctClasses = data.classesCount;
+        const surveyedClassesCnt = data.classes.filter(c => c.votes > 0).length;
         const hvKh = data.hvKh || 0;
         const hvTt = data.hvThucTe || 0;
-        const attRate = hvKh > 0 ? ((hvTt / hvKh) * 100).toFixed(1) : (hvTt > 0 ? '100.0' : '0.0');
-        const respRate = Number(data.responseRate || 0).toFixed(1);
+        const attRateNum = hvKh > 0 ? ((hvTt / hvKh) * 100) : (hvTt > 0 ? 100 : 0);
+        const attRate = attRateNum.toFixed(1);
+        const respRateNum = Number(data.responseRate || 0);
+        const respRate = respRateNum.toFixed(1);
+        const respRingColor = respRateNum >= 80 ? '#7E22CE' : (respRateNum >= 50 ? '#A855F7' : '#EF4444');
+
+        const progClassSeries = buildBentoMonthlySeries(data.classes, arr => arr.length);
+        const progHvKhSeries = buildBentoMonthlySeries(data.classes, arr => arr.reduce((s, c) => s + (c.hvKh || 0), 0));
 
         kpiHtml =
           '<div class="report-kpi-grid" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.85rem;">' +
-          // KPI 1: TỔNG SỐ LỚP HỌC (Strict Distinct Count)
-          '<div class="kpi-card" style="border-left: 3px solid var(--brand-primary); padding: 0.85rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 118px;">' +
-          '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">' +
-          '<span style="font-size: 0.72rem; font-weight: 700; color: #64748B; text-transform: uppercase;">TỔNG SỐ LỚP HỌC</span>' +
-          '<div style="width: 28px; height: 28px; border-radius: 50%; background: #FFF1F2; display: flex; align-items: center; justify-content: center; color: var(--brand-primary);"><i class="fa-solid fa-chalkboard"></i></div>' +
+          // KPI 1: TỔNG SỐ LỚP HỌC
+          '<div class="time-kpi-bento-card" style="--kpi-accent:#AE1C3F; --kpi-icon-bg:#FFF1F2;">' +
+          '<div class="time-kpi-bento-top">' +
+          '<span class="time-kpi-bento-label">Tổng số lớp học</span>' +
+          '<div class="time-kpi-bento-icon"><i class="fa-solid fa-chalkboard"></i></div>' +
           '</div>' +
-          '<div style="font-size: 1.65rem; font-weight: 800; color: #1E293B; line-height: 1.1; margin: 0.25rem 0;">' + distinctClasses + '</div>' +
-          '<div style="font-size: 0.72rem; color: #64748B;">' + data.classes.filter(c => c.votes > 0).length + ' lớp có khảo sát</div>' +
+          '<div class="time-kpi-bento-mid">' +
+          '<div class="time-kpi-bento-val">' + distinctClasses + '</div>' +
+          renderBentoAreaSparklineSvg(progClassSeries, '#AE1C3F', 'repProgClassGrad', 68, 28) +
+          '</div>' +
+          '<div class="time-kpi-bento-sub">' +
+          '<span>Lớp thuộc chương trình</span>' +
+          '<span class="time-kpi-bento-pill" style="background:#ECFDF5;color:#0F5132;"><i class="fa-solid fa-check"></i> ' + surveyedClassesCnt + ' KS</span>' +
+          '</div>' +
           '</div>' +
 
           // KPI 2: HỌC VIÊN KẾ HOẠCH
-          '<div class="kpi-card" style="border-left: 3px solid #8C1D40; padding: 0.85rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 118px;">' +
-          '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">' +
-          '<span style="font-size: 0.72rem; font-weight: 700; color: #64748B; text-transform: uppercase;">HỌC VIÊN KẾ HOẠCH</span>' +
-          '<div style="width: 28px; height: 28px; border-radius: 50%; background: #FFF1F2; display: flex; align-items: center; justify-content: center; color: #8C1D40;"><i class="fa-solid fa-users"></i></div>' +
+          '<div class="time-kpi-bento-card" style="--kpi-accent:#8C1D40; --kpi-icon-bg:#FFF1F2;">' +
+          '<div class="time-kpi-bento-top">' +
+          '<span class="time-kpi-bento-label">Học viên kế hoạch</span>' +
+          '<div class="time-kpi-bento-icon"><i class="fa-solid fa-users"></i></div>' +
           '</div>' +
-          '<div style="font-size: 1.65rem; font-weight: 800; color: #1E293B; line-height: 1.1; margin: 0.25rem 0;">' + formatNumber(hvKh) + '</div>' +
-          '<div style="font-size: 0.72rem; color: #64748B;">Chỉ tiêu toàn chương trình</div>' +
+          '<div class="time-kpi-bento-mid">' +
+          '<div class="time-kpi-bento-val" style="color:#8C1D40;">' + formatNumber(hvKh) + '</div>' +
+          renderBentoBarSparklineSvg(progHvKhSeries, '#8C1D40', ['#FECDD3', '#FDA4AF', '#FB7185'], 58, 26) +
+          '</div>' +
+          '<div>' +
+          '<div class="time-kpi-bento-sub"><span>Chỉ tiêu toàn CT</span><strong>' + (hvKh > 0 ? '100% mục tiêu' : '0 chỉ tiêu') + '</strong></div>' +
+          '<div class="time-kpi-bento-bar-track"><div class="time-kpi-bento-bar-fill" style="width:' + (hvKh > 0 ? '100' : '0') + '%; background:#8C1D40;"></div></div>' +
+          '</div>' +
           '</div>' +
 
           // KPI 3: HỌC VIÊN THỰC TẾ
-          '<div class="kpi-card" style="border-left: 3px solid #0284C7; padding: 0.85rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 118px;">' +
-          '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">' +
-          '<span style="font-size: 0.72rem; font-weight: 700; color: #64748B; text-transform: uppercase;">HỌC VIÊN THỰC TẾ</span>' +
-          '<div style="width: 28px; height: 28px; border-radius: 50%; background: #E0F2FE; display: flex; align-items: center; justify-content: center; color: #0284C7;"><i class="fa-solid fa-user-check"></i></div>' +
+          '<div class="time-kpi-bento-card" style="--kpi-accent:#0284C7; --kpi-icon-bg:#E0F2FE;">' +
+          '<div class="time-kpi-bento-top">' +
+          '<span class="time-kpi-bento-label">Học viên thực tế</span>' +
+          '<div class="time-kpi-bento-icon"><i class="fa-solid fa-user-check"></i></div>' +
           '</div>' +
-          '<div style="font-size: 1.65rem; font-weight: 800; color: #0284C7; line-height: 1.1; margin: 0.25rem 0;">' + formatNumber(hvTt) + '</div>' +
-          '<div style="font-size: 0.72rem; color: #64748B;">' + (data.isMultiFormat ? ('Trực tiếp: ' + formatNumber(data.directHvTt) + ' • Trực tuyến: ' + formatNumber(data.onlineHvTt)) : 'Học viên tham gia thực tế') + '</div>' +
+          '<div class="time-kpi-bento-mid">' +
+          '<div class="time-kpi-bento-val" style="color:#0284C7;">' + formatNumber(hvTt) + '</div>' +
+          '<span class="time-kpi-bento-pill" style="background:#E0F2FE;color:#0284C7;">' + attRate + '% KH</span>' +
           '</div>' +
-
-          // KPI 4: TỶ LỆ THAM DỰ THEO KẾ HOẠCH (Visual Gauge)
-          '<div class="kpi-card" style="border-left: 3px solid #059669; padding: 0.85rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 118px;">' +
-          '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">' +
-          '<span style="font-size: 0.72rem; font-weight: 700; color: #64748B; text-transform: uppercase;">TỶ LỆ THAM DỰ THEO KH</span>' +
-          '<div style="width: 28px; height: 28px; border-radius: 50%; background: #D1FAE5; display: flex; align-items: center; justify-content: center; color: #059669;"><i class="fa-solid fa-gauge-high"></i></div>' +
+          '<div>' +
+          '<div class="time-kpi-bento-sub"><span>' + (data.isMultiFormat ? ('TT: ' + formatNumber(data.directHvTt) + ' • OL: ' + formatNumber(data.onlineHvTt)) : ('Tham dự / ' + formatNumber(hvKh) + ' KH')) + '</span><strong>' + formatNumber(hvTt) + ' HV</strong></div>' +
+          '<div class="time-kpi-bento-bar-track"><div class="time-kpi-bento-bar-fill" style="width:' + Math.min(100, Math.max(0, attRateNum)).toFixed(1) + '%; background:linear-gradient(90deg,#0284C7,#38BDF8);"></div></div>' +
           '</div>' +
-          renderGaugeKpiHtml(parseFloat(attRate), attRate + '%', 'Thực tế / Kế hoạch', 'green') +
           '</div>' +
 
-          // KPI 5: TỶ LỆ PHẢN HỒI (Visual Gauge)
-          '<div class="kpi-card" style="border-left: 3px solid #7E22CE; padding: 0.85rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 118px;">' +
-          '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">' +
-          '<span style="font-size: 0.72rem; font-weight: 700; color: #64748B; text-transform: uppercase;">TỶ LỆ PHẢN HỒI</span>' +
-          '<div style="width: 28px; height: 28px; border-radius: 50%; background: #F3E8FF; display: flex; align-items: center; justify-content: center; color: #7E22CE;"><i class="fa-solid fa-square-poll-vertical"></i></div>' +
+          // KPI 4: TỶ LỆ THAM DỰ THEO KẾ HOẠCH (Gauge)
+          '<div class="time-kpi-bento-card" style="--kpi-accent:#059669; --kpi-icon-bg:#ECFDF5;">' +
+          '<div class="time-kpi-bento-top">' +
+          '<span class="time-kpi-bento-label">Tỷ lệ tham dự theo KH</span>' +
+          '<div class="time-kpi-bento-icon"><i class="fa-solid fa-gauge-high"></i></div>' +
           '</div>' +
-          renderGaugeKpiHtml(parseFloat(respRate), respRate + '%', formatNumber(data.votes) + ' phiếu khảo sát hợp lệ', 'purple') +
+          renderGaugeKpiHtml(attRateNum, attRate + '%', 'green') +
+          '<div class="time-kpi-bento-sub" style="justify-content:center;"><span>Thực tế / Kế hoạch</span></div>' +
+          '</div>' +
+
+          // KPI 5: TỶ LỆ PHẢN HỒI (Donut Ring)
+          '<div class="time-kpi-bento-card" style="--kpi-accent:#7E22CE; --kpi-icon-bg:#F3E8FF;">' +
+          '<div class="time-kpi-bento-top">' +
+          '<span class="time-kpi-bento-label">Tỷ lệ phản hồi</span>' +
+          '<div class="time-kpi-bento-icon"><i class="fa-solid fa-square-poll-vertical"></i></div>' +
+          '</div>' +
+          '<div class="time-kpi-bento-mid" style="align-items:center;">' +
+          '<div class="time-kpi-bento-val" style="color:#7E22CE;">' + respRate + '<span style="font-size:0.9rem;">%</span></div>' +
+          renderBentoDonutRingHtml(respRateNum, respRingColor, '#EDE9FE', Math.round(respRateNum) + '%') +
+          '</div>' +
+          '<div class="time-kpi-bento-sub"><span>' + formatNumber(data.votes) + ' phiếu khảo sát hợp lệ</span></div>' +
           '</div>' +
           '</div>';
 
@@ -10868,57 +11448,77 @@ document.addEventListener('DOMContentLoaded', () => {
         // Class KPIs (5 Cards)
         const hvKh = data.hvKh || 0;
         const hvTt = data.hvThucTe || 0;
-        const attRate = hvKh > 0 ? ((hvTt / hvKh) * 100).toFixed(1) : (hvTt > 0 ? '100.0' : '0.0');
-        const respRate = Number(data.responseRate || 0).toFixed(1);
+        const attRateNum = hvKh > 0 ? ((hvTt / hvKh) * 100) : (hvTt > 0 ? 100 : 0);
+        const attRate = attRateNum.toFixed(1);
+        const respRateNum = Number(data.responseRate || 0);
+        const respRate = respRateNum.toFixed(1);
+        const respRingColor = respRateNum >= 80 ? '#7E22CE' : (respRateNum >= 50 ? '#A855F7' : '#EF4444');
 
         kpiHtml =
           '<div class="report-kpi-grid" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.85rem;">' +
           // KPI 1: HÌNH THỨC ĐÀO TẠO
-          '<div class="kpi-card" style="border-left: 3px solid var(--brand-primary); padding: 0.85rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 118px;">' +
-          '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">' +
-          '<span style="font-size: 0.72rem; font-weight: 700; color: #64748B; text-transform: uppercase;">HÌNH THỨC ĐÀO TẠO</span>' +
-          '<div style="width: 28px; height: 28px; border-radius: 50%; background: #FFF1F2; display: flex; align-items: center; justify-content: center; color: var(--brand-primary);"><i class="fa-solid fa-chalkboard-user"></i></div>' +
+          '<div class="time-kpi-bento-card" style="--kpi-accent:#AE1C3F; --kpi-icon-bg:#FFF1F2;">' +
+          '<div class="time-kpi-bento-top">' +
+          '<span class="time-kpi-bento-label">Hình thức đào tạo</span>' +
+          '<div class="time-kpi-bento-icon"><i class="fa-solid fa-chalkboard-user"></i></div>' +
           '</div>' +
-          '<div style="margin: 0.25rem 0;">' + getReportFormatBadge(data.format) + '</div>' +
-          '<div style="font-size: 0.72rem; color: #64748B;">Quy cách lớp học</div>' +
+          '<div class="time-kpi-bento-mid" style="align-items:center;">' + getReportFormatBadge(data.format) + '</div>' +
+          '<div class="time-kpi-bento-sub"><span>Quy cách lớp học</span><span class="time-kpi-bento-pill" style="background:#FFF1F2;color:#AE1C3F;">' + escapeKpiSvgText(data.classCode || '') + '</span></div>' +
           '</div>' +
 
           // KPI 2: HỌC VIÊN KẾ HOẠCH
-          '<div class="kpi-card" style="border-left: 3px solid #8C1D40; padding: 0.85rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 118px;">' +
-          '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">' +
-          '<span style="font-size: 0.72rem; font-weight: 700; color: #64748B; text-transform: uppercase;">HỌC VIÊN KẾ HOẠCH</span>' +
-          '<div style="width: 28px; height: 28px; border-radius: 50%; background: #FFF1F2; display: flex; align-items: center; justify-content: center; color: #8C1D40;"><i class="fa-solid fa-users"></i></div>' +
+          '<div class="time-kpi-bento-card" style="--kpi-accent:#8C1D40; --kpi-icon-bg:#FFF1F2;">' +
+          '<div class="time-kpi-bento-top">' +
+          '<span class="time-kpi-bento-label">Học viên kế hoạch</span>' +
+          '<div class="time-kpi-bento-icon"><i class="fa-solid fa-users"></i></div>' +
           '</div>' +
-          '<div style="font-size: 1.65rem; font-weight: 800; color: #1E293B; line-height: 1.1; margin: 0.25rem 0;">' + formatNumber(hvKh) + '</div>' +
-          '<div style="font-size: 0.72rem; color: #64748B;">' + (data.isMultiFormat ? ('Trực tiếp: ' + formatNumber(data.directHvKh) + ' • Trực tuyến: ' + formatNumber(data.onlineHvKh)) : 'Chỉ tiêu giao') + '</div>' +
+          '<div class="time-kpi-bento-mid">' +
+          '<div class="time-kpi-bento-val" style="color:#8C1D40;">' + formatNumber(hvKh) + '</div>' +
+          '<span class="time-kpi-bento-pill" style="background:#FFF1F2;color:#8C1D40;">Chỉ tiêu</span>' +
+          '</div>' +
+          '<div>' +
+          '<div class="time-kpi-bento-sub"><span>' + (data.isMultiFormat ? ('TT: ' + formatNumber(data.directHvKh) + ' • OL: ' + formatNumber(data.onlineHvKh)) : 'Chỉ tiêu giao') + '</span><strong>' + (hvKh > 0 ? '100%' : '0%') + '</strong></div>' +
+          '<div class="time-kpi-bento-bar-track"><div class="time-kpi-bento-bar-fill" style="width:' + (hvKh > 0 ? '100' : '0') + '%; background:#8C1D40;"></div></div>' +
+          '</div>' +
           '</div>' +
 
           // KPI 3: HỌC VIÊN THỰC TẾ
-          '<div class="kpi-card" style="border-left: 3px solid #0284C7; padding: 0.85rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 118px;">' +
-          '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">' +
-          '<span style="font-size: 0.72rem; font-weight: 700; color: #64748B; text-transform: uppercase;">HỌC VIÊN THỰC TẾ</span>' +
-          '<div style="width: 28px; height: 28px; border-radius: 50%; background: #E0F2FE; display: flex; align-items: center; justify-content: center; color: #0284C7;"><i class="fa-solid fa-user-check"></i></div>' +
+          '<div class="time-kpi-bento-card" style="--kpi-accent:#0284C7; --kpi-icon-bg:#E0F2FE;">' +
+          '<div class="time-kpi-bento-top">' +
+          '<span class="time-kpi-bento-label">Học viên thực tế</span>' +
+          '<div class="time-kpi-bento-icon"><i class="fa-solid fa-user-check"></i></div>' +
           '</div>' +
-          '<div style="font-size: 1.65rem; font-weight: 800; color: #0284C7; line-height: 1.1; margin: 0.25rem 0;">' + formatNumber(hvTt) + '</div>' +
-          '<div style="font-size: 0.72rem; color: #64748B;">Học viên tham gia thực tế</div>' +
+          '<div class="time-kpi-bento-mid">' +
+          '<div class="time-kpi-bento-val" style="color:#0284C7;">' + formatNumber(hvTt) + '</div>' +
+          '<span class="time-kpi-bento-pill" style="background:#E0F2FE;color:#0284C7;">' + attRate + '% KH</span>' +
           '</div>' +
-
-          // KPI 4: TỶ LỆ THAM DỰ (Visual Gauge)
-          '<div class="kpi-card" style="border-left: 3px solid #059669; padding: 0.85rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 118px;">' +
-          '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">' +
-          '<span style="font-size: 0.72rem; font-weight: 700; color: #64748B; text-transform: uppercase;">TỶ LỆ THAM DỰ</span>' +
-          '<div style="width: 28px; height: 28px; border-radius: 50%; background: #D1FAE5; display: flex; align-items: center; justify-content: center; color: #059669;"><i class="fa-solid fa-gauge-high"></i></div>' +
+          '<div>' +
+          '<div class="time-kpi-bento-sub"><span>Tham dự / ' + formatNumber(hvKh) + ' KH</span><strong>' + formatNumber(hvTt) + ' HV</strong></div>' +
+          '<div class="time-kpi-bento-bar-track"><div class="time-kpi-bento-bar-fill" style="width:' + Math.min(100, Math.max(0, attRateNum)).toFixed(1) + '%; background:linear-gradient(90deg,#0284C7,#38BDF8);"></div></div>' +
           '</div>' +
-          renderGaugeKpiHtml(parseFloat(attRate), attRate + '%', 'Thực tế / Kế hoạch', 'green') +
           '</div>' +
 
-          // KPI 5: TỶ LỆ PHẢN HỒI (Visual Gauge)
-          '<div class="kpi-card" style="border-left: 3px solid #7E22CE; padding: 0.85rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 118px;">' +
-          '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">' +
-          '<span style="font-size: 0.72rem; font-weight: 700; color: #64748B; text-transform: uppercase;">TỶ LỆ PHẢN HỒI</span>' +
-          '<div style="width: 28px; height: 28px; border-radius: 50%; background: #F3E8FF; display: flex; align-items: center; justify-content: center; color: #7E22CE;"><i class="fa-solid fa-square-poll-vertical"></i></div>' +
+          // KPI 4: TỶ LỆ THAM DỰ (Gauge)
+          '<div class="time-kpi-bento-card" style="--kpi-accent:#059669; --kpi-icon-bg:#ECFDF5;">' +
+          '<div class="time-kpi-bento-top">' +
+          '<span class="time-kpi-bento-label">Tỷ lệ tham dự</span>' +
+          '<div class="time-kpi-bento-icon"><i class="fa-solid fa-gauge-high"></i></div>' +
           '</div>' +
-          renderGaugeKpiHtml(parseFloat(respRate), respRate + '%', formatNumber(data.votes) + ' phiếu khảo sát hợp lệ', 'purple') +
+          renderGaugeKpiHtml(attRateNum, attRate + '%', 'green') +
+          '<div class="time-kpi-bento-sub" style="justify-content:center;"><span>Thực tế / Kế hoạch</span></div>' +
+          '</div>' +
+
+          // KPI 5: TỶ LỆ PHẢN HỒI (Donut Ring)
+          '<div class="time-kpi-bento-card" style="--kpi-accent:#7E22CE; --kpi-icon-bg:#F3E8FF;">' +
+          '<div class="time-kpi-bento-top">' +
+          '<span class="time-kpi-bento-label">Tỷ lệ phản hồi</span>' +
+          '<div class="time-kpi-bento-icon"><i class="fa-solid fa-square-poll-vertical"></i></div>' +
+          '</div>' +
+          '<div class="time-kpi-bento-mid" style="align-items:center;">' +
+          '<div class="time-kpi-bento-val" style="color:#7E22CE;">' + respRate + '<span style="font-size:0.9rem;">%</span></div>' +
+          renderBentoDonutRingHtml(respRateNum, respRingColor, '#EDE9FE', Math.round(respRateNum) + '%') +
+          '</div>' +
+          '<div class="time-kpi-bento-sub"><span>' + formatNumber(data.votes) + ' phiếu khảo sát hợp lệ</span></div>' +
           '</div>' +
           '</div>';
       }
@@ -11771,8 +12371,6 @@ document.addEventListener('DOMContentLoaded', () => {
       '</div>' +
       '</div>' +
 
-      '<div style="height: 240px; position: relative;">' +
-      '<canvas id="reportPphtStackedBarChart"></canvas>' +
       '</div>' +
       '</div>' +
 
@@ -12407,17 +13005,17 @@ document.addEventListener('DOMContentLoaded', () => {
             datasets: [
               {
                 type: 'bar',
-                label: 'Số lớp tổ chức (cột mờ)',
+                label: 'Số lớp tổ chức (cột nền)',
                 data: dataClasses,
                 yAxisID: 'yClasses',
-                backgroundColor: 'rgba(140, 29, 64, 0.22)',
-                hoverBackgroundColor: 'rgba(140, 29, 64, 0.38)',
-                borderColor: 'rgba(140, 29, 64, 0.75)',
-                borderWidth: 1.5,
-                borderRadius: 4,
+                backgroundColor: makeAgChartGradient('rgba(140, 29, 64, 0.34)', 'rgba(140, 29, 64, 0.08)'),
+                hoverBackgroundColor: 'rgba(140, 29, 64, 0.45)',
+                borderColor: 'rgba(140, 29, 64, 0.55)',
+                borderWidth: 1,
+                borderRadius: { topLeft: 6, topRight: 6 },
                 barPercentage: 0.56,
                 categoryPercentage: 0.78,
-                maxBarThickness: 32,
+                maxBarThickness: 34,
                 order: 10
               },
               {
@@ -12427,13 +13025,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 yAxisID: 'y',
                 borderColor: '#0F5132',
                 backgroundColor: '#0F5132',
-                borderWidth: 3,
-                pointRadius: 5.5,
-                pointHoverRadius: 8,
-                pointBackgroundColor: '#0F5132',
-                pointBorderColor: '#FFFFFF',
-                pointBorderWidth: 2,
-                tension: 0.2,
+                borderWidth: 2.8,
+                pointRadius: 5,
+                pointHoverRadius: 7.5,
+                pointStyle: 'circle',
+                pointBackgroundColor: '#FFFFFF',
+                pointBorderColor: '#0F5132',
+                pointBorderWidth: 2.4,
+                tension: 0.25,
                 spanGaps: true,
                 order: 1,
                 clip: false
@@ -12445,13 +13044,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 yAxisID: 'y',
                 borderColor: '#8C1D40',
                 backgroundColor: '#8C1D40',
-                borderWidth: 3,
-                pointRadius: 5.5,
-                pointHoverRadius: 8,
-                pointBackgroundColor: '#8C1D40',
-                pointBorderColor: '#FFFFFF',
-                pointBorderWidth: 2,
-                tension: 0.2,
+                borderWidth: 2.8,
+                pointRadius: 5,
+                pointHoverRadius: 7.5,
+                pointStyle: 'rectRot',
+                pointBackgroundColor: '#FFFFFF',
+                pointBorderColor: '#8C1D40',
+                pointBorderWidth: 2.4,
+                tension: 0.25,
                 spanGaps: true,
                 order: 2,
                 clip: false
@@ -12463,14 +13063,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 yAxisID: 'y',
                 borderColor: '#D97706',
                 backgroundColor: '#D97706',
-                borderWidth: 3,
+                borderWidth: 2.8,
                 borderDash: [5, 4],
-                pointRadius: 5.5,
-                pointHoverRadius: 8,
-                pointBackgroundColor: '#D97706',
-                pointBorderColor: '#FFFFFF',
-                pointBorderWidth: 2,
-                tension: 0.2,
+                pointRadius: 5,
+                pointHoverRadius: 7.5,
+                pointStyle: 'triangle',
+                pointBackgroundColor: '#FFFFFF',
+                pointBorderColor: '#D97706',
+                pointBorderWidth: 2.4,
+                tension: 0.25,
                 spanGaps: true,
                 order: 3,
                 clip: false
@@ -12478,7 +13079,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ]
           },
           options: {
-            devicePixelRatio: Math.max(window.devicePixelRatio || 1, 2),
+            devicePixelRatio: getAgChartDpr(),
             responsive: true,
             maintainAspectRatio: false,
             layout: {
@@ -12499,6 +13100,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 position: 'left',
                 min: yMin,
                 max: 4.15,
+                border: { display: false, dash: [4, 4] },
                 title: {
                   display: true,
                   text: 'Điểm đánh giá (thang 4.0)',
@@ -12517,7 +13119,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 grid: {
                   color: function (context) {
                     if (context.tick && context.tick.value > 4.05) return 'transparent';
-                    return '#E2E8F0';
+                    return 'rgba(203, 213, 225, 0.55)';
                   },
                   lineWidth: 1
                 }
@@ -12527,6 +13129,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 position: 'right',
                 min: 0,
                 max: yClassMax,
+                border: { display: false },
                 title: {
                   display: true,
                   text: 'Số lớp tổ chức',
@@ -12542,6 +13145,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 grid: { display: false }
               },
               x: {
+                border: { display: false },
                 ticks: {
                   autoSkip: false,
                   maxRotation: 45,
@@ -12550,7 +13154,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   color: '#1E293B',
                   padding: 6
                 },
-                grid: { color: '#F1F5F9', lineWidth: 1 }
+                grid: { display: false }
               }
             },
             plugins: {
@@ -12565,14 +13169,15 @@ document.addEventListener('DOMContentLoaded', () => {
                   padding: 12
                 }
               },
-              tooltip: {
-                backgroundColor: 'rgba(15, 23, 42, 0.95)',
-                titleFont: { family: 'Plus Jakarta Sans', weight: '800', size: 12.5 },
-                bodyFont: { family: 'Plus Jakarta Sans', weight: '600', size: 11.5 },
-                borderColor: '#475569',
-                borderWidth: 1,
-                padding: 10,
-                cornerRadius: 8,
+              agBenchmark: {
+                value: 3.5,
+                label: 'Ngưỡng Đạt chuẩn (3.50)',
+                color: 'rgba(5, 150, 105, 0.65)',
+                pillBg: 'rgba(236, 253, 245, 0.94)',
+                textColor: '#0F5132',
+                scaleId: 'y'
+              },
+              tooltip: getAgExecutiveTooltipBase({
                 callbacks: {
                   title: function (items) {
                     if (!items || items.length === 0) return '';
@@ -12594,9 +13199,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     return label + ': ' + val.toFixed(2) + ' / 4.0';
                   }
                 }
-              }
+              })
             }
-          }
+          },
+          plugins: [agChartCrosshairPlugin, agChartBenchmarkPlugin]
         });
 
         // Drag-to-scroll support for horizontal panning
@@ -12928,14 +13534,15 @@ document.addEventListener('DOMContentLoaded', () => {
           backgroundColor: '#8C1D40',
           borderWidth: 2.8,
           pointRadius: 5,
-          pointHoverRadius: 7,
+          pointHoverRadius: 7.5,
           pointStyle: 'circle',
           pointBackgroundColor: '#FFFFFF',
           pointBorderColor: '#8C1D40',
-          pointBorderWidth: 2.5,
-          tension: 0.25,
+          pointBorderWidth: 2.4,
+          tension: 0.26,
           yAxisID: 'yScores',
-          order: 1
+          order: 1,
+          clip: false
         },
         // LINE 2: 2. Sư phạm (KNSP)
         {
@@ -12946,14 +13553,15 @@ document.addEventListener('DOMContentLoaded', () => {
           backgroundColor: '#0284C7',
           borderWidth: 2.8,
           pointRadius: 5,
-          pointHoverRadius: 7,
+          pointHoverRadius: 7.5,
           pointStyle: 'rectRot',
           pointBackgroundColor: '#FFFFFF',
           pointBorderColor: '#0284C7',
-          pointBorderWidth: 2.5,
-          tension: 0.25,
+          pointBorderWidth: 2.4,
+          tension: 0.26,
           yAxisID: 'yScores',
-          order: 1
+          order: 1,
+          clip: false
         },
         // LINE 3: 3. Tác phong (TDTP)
         {
@@ -12964,28 +13572,29 @@ document.addEventListener('DOMContentLoaded', () => {
           backgroundColor: '#059669',
           borderWidth: 2.8,
           pointRadius: 5,
-          pointHoverRadius: 7,
+          pointHoverRadius: 7.5,
           pointStyle: 'triangle',
           pointBackgroundColor: '#FFFFFF',
           pointBorderColor: '#059669',
-          pointBorderWidth: 2.5,
-          tension: 0.25,
+          pointBorderWidth: 2.4,
+          tension: 0.26,
           yAxisID: 'yScores',
-          order: 1
+          order: 1,
+          clip: false
         },
         // BAR 1: Tổng số tiết (Deduplicated)
         {
           type: 'bar',
           label: 'Tổng số tiết',
           data: hoursData,
-          backgroundColor: 'rgba(148, 163, 184, 0.25)',
-          borderColor: 'rgba(100, 116, 139, 0.5)',
-          borderWidth: 1.2,
-          borderRadius: 4,
-          barPercentage: 0.55,
+          backgroundColor: makeAgChartGradient('rgba(100, 116, 139, 0.34)', 'rgba(148, 163, 184, 0.08)'),
+          borderColor: 'rgba(100, 116, 139, 0.45)',
+          borderWidth: 1,
+          borderRadius: { topLeft: 6, topRight: 6 },
+          barPercentage: 0.58,
           categoryPercentage: 0.7,
           yAxisID: 'yVolume',
-          order: 2
+          order: 10
         }
       ];
 
@@ -12994,14 +13603,14 @@ document.addEventListener('DOMContentLoaded', () => {
           type: 'bar',
           label: 'Tổng số lớp',
           data: classCountData,
-          backgroundColor: 'rgba(217, 119, 6, 0.25)',
-          borderColor: 'rgba(217, 119, 6, 0.5)',
-          borderWidth: 1.2,
-          borderRadius: 4,
-          barPercentage: 0.55,
+          backgroundColor: makeAgChartGradient('rgba(217, 119, 6, 0.32)', 'rgba(251, 191, 36, 0.08)'),
+          borderColor: 'rgba(217, 119, 6, 0.45)',
+          borderWidth: 1,
+          borderRadius: { topLeft: 6, topRight: 6 },
+          barPercentage: 0.58,
           categoryPercentage: 0.7,
           yAxisID: 'yVolume',
-          order: 2
+          order: 10
         });
       }
 
@@ -13011,18 +13620,29 @@ document.addEventListener('DOMContentLoaded', () => {
           datasets: datasets
         },
         options: {
+          devicePixelRatio: getAgChartDpr(),
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 14, right: 10, left: 4 } },
+          interaction: { mode: 'index', intersect: false },
           plugins: {
             legend: {
               position: 'top',
               labels: {
                 boxWidth: 12,
-                font: { size: 10.5, weight: '700' },
+                font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '700' },
                 usePointStyle: true
               }
             },
-            tooltip: {
+            agBenchmark: {
+              value: 4.5,
+              label: 'Ngưỡng Xuất sắc (4.50)',
+              color: 'rgba(140, 29, 64, 0.55)',
+              pillBg: 'rgba(255, 241, 242, 0.94)',
+              textColor: '#8C1D40',
+              scaleId: 'yScores'
+            },
+            tooltip: getAgExecutiveTooltipBase({
               mode: 'index',
               intersect: false,
               callbacks: {
@@ -13051,48 +13671,51 @@ document.addEventListener('DOMContentLoaded', () => {
                   return ds.label + ': ' + Number(val).toFixed(2) + ' / 5.0';
                 }
               }
-            }
+            })
           },
           scales: {
             yScores: {
               type: 'linear',
               position: 'left',
               min: 3.5,
-              max: 5.0,
+              max: 5.05,
+              border: { display: false, dash: [4, 4] },
               ticks: {
                 stepSize: 0.25,
-                callback: v => Number(v).toFixed(2),
-                font: { size: 10, weight: '700' },
+                callback: v => v > 5.01 ? '' : Number(v).toFixed(2),
+                font: { family: 'Plus Jakarta Sans', size: 10, weight: '700' },
                 color: '#8C1D40'
               },
               title: {
                 display: true,
                 text: 'Điểm đánh giá (1.0 - 5.0)',
-                font: { size: 10, weight: '700' },
+                font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '700' },
                 color: '#8C1D40'
               },
-              grid: { color: '#F1F5F9' }
+              grid: { color: 'rgba(203, 213, 225, 0.55)' }
             },
             yVolume: {
               type: 'linear',
               position: 'right',
               beginAtZero: true,
               suggestedMax: suggestedMaxHours,
+              border: { display: false },
               ticks: {
-                font: { size: 10, weight: '600' },
+                font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' },
                 color: '#475569'
               },
               title: {
                 display: true,
                 text: 'Số tiết / Số lớp',
-                font: { size: 10, weight: '700' },
+                font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '700' },
                 color: '#475569'
               },
               grid: { display: false }
             },
             x: {
+              border: { display: false },
               ticks: {
-                font: { size: 10, weight: '700' },
+                font: { family: 'Plus Jakarta Sans', size: 10, weight: '700' },
                 maxRotation: 30,
                 minRotation: 0,
                 autoSkip: false
@@ -13100,7 +13723,8 @@ document.addEventListener('DOMContentLoaded', () => {
               grid: { display: false }
             }
           }
-        }
+        },
+        plugins: [agChartCrosshairPlugin, agChartBenchmarkPlugin]
       });
     }
   }
@@ -13489,6 +14113,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const selYear = document.getElementById('selectTimeYear');
     const selProg = document.getElementById('filterTimeProgram');
     const selLoc = document.getElementById('filterTimeLocation');
+    const selUnit = document.getElementById('filterTimeUnit');
 
     const allClasses = typeof getAllReportClassList === 'function' ? getAllReportClassList() : [];
 
@@ -13518,6 +14143,7 @@ document.addEventListener('DOMContentLoaded', () => {
         progHtml += '<option value="' + p.code + '">' + p.code + ' — ' + (p.name || p.code) + '</option>';
       });
       selProg.innerHTML = progHtml;
+      if (reportState.timeProgram) selProg.value = reportState.timeProgram;
     }
 
     // 3. Locations
@@ -13537,6 +14163,21 @@ document.addEventListener('DOMContentLoaded', () => {
         locHtml += '<option value="' + l + '">' + l + '</option>';
       });
       selLoc.innerHTML = locHtml;
+      if (reportState.timeLocation) selLoc.value = reportState.timeLocation;
+    }
+
+    // 4. Units / Partners (Đơn vị / Đối tác giảng viên)
+    if (selUnit) {
+      const gvSrc = typeof allGvItems !== 'undefined' && Array.isArray(allGvItems) ? allGvItems : [];
+      const donVis = [...new Set(gvSrc.map(item => (item && (item.don_vi || item.donVi || '')).trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'vi'));
+      let unitHtml = '<option value="">Tất cả đơn vị / đối tác (' + donVis.length + ')</option>';
+      donVis.forEach(d => {
+        const safeVal = d.replace(/"/g, '&quot;');
+        unitHtml += '<option value="' + safeVal + '">' + d + '</option>';
+      });
+      selUnit.innerHTML = unitHtml;
+      if (reportState.timeUnit) selUnit.value = reportState.timeUnit;
     }
 
     updateTimePeriodOptions();
@@ -13574,7 +14215,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function aggregatePeriodClassMetrics(classesList, gvItemsRef) {
+  function aggregatePeriodClassMetrics(classesList, gvItemsRef, useFilteredGvOnly) {
     const totalClasses = classesList.length;
     const distinctPrograms = new Set();
     let totalHvKh = 0;
@@ -13614,6 +14255,7 @@ document.addEventListener('DOMContentLoaded', () => {
       distObj.total += ((n4 || 0) + (n3 || 0) + (n2 || 0) + (n1 || 0));
     };
 
+    const classFormatByNormCode = new Map();
     classesList.forEach(c => {
       const rawProg = c.programCode || (c.classCode ? c.classCode.split('/')[0] : '');
       const normProgKey = normalizeReportProgramKey(rawProg);
@@ -13630,6 +14272,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const isHybrid = c.format.includes('kết hợp') || c.format.includes('Trực tuyến') || c.format.includes('Online');
+      if (c.classCode) {
+        classFormatByNormCode.set(normalizeReportClassKey(c.classCode), isHybrid);
+      }
       if (isHybrid) {
         hybridClassesCount++;
         hybridHvTt += c.hvThucTe || 0;
@@ -13798,6 +14443,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const lecAgg = aggregateLecturerList(matchedGvItems, true);
     const unitAggList = aggregateGvUnitList(matchedGvItems);
 
+    if (useFilteredGvOnly) {
+      const unitEntry = unitAggList && unitAggList.length > 0 ? unitAggList[0] : null;
+      const scopedGvVotes = matchedGvItems.reduce((acc, g) => acc + (Number(g.tong_phieu) || 0), 0);
+      if (unitEntry && unitEntry.diem_tb > 0) {
+        gvWeightedScore = unitEntry.diem_tb * (scopedGvVotes || 1);
+        gvVotes = scopedGvVotes || 1;
+      } else {
+        gvWeightedScore = 0;
+        gvVotes = 0;
+      }
+      const directMatched = [];
+      const hybridMatched = [];
+      matchedGvItems.forEach(g => {
+        const normCls = normalizeReportClassKey(g.ma_lop);
+        if (classFormatByNormCode.get(normCls)) hybridMatched.push(g);
+        else directMatched.push(g);
+      });
+      const dUnit = aggregateGvUnitList(directMatched);
+      const hUnit = aggregateGvUnitList(hybridMatched);
+      directGvVotes = dUnit.length > 0 && dUnit[0].diem_tb > 0 ? 1 : 0;
+      directGvScore = dUnit.length > 0 ? dUnit[0].diem_tb : 0;
+      hybridGvVotes = hUnit.length > 0 && hUnit[0].diem_tb > 0 ? 1 : 0;
+      hybridGvScore = hUnit.length > 0 ? hUnit[0].diem_tb : 0;
+    }
+
     const topLecturers = lecAgg.lecturers
       .map(l => ({
         name: l.name,
@@ -13888,7 +14558,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /**
    * Generate continuous period buckets matching granularity across a custom date span [boundFrom, boundTo].
    */
-  function buildCustomRangeTrendBuckets(gran, scopedClasses, boundFrom, boundTo, gvData, getClassPeriodKey) {
+  function buildCustomRangeTrendBuckets(gran, scopedClasses, boundFrom, boundTo, gvData, getClassPeriodKey, useFilteredGvOnly) {
     const startYear = parseInt(boundFrom.slice(0, 4), 10);
     const startMonth = parseInt(boundFrom.slice(5, 7), 10);
     const endYear = parseInt(boundTo.slice(0, 4), 10);
@@ -13909,7 +14579,7 @@ document.addEventListener('DOMContentLoaded', () => {
           label: 'Tháng ' + mm + '/' + y,
           shortLabel: multiYear ? ('T' + m + '/' + String(y).slice(2)) : ('T' + m),
           classes: subClasses,
-          metrics: aggregatePeriodClassMetrics(subClasses, gvData)
+          metrics: aggregatePeriodClassMetrics(subClasses, gvData, useFilteredGvOnly)
         });
         m++;
         if (m > 12) { m = 1; y++; }
@@ -13929,7 +14599,7 @@ document.addEventListener('DOMContentLoaded', () => {
           label: 'Quý ' + roman + '/' + y,
           shortLabel: multiYear ? ('Q' + q + '/' + String(y).slice(2)) : ('Quý ' + roman),
           classes: subClasses,
-          metrics: aggregatePeriodClassMetrics(subClasses, gvData)
+          metrics: aggregatePeriodClassMetrics(subClasses, gvData, useFilteredGvOnly)
         });
         q++;
         if (q > 4) { q = 1; y++; }
@@ -13946,7 +14616,7 @@ document.addEventListener('DOMContentLoaded', () => {
           label: 'Năm ' + yKey,
           shortLabel: yKey,
           classes: subClasses,
-          metrics: aggregatePeriodClassMetrics(subClasses, gvData)
+          metrics: aggregatePeriodClassMetrics(subClasses, gvData, useFilteredGvOnly)
         });
         y++;
         guard++;
@@ -13963,6 +14633,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const progFilter = (opts.programFilter !== undefined ? opts.programFilter : (reportState.timeProgram || '')).trim();
     const fmtFilter = (opts.formatFilter !== undefined ? opts.formatFilter : (reportState.timeFormat || '')).trim();
     const locFilter = (opts.locationFilter !== undefined ? opts.locationFilter : (reportState.timeLocation || '')).trim();
+    const unitFilter = (opts.unitFilter !== undefined ? opts.unitFilter : (reportState.timeUnit || '')).trim();
 
     let dateFrom = toIsoDateKey(opts.dateFrom !== undefined ? opts.dateFrom : reportState.timeDateFrom);
     let dateTo = toIsoDateKey(opts.dateTo !== undefined ? opts.dateTo : reportState.timeDateTo);
@@ -13975,6 +14646,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const allClasses = typeof getAllReportClassList === 'function' ? getAllReportClassList() : [];
     const allDetailed = allClasses.map(c => typeof getDetailedClassReport === 'function' ? getDetailedClassReport(c.uniqueKey || c.ma_lop) : c).filter(Boolean);
+
+    const rawGvData = typeof allGvItems !== 'undefined' ? allGvItems : [];
+    const gvData = unitFilter
+      ? rawGvData.filter(g => g && (g.don_vi || g.donVi || '').trim() === unitFilter)
+      : rawGvData;
+    const unitClassCodesSet = unitFilter
+      ? new Set(gvData.map(g => normalizeReportClassKey(g.ma_lop)).filter(Boolean))
+      : null;
 
     const matchesGeneralFilters = (c) => {
       if (progFilter) {
@@ -13989,6 +14668,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (locFilter) {
         if (!c.location || !c.location.toLowerCase().includes(locFilter.toLowerCase())) return false;
+      }
+      if (unitFilter) {
+        const normCls = normalizeReportClassKey(c.classCode || c.ma_lop || '');
+        const hasUnitInGvList = Array.isArray(c.gvList) && c.gvList.some(g => (g.don_vi || g.donVi || '').trim() === unitFilter);
+        if ((!unitClassCodesSet || !unitClassCodesSet.has(normCls)) && !hasUnitInGvList) return false;
       }
       return true;
     };
@@ -14008,7 +14692,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return yr;
     };
 
-    const gvData = typeof allGvItems !== 'undefined' ? allGvItems : [];
+    const useUnitGvScope = Boolean(unitFilter);
     let currentClasses = [];
     let prevPeriodKey = null;
     let prevClasses = [];
@@ -14047,7 +14731,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const boundFrom = dateFrom || allSortedDates[0] || (year + '-01-01');
       let boundTo = dateTo || allSortedDates[allSortedDates.length - 1] || (year + '-12-31');
       if (boundTo < boundFrom) boundTo = boundFrom;
-      periodsTrend = buildCustomRangeTrendBuckets(gran, currentClasses, boundFrom, boundTo, gvData, getClassPeriodKey);
+      periodsTrend = buildCustomRangeTrendBuckets(gran, currentClasses, boundFrom, boundTo, gvData, getClassPeriodKey, useUnitGvScope);
     } else {
       periodLabel = formatPeriodDisplay(gran, period, year);
       const yearClasses = allDetailed.filter(c => {
@@ -14108,7 +14792,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const qKey = year + '-Q' + q;
           const roman = q === 1 ? 'I' : (q === 2 ? 'II' : (q === 3 ? 'III' : 'IV'));
           const subClasses = yearClasses.filter(c => getClassPeriodKey(c) === qKey);
-          const m = aggregatePeriodClassMetrics(subClasses, gvData);
+          const m = aggregatePeriodClassMetrics(subClasses, gvData, useUnitGvScope);
           periodsTrend.push({
             periodKey: qKey,
             label: 'Quý ' + roman + '/' + year,
@@ -14122,7 +14806,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const mm = mo < 10 ? '0' + mo : '' + mo;
           const mKey = year + '-' + mm;
           const subClasses = yearClasses.filter(c => getClassPeriodKey(c) === mKey);
-          const m = aggregatePeriodClassMetrics(subClasses, gvData);
+          const m = aggregatePeriodClassMetrics(subClasses, gvData, useUnitGvScope);
           periodsTrend.push({
             periodKey: mKey,
             label: 'Tháng ' + mm + '/' + year,
@@ -14143,7 +14827,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const isoDate = getClassDateIso(c);
             return isoDate && isoDate.slice(0, 4) === y && matchesGeneralFilters(c);
           });
-          const m = aggregatePeriodClassMetrics(subClasses, gvData);
+          const m = aggregatePeriodClassMetrics(subClasses, gvData, useUnitGvScope);
           periodsTrend.push({
             periodKey: y,
             label: 'Năm ' + y,
@@ -14155,8 +14839,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    const currentMetrics = aggregatePeriodClassMetrics(currentClasses, gvData);
-    const prevMetrics = prevClasses.length > 0 ? aggregatePeriodClassMetrics(prevClasses, gvData) : null;
+    const currentMetrics = aggregatePeriodClassMetrics(currentClasses, gvData, useUnitGvScope);
+    const prevMetrics = prevClasses.length > 0 ? aggregatePeriodClassMetrics(prevClasses, gvData, useUnitGvScope) : null;
 
     return {
       granularity: gran,
@@ -14169,6 +14853,7 @@ document.addEventListener('DOMContentLoaded', () => {
       programFilter: progFilter,
       formatFilter: fmtFilter,
       locationFilter: locFilter,
+      unitFilter: unitFilter,
       currentClasses: currentClasses,
       metrics: currentMetrics,
       prevPeriodKey: prevPeriodKey,
@@ -14281,6 +14966,10 @@ document.addEventListener('DOMContentLoaded', () => {
         '<div class="meta-item">' +
         '<span class="meta-label">Địa điểm tổ chức: </span>' +
         '<span class="meta-val">' + (data.locationFilter || 'Toàn hệ thống Agribank') + '</span>' +
+        '</div>' +
+        '<div class="meta-item">' +
+        '<span class="meta-label">Đơn vị / Đối tác GV: </span>' +
+        '<span class="meta-val" style="font-weight: 700; color: ' + (data.unitFilter ? 'var(--brand-primary)' : 'inherit') + ';">' + (data.unitFilter || 'Tất cả đơn vị / đối tác') + '</span>' +
         '</div>';
     }
 
@@ -14317,22 +15006,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const m = data.metrics;
     const prev = data.prevMetrics;
+    const trend = Array.isArray(data.periodsTrend) ? data.periodsTrend : [];
+    const escapeHtml = (s) => String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
 
     // Zigzag lightning-bolt trend arrow icon (Up when positive, Down when negative)
     const getTrendBoltIcon = (direction) => {
       if (direction === 'up') {
-        return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">' +
+        return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">' +
           '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>' +
           '<polyline points="16 7 22 7 22 13"></polyline>' +
           '</svg>';
       }
       if (direction === 'down') {
-        return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">' +
+        return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">' +
           '<polyline points="22 17 13.5 8.5 8.5 13.5 2 7"></polyline>' +
           '<polyline points="16 17 22 17 22 11"></polyline>' +
           '</svg>';
       }
-      return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">' +
+      return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">' +
         '<line x1="5" y1="12" x2="19" y2="12"></line>' +
         '</svg>';
     };
@@ -14347,17 +15042,94 @@ document.addEventListener('DOMContentLoaded', () => {
       const bgColor = direction === 'up' ? '#ECFDF5' : (direction === 'down' ? '#FEF2F2' : '#F1F5F9');
       const signStr = rounded > 0 ? '+' : (rounded < 0 ? '-' : '');
       const suffix = isPercent ? '% pt' : '%';
-      const fontSize = compact ? '0.76rem' : '0.82rem';
-      const pad = compact ? '2px 6px' : '3px 8px';
-      return '<span style="font-size: ' + fontSize + '; font-weight: 700; color: ' + color + '; background: ' + bgColor + '; padding: ' + pad + '; border-radius: 5px; display: inline-flex; align-items: center; gap: 0.28rem; line-height: 1.25; white-space: nowrap;" title="So với ' + (data.prevPeriodLabel || 'kỳ trước') + '">' +
-        getTrendBoltIcon(direction) + signStr + Math.abs(rounded).toFixed(1) + suffix + ' vs kỳ trước</span>';
+      const fontSize = compact ? '0.67rem' : '0.7rem';
+      const pad = compact ? '1px 5px' : '2px 7px';
+      return '<span style="font-size: ' + fontSize + '; font-weight: 700; color: ' + color + '; background: ' + bgColor + '; padding: ' + pad + '; border-radius: 999px; display: inline-flex; align-items: center; gap: 0.2rem; line-height: 1.25; white-space: nowrap;" title="So với ' + escapeHtml(data.prevPeriodLabel || 'kỳ trước') + '">' +
+        getTrendBoltIcon(direction) + signStr + Math.abs(rounded).toFixed(1) + suffix + '</span>';
     };
 
-    // Semi-circular Gauge SVG for Rate (TỶ LỆ) KPI Cards
+    // Real-data Mini SVG Bar Sparkline from periodsTrend
+    const renderMiniBarSparkline = (extractor, accentColor, tintColors, width, height) => {
+      const w = width || 62;
+      const h = height || 28;
+      if (!trend.length) return '';
+      const series = trend.map(p => ({
+        label: p.shortLabel || p.label || '',
+        val: Number(extractor(p)) || 0
+      }));
+      const maxVal = Math.max(...series.map(s => s.val), 0);
+      const count = series.length;
+      const gap = count > 8 ? 2 : (count > 5 ? 2.5 : 4);
+      const barW = Math.max(3, Math.min(12, (w - gap * Math.max(0, count - 1)) / count));
+      const totalUsedW = count * barW + Math.max(0, count - 1) * gap;
+      const startX = Math.max(0, w - totalUsedW);
+      let rects = '';
+      series.forEach((pt, idx) => {
+        const x = (startX + idx * (barW + gap)).toFixed(1);
+        let barH = 2.5;
+        let fill = '#E2E8F0';
+        if (maxVal > 0 && pt.val > 0) {
+          barH = Math.max(4, Math.round((pt.val / maxVal) * (h - 3)));
+          const shadeIdx = Math.min(tintColors.length - 1, Math.floor((idx / Math.max(1, count - 1)) * (tintColors.length - 1)));
+          fill = (idx === count - 1) ? accentColor : tintColors[shadeIdx];
+        }
+        const y = (h - barH).toFixed(1);
+        const rx = barW >= 6 ? 2 : 1;
+        rects += '<rect x="' + x + '" y="' + y + '" width="' + barW.toFixed(1) + '" height="' + barH + '" rx="' + rx + '" fill="' + fill + '"><title>' + escapeHtml(pt.label) + ': ' + pt.val.toLocaleString('vi-VN') + '</title></rect>';
+      });
+      return '<svg class="time-kpi-sparkline" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + rects + '</svg>';
+    };
+
+    // Real-data Mini SVG Area Sparkline from periodsTrend
+    const renderMiniAreaSparkline = (extractor, strokeColor, gradId, width, height) => {
+      const w = width || 68;
+      const h = height || 28;
+      if (!trend.length) return '';
+      const series = trend.map(p => ({
+        label: p.shortLabel || p.label || '',
+        val: Number(extractor(p)) || 0
+      }));
+      const maxVal = Math.max(...series.map(s => s.val), 0);
+      if (maxVal <= 0) {
+        return '<svg class="time-kpi-sparkline" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' +
+          '<line x1="2" y1="' + (h - 3) + '" x2="' + (w - 2) + '" y2="' + (h - 3) + '" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="3 3" />' +
+          '</svg>';
+      }
+      const padX = 3;
+      const padTop = 4;
+      const padBot = 3;
+      const usableW = Math.max(1, w - padX * 2);
+      const usableH = Math.max(1, h - padTop - padBot);
+      const coords = series.map((pt, idx) => {
+        const x = series.length === 1 ? (w / 2) : (padX + (idx / (series.length - 1)) * usableW);
+        const y = (h - padBot) - ((pt.val / maxVal) * usableH);
+        return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), pt };
+      });
+      if (coords.length === 1) {
+        const c = coords[0];
+        return '<svg class="time-kpi-sparkline" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' +
+          '<line x1="4" y1="' + c.y + '" x2="' + (w - 4) + '" y2="' + c.y + '" stroke="' + strokeColor + '" stroke-width="2" stroke-linecap="round" />' +
+          '<circle cx="' + c.x + '" cy="' + c.y + '" r="3.2" fill="' + strokeColor + '"><title>' + escapeHtml(c.pt.label) + ': ' + c.pt.val.toLocaleString('vi-VN') + '</title></circle>' +
+          '</svg>';
+      }
+      const linePath = coords.map((c, i) => (i === 0 ? 'M ' : 'L ') + c.x + ' ' + c.y).join(' ');
+      const areaPath = linePath + ' L ' + coords[coords.length - 1].x + ' ' + h + ' L ' + coords[0].x + ' ' + h + ' Z';
+      const last = coords[coords.length - 1];
+      const dots = coords.map(c => '<circle cx="' + c.x + '" cy="' + c.y + '" r="2.2" fill="' + strokeColor + '" fill-opacity="0"><title>' + escapeHtml(c.pt.label) + ': ' + c.pt.val.toLocaleString('vi-VN') + '</title></circle>').join('');
+      return '<svg class="time-kpi-sparkline" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' +
+        '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + strokeColor + '" stop-opacity="0.28"/><stop offset="100%" stop-color="' + strokeColor + '" stop-opacity="0.02"/></linearGradient></defs>' +
+        '<path d="' + areaPath + '" fill="url(#' + gradId + ')"/>' +
+        '<path d="' + linePath + '" fill="none" stroke="' + strokeColor + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<circle cx="' + last.x + '" cy="' + last.y + '" r="3.2" fill="' + strokeColor + '"/>' +
+        dots +
+        '</svg>';
+    };
+
+    // Semi-circular Gauge SVG for Attendance Rate
     const renderTimeGaugeHtml = (percentVal, displayStr, theme) => {
       const pNum = typeof percentVal === 'number' ? percentVal : parseFloat(percentVal) || 0;
       const clamped = Math.min(100, Math.max(0, pNum));
-      const arcLen = 138.23; // PI * 44
+      const arcLen = 144.51; // PI * 46
       const dashOffset = (arcLen * (1 - clamped / 100)).toFixed(1);
       let strokeColor = '#059669';
       if (theme === 'purple') {
@@ -14365,210 +15137,336 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (theme === 'emerald') {
         strokeColor = clamped >= 95 ? '#059669' : (clamped >= 70 ? '#10B981' : '#EF4444');
       } else {
-        strokeColor = pNum >= 100 ? '#059669' : (pNum >= 80 ? '#10B981' : (pNum >= 50 ? '#F59E0B' : '#EF4444'));
+        strokeColor = pNum >= 100 ? '#059669' : (pNum >= 80 ? '#059669' : (pNum >= 50 ? '#F59E0B' : '#EF4444'));
       }
 
-      return '<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0.25rem 0 0.3rem 0;">' +
-        '<div style="position: relative; width: 118px; height: 62px;">' +
-        '<svg viewBox="0 0 116 62" style="width: 118px; height: 62px; overflow: visible;">' +
-        '<path d="M 14 54 A 44 44 0 0 1 102 54" fill="none" stroke="#E2E8F0" stroke-width="8.5" stroke-linecap="round" />' +
-        '<path d="M 14 54 A 44 44 0 0 1 102 54" fill="none" stroke="' + strokeColor + '" stroke-width="8.5" stroke-linecap="round" stroke-dasharray="' + arcLen + '" stroke-dashoffset="' + dashOffset + '" />' +
-        '<text x="58" y="49" text-anchor="middle" font-family="\'Plus Jakarta Sans\', sans-serif" font-size="16" font-weight="800" fill="#1E293B">' + displayStr + '</text>' +
+      return '<div style="display: flex; justify-content: center; margin: 0.15rem 0;">' +
+        '<svg width="116" height="62" viewBox="0 0 116 62">' +
+        '<path d="M 12 54 A 46 46 0 0 1 104 54" fill="none" stroke="#E2E8F0" stroke-width="9.5" stroke-linecap="round"/>' +
+        '<path d="M 12 54 A 46 46 0 0 1 104 54" fill="none" stroke="' + strokeColor + '" stroke-width="9.5" stroke-linecap="round" stroke-dasharray="' + arcLen + '" stroke-dashoffset="' + dashOffset + '"/>' +
+        '<text x="58" y="49" text-anchor="middle" font-family="\'Plus Jakarta Sans\', sans-serif" font-size="16" font-weight="800" fill="#0F172A">' + displayStr + '</text>' +
         '</svg>' +
-        '</div>' +
         '</div>';
     };
 
-    const renderTimeCard = (cfg) => {
-      const topRight = cfg.badgeText
-        ? '<span class="badge" style="background: ' + cfg.badgeBg + '; color: ' + cfg.badgeColor + '; font-size: 0.72rem; padding: 2px 6px;">' + cfg.badgeText + '</span>'
-        : '<div style="width: 30px; height: 30px; border-radius: 50%; background: ' + cfg.iconBg + '; display: flex; align-items: center; justify-content: center; color: ' + cfg.borderColor + '; flex-shrink: 0;"><i class="fa-solid ' + cfg.icon + '"></i></div>';
-
-      const subAlign = cfg.isGauge ? 'justify-content: center; text-align: center;' : 'justify-content: flex-start;';
-
-      return '<div class="kpi-card" style="border-left: 3px solid ' + cfg.borderColor + '; padding: 0.9rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 132px;">' +
-        '<div style="display: flex; justify-content: space-between; align-items: center; gap: 0.35rem;">' +
-        '<span style="font-size: 0.76rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.01em;">' + cfg.title + '</span>' +
-        topRight +
-        '</div>' +
-        cfg.valueHtml +
-        '<div style="display: flex; flex-wrap: wrap; align-items: center; ' + subAlign + ' gap: 0.4rem; margin-top: 0.35rem; font-size: 0.85rem; color: #475569; font-weight: 500; line-height: 1.4;">' +
-        '<span>' + cfg.subtitle + '</span>' +
-        (cfg.comparisonHtml || '') +
-        '</div>' +
+    // Circular Donut Ring SVG for Domain 2 percentages
+    const renderMiniDonutRing = (percentVal, strokeColor, trackColor, innerHtml) => {
+      const pNum = Math.min(100, Math.max(0, Number(percentVal) || 0));
+      const circ = 131.95; // 2 * PI * 21
+      const offset = (circ * (1 - pNum / 100)).toFixed(1);
+      return '<div class="time-kpi-ring-wrap">' +
+        '<svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true">' +
+        '<circle cx="27" cy="27" r="21" fill="none" stroke="' + trackColor + '" stroke-width="6"/>' +
+        '<circle cx="27" cy="27" r="21" fill="none" stroke="' + strokeColor + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + circ + '" stroke-dashoffset="' + offset + '" transform="rotate(-90 27 27)"/>' +
+        '</svg>' +
+        '<span class="time-kpi-ring-text" style="color: ' + strokeColor + ';">' + innerHtml + '</span>' +
         '</div>';
     };
+
+    const granUnitWord = data.granularity === 'month' ? 'tháng' : (data.granularity === 'quarter' ? 'quý' : 'năm');
+    const activeProgPeriods = trend.filter(p => p.metrics && p.metrics.programsCount > 0).length;
 
     // ================= DOMAIN 1: QUY MÔ ĐÀO TẠO & HOÀN THÀNH KẾ HOẠCH (6 CARDS) =================
-    const domain1LeftCards = [
-      {
-        title: 'TỔNG SỐ CHƯƠNG TRÌNH',
-        borderColor: '#7C3AED',
-        icon: 'fa-graduation-cap',
-        iconBg: '#F3E8FF',
-        valueHtml: '<div style="font-size: 1.7rem; font-weight: 800; color: #7C3AED; margin: 0.3rem 0;">' + (m.programsCount || 0) + '</div>',
-        subtitle: 'Chương trình đào tạo',
-        comparisonHtml: (prev && prev.programsCount > 0) ? renderComparisonBadge(m.programsCount, prev.programsCount, false) : ''
-      },
-      {
-        title: 'TỔNG SỐ LỚP HỌC',
-        borderColor: 'var(--brand-primary)',
-        icon: 'fa-chalkboard',
-        iconBg: '#FFF1F2',
-        valueHtml: '<div style="font-size: 1.7rem; font-weight: 800; color: #1E293B; margin: 0.3rem 0;">' + m.classesCount + '</div>',
-        subtitle: 'Lớp độc bản tổ chức',
-        comparisonHtml: prev ? renderComparisonBadge(m.classesCount, prev.classesCount, false) : ''
-      },
-      {
-        title: 'HỌC VIÊN KẾ HOẠCH',
-        borderColor: '#8C1D40',
-        icon: 'fa-user-group',
-        iconBg: '#FFF1F2',
-        valueHtml: '<div style="font-size: 1.7rem; font-weight: 800; color: #8C1D40; margin: 0.3rem 0;">' + m.hvKh.toLocaleString('vi-VN') + '</div>',
-        subtitle: 'Chỉ tiêu kế hoạch đào tạo',
-        comparisonHtml: prev ? renderComparisonBadge(m.hvKh, prev.hvKh, false) : ''
-      },
-      {
-        title: 'LƯỢT HỌC VIÊN THỰC TẾ',
-        borderColor: '#0284C7',
-        icon: 'fa-users',
-        iconBg: '#E0F2FE',
-        valueHtml: '<div style="font-size: 1.7rem; font-weight: 800; color: #1E293B; margin: 0.3rem 0;">' + m.hvThucTe.toLocaleString('vi-VN') + '</div>',
-        subtitle: 'Học viên tham dự thực tế',
-        comparisonHtml: prev ? renderComparisonBadge(m.hvThucTe, prev.hvThucTe, false) : ''
-      },
-      {
-        title: 'TỶ LỆ HỌC VIÊN THAM DỰ',
-        borderColor: '#059669',
-        icon: 'fa-gauge-high',
-        iconBg: '#ECFDF5',
-        isGauge: true,
-        valueHtml: renderTimeGaugeHtml(m.completionRate, m.completionRate.toFixed(1) + '%', 'green'),
-        subtitle: 'Thực tế / Kế hoạch',
-        comparisonHtml: prev ? renderComparisonBadge(m.completionRate, prev.completionRate, true) : ''
-      }
-    ];
+    const cardProgramsComp = (prev && prev.programsCount > 0) ? renderComparisonBadge(m.programsCount, prev.programsCount, false, true) : '';
+    const cardProgramsRight = cardProgramsComp || (trend.length > 0
+      ? '<span class="time-kpi-bento-pill" style="background:#F3E8FF;color:#7E22CE;">' + activeProgPeriods + '/' + trend.length + ' ' + granUnitWord + '</span>'
+      : '');
+    const cardProgramsHtml = '<div class="time-kpi-bento-card" style="--kpi-accent:#7E22CE; --kpi-icon-bg:#F3E8FF;">' +
+      '<div class="time-kpi-bento-top">' +
+      '<span class="time-kpi-bento-label">Tổng số chương trình</span>' +
+      '<div class="time-kpi-bento-icon"><i class="fa-solid fa-graduation-cap"></i></div>' +
+      '</div>' +
+      '<div class="time-kpi-bento-mid">' +
+      '<div class="time-kpi-bento-val" style="color:#7E22CE;">' + (m.programsCount || 0).toLocaleString('vi-VN') + '</div>' +
+      renderMiniBarSparkline(p => p.metrics ? p.metrics.programsCount : 0, '#7E22CE', ['#E9D5FF', '#C084FC', '#A855F7'], 64, 28) +
+      '</div>' +
+      '<div class="time-kpi-bento-sub"><span>Chương trình đào tạo</span>' + cardProgramsRight + '</div>' +
+      '</div>';
 
-    // Card 6: Split Top (Số lượng Giảng viên) & Bottom (Số tiết) in same card size
+    const cardClassesComp = prev ? renderComparisonBadge(m.classesCount, prev.classesCount, false, true) : '';
+    const allSurveyed = m.classesCount > 0 && m.surveyedClassesCount >= m.classesCount;
+    const ksPillBg = allSurveyed ? '#ECFDF5' : (m.surveyedClassesCount > 0 ? '#FEF3C7' : '#F1F5F9');
+    const ksPillClr = allSurveyed ? '#0F5132' : (m.surveyedClassesCount > 0 ? '#B45309' : '#64748B');
+    const cardClassesRight = cardClassesComp || ('<span class="time-kpi-bento-pill" style="background:' + ksPillBg + ';color:' + ksPillClr + ';"><i class="fa-solid fa-check"></i> ' + m.surveyedClassesCount + ' KS</span>');
+    const cardClassesHtml = '<div class="time-kpi-bento-card" style="--kpi-accent:#AE1C3F; --kpi-icon-bg:#FFF1F2;">' +
+      '<div class="time-kpi-bento-top">' +
+      '<span class="time-kpi-bento-label">Tổng số lớp học</span>' +
+      '<div class="time-kpi-bento-icon"><i class="fa-solid fa-chalkboard-user"></i></div>' +
+      '</div>' +
+      '<div class="time-kpi-bento-mid">' +
+      '<div class="time-kpi-bento-val">' + m.classesCount.toLocaleString('vi-VN') + '</div>' +
+      renderMiniAreaSparkline(p => p.metrics ? p.metrics.classesCount : 0, '#AE1C3F', 'timeKpiGradClasses', 68, 28) +
+      '</div>' +
+      '<div class="time-kpi-bento-sub"><span>Lớp độc bản tổ chức</span>' + cardClassesRight + '</div>' +
+      '</div>';
+
+    const cardHvKhComp = prev ? renderComparisonBadge(m.hvKh, prev.hvKh, false, true) : '';
+    const cardHvKhRight = cardHvKhComp || ('<strong>' + (m.hvKh > 0 ? '100% mục tiêu' : '0 chỉ tiêu') + '</strong>');
+    const cardHvKhHtml = '<div class="time-kpi-bento-card" style="--kpi-accent:#8C1D40; --kpi-icon-bg:#FFF1F2;">' +
+      '<div class="time-kpi-bento-top">' +
+      '<span class="time-kpi-bento-label">Học viên kế hoạch</span>' +
+      '<div class="time-kpi-bento-icon"><i class="fa-solid fa-user-group"></i></div>' +
+      '</div>' +
+      '<div class="time-kpi-bento-mid">' +
+      '<div class="time-kpi-bento-val" style="color:#8C1D40;">' + m.hvKh.toLocaleString('vi-VN') + '</div>' +
+      renderMiniBarSparkline(p => p.metrics ? p.metrics.hvKh : 0, '#8C1D40', ['#FECDD3', '#FDA4AF', '#FB7185'], 58, 26) +
+      '</div>' +
+      '<div>' +
+      '<div class="time-kpi-bento-sub"><span>Chỉ tiêu kế hoạch</span>' + cardHvKhRight + '</div>' +
+      '<div class="time-kpi-bento-bar-track"><div class="time-kpi-bento-bar-fill" style="width:' + (m.hvKh > 0 ? '100' : '0') + '%; background:#8C1D40;"></div></div>' +
+      '</div>' +
+      '</div>';
+
+    const cardHvTtComp = prev ? renderComparisonBadge(m.hvThucTe, prev.hvThucTe, false, true) : '';
+    const hvTtBarPct = Math.min(100, Math.max(0, m.completionRate || 0)).toFixed(1);
+    const cardHvTtRight = cardHvTtComp || ('<strong>' + m.hvThucTe.toLocaleString('vi-VN') + ' HV</strong>');
+    const cardHvTtHtml = '<div class="time-kpi-bento-card" style="--kpi-accent:#0284C7; --kpi-icon-bg:#E0F2FE;">' +
+      '<div class="time-kpi-bento-top">' +
+      '<span class="time-kpi-bento-label">Lượt học viên thực tế</span>' +
+      '<div class="time-kpi-bento-icon"><i class="fa-solid fa-users"></i></div>' +
+      '</div>' +
+      '<div class="time-kpi-bento-mid">' +
+      '<div class="time-kpi-bento-val">' + m.hvThucTe.toLocaleString('vi-VN') + '</div>' +
+      '<span class="time-kpi-bento-pill" style="background:#E0F2FE;color:#0284C7;">' + m.completionRate.toFixed(1) + '% KH</span>' +
+      '</div>' +
+      '<div>' +
+      '<div class="time-kpi-bento-sub"><span>Tham dự / ' + m.hvKh.toLocaleString('vi-VN') + ' KH</span>' + cardHvTtRight + '</div>' +
+      '<div class="time-kpi-bento-bar-track"><div class="time-kpi-bento-bar-fill" style="width:' + hvTtBarPct + '%; background:linear-gradient(90deg,#0284C7,#38BDF8);"></div></div>' +
+      '</div>' +
+      '</div>';
+
+    const cardRateComp = prev ? renderComparisonBadge(m.completionRate, prev.completionRate, true, true) : '';
+    const cardRateHtml = '<div class="time-kpi-bento-card" style="--kpi-accent:#059669; --kpi-icon-bg:#ECFDF5;">' +
+      '<div class="time-kpi-bento-top">' +
+      '<span class="time-kpi-bento-label">Tỷ lệ học viên tham dự</span>' +
+      '<div class="time-kpi-bento-icon"><i class="fa-solid fa-gauge-high"></i></div>' +
+      '</div>' +
+      renderTimeGaugeHtml(m.completionRate, m.completionRate.toFixed(1) + '%', 'green') +
+      '<div class="time-kpi-bento-sub" style="justify-content:center;"><span>Thực tế / Kế hoạch</span>' + cardRateComp + '</div>' +
+      '</div>';
+
+    // Card 6: Split Top (Giảng viên) & Bottom (Tổng số tiết)
     const renderLecturerSplitCard = () => {
       const gvCountBadge = (prev && prev.activeLecturersCount > 0) ? renderComparisonBadge(m.activeLecturersCount, prev.activeLecturersCount, false, true) : '';
       const hoursBadge = (prev && prev.teachingHours > 0) ? renderComparisonBadge(m.teachingHours, prev.teachingHours, false, true) : '';
+      const avgHoursPerGv = m.activeLecturersCount > 0 ? (m.teachingHours / m.activeLecturersCount).toFixed(1) : '0.0';
+      const gvRightBadge = gvCountBadge || ('<span class="time-kpi-bento-pill" style="background:#FDF2F8;color:#BE185D;">' + avgHoursPerGv + ' tiết/GV</span>');
 
-      return '<div class="kpi-card" style="border-left: 3px solid #BE185D; padding: 0.7rem 0.85rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 132px;">' +
-        '<div style="display: flex; flex-direction: column; justify-content: center; padding-bottom: 0.4rem; border-bottom: 1px dashed #CBD5E1; flex: 1;">' +
-        '<div style="display: flex; justify-content: space-between; align-items: center; gap: 0.25rem;">' +
-        '<span style="font-size: 0.76rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.01em;">Số lượng Giảng viên</span>' +
-        '<div style="width: 24px; height: 24px; border-radius: 50%; background: #FDF2F8; display: flex; align-items: center; justify-content: center; color: #BE185D; flex-shrink: 0; font-size: 0.72rem;"><i class="fa-solid fa-person-chalkboard"></i></div>' +
+      return '<div class="time-kpi-bento-card" style="--kpi-accent:#BE185D; --kpi-icon-bg:#FDF2F8;">' +
+        '<div class="time-kpi-split-top">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:0.25rem;">' +
+        '<span class="time-kpi-bento-label">Giảng viên</span>' +
+        '<div class="time-kpi-bento-icon is-sm"><i class="fa-solid fa-person-chalkboard"></i></div>' +
         '</div>' +
-        '<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem 0.35rem; margin-top: 0.2rem;">' +
-        '<span style="font-size: 1.4rem; font-weight: 800; color: #1E293B; line-height: 1.1;">' + m.activeLecturersCount.toLocaleString('vi-VN') + '</span>' +
-        gvCountBadge +
+        '<div style="display:flex; align-items:center; justify-content:space-between; gap:0.3rem; margin-top:0.15rem;">' +
+        '<span style="font-size:1.3rem; font-weight:800; color:#0F172A; line-height:1.1; font-variant-numeric:tabular-nums;">' + m.activeLecturersCount.toLocaleString('vi-VN') + '</span>' +
+        gvRightBadge +
         '</div>' +
         '</div>' +
-        '<div style="display: flex; flex-direction: column; justify-content: center; padding-top: 0.4rem; flex: 1;">' +
-        '<div style="display: flex; justify-content: space-between; align-items: center; gap: 0.25rem;">' +
-        '<span style="font-size: 0.76rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.01em;">Số tiết</span>' +
-        '<div style="width: 24px; height: 24px; border-radius: 50%; background: #FDF2F8; display: flex; align-items: center; justify-content: center; color: #BE185D; flex-shrink: 0; font-size: 0.72rem;"><i class="fa-solid fa-clock"></i></div>' +
+        '<div class="time-kpi-split-bottom">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:0.25rem;">' +
+        '<span class="time-kpi-bento-label">Tổng số tiết</span>' +
+        (hoursBadge || '<span style="font-size:0.68rem; color:#64748B; font-weight:600;"><i class="fa-solid fa-clock" style="color:#BE185D;"></i> Chuẩn hóa</span>') +
         '</div>' +
-        '<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem 0.35rem; margin-top: 0.2rem;">' +
-        '<span style="font-size: 1.4rem; font-weight: 800; color: #BE185D; line-height: 1.1;">' + m.teachingHours.toLocaleString('vi-VN') + '</span>' +
-        hoursBadge +
+        '<div style="display:flex; align-items:center; justify-content:space-between; gap:0.3rem; margin-top:0.2rem;">' +
+        '<span style="font-size:1.3rem; font-weight:800; color:#BE185D; line-height:1.1; font-variant-numeric:tabular-nums;">' + m.teachingHours.toLocaleString('vi-VN') + '</span>' +
+        renderMiniBarSparkline(p => p.metrics ? p.metrics.teachingHours : 0, '#BE185D', ['#FBCFE8', '#F472B6', '#EC4899'], 56, 16) +
         '</div>' +
         '</div>' +
         '</div>';
     };
 
     // ================= DOMAIN 2: MỨC ĐỘ THAM GIA ĐÁNH GIÁ & KHẢO SÁT (3 CARDS) =================
-    const domain2Cards = [
-      {
-        title: 'LƯỢT ĐÁNH GIÁ HỢP LỆ',
-        borderColor: '#0284C7',
-        icon: 'fa-file-lines',
-        iconBg: '#E0F2FE',
-        valueHtml: '<div style="font-size: 1.75rem; font-weight: 800; color: #1E293B; margin: 0.3rem 0;">' + m.votes.toLocaleString('vi-VN') + '</div>',
-        subtitle: 'Phiếu khảo sát kiểm định',
-        comparisonHtml: prev ? renderComparisonBadge(m.votes, prev.votes, false) : ''
-      },
-      {
-        title: 'TỶ LỆ PHẢN HỒI TB',
-        borderColor: '#7E22CE',
-        icon: 'fa-chart-pie',
-        iconBg: '#F3E8FF',
-        isGauge: true,
-        valueHtml: renderTimeGaugeHtml(m.responseRate, m.responseRate.toFixed(1) + '%', 'purple'),
-        subtitle: 'Phiếu / HV lớp có phản hồi',
-        comparisonHtml: prev ? renderComparisonBadge(m.responseRate, prev.responseRate, true) : ''
-      },
-      {
-        title: 'TỶ LỆ LỚP CÓ KHẢO SÁT',
-        borderColor: '#10B981',
-        icon: 'fa-circle-check',
-        iconBg: '#D1FAE5',
-        isGauge: true,
-        valueHtml: renderTimeGaugeHtml(m.surveyedClassesRate, m.surveyedClassesRate.toFixed(1) + '%', 'emerald'),
-        subtitle: m.surveyedClassesCount + ' / ' + m.classesCount + ' lớp có dữ liệu khảo sát',
-        comparisonHtml: prev ? renderComparisonBadge(m.surveyedClassesRate, prev.surveyedClassesRate, true) : ''
-      }
-    ];
+    const votesComp = prev ? renderComparisonBadge(m.votes, prev.votes, false, true) : '';
+    const respComp = prev ? renderComparisonBadge(m.responseRate, prev.responseRate, true, true) : '';
+    const survComp = prev ? renderComparisonBadge(m.surveyedClassesRate, prev.surveyedClassesRate, true, true) : '';
+    const respRingColor = m.responseRate >= 80 ? '#7E22CE' : (m.responseRate >= 50 ? '#A855F7' : '#EF4444');
+    const survRingColor = m.surveyedClassesRate >= 95 ? '#10B981' : (m.surveyedClassesRate >= 70 ? '#F59E0B' : '#EF4444');
+    const survInner = m.surveyedClassesRate >= 100
+      ? '<i class="fa-solid fa-check"></i>'
+      : (Math.round(m.surveyedClassesRate) + '%');
+
+    const domain2Html = [
+      '<div class="time-kpi-bento-card is-domain2" style="--kpi-accent:#0284C7; --kpi-icon-bg:#E0F2FE;">' +
+      '<div class="time-kpi-bento-top">' +
+      '<span class="time-kpi-bento-label">Lượt đánh giá hợp lệ</span>' +
+      '<div class="time-kpi-bento-icon"><i class="fa-solid fa-file-lines"></i></div>' +
+      '</div>' +
+      '<div class="time-kpi-bento-mid" style="align-items:center; margin-bottom:0;">' +
+      '<div>' +
+      '<div class="time-kpi-bento-val">' + m.votes.toLocaleString('vi-VN') + '</div>' +
+      '<div class="time-kpi-bento-sub" style="margin-top:0.25rem; justify-content:flex-start;"><span>Phiếu khảo sát kiểm định</span>' + votesComp + '</div>' +
+      '</div>' +
+      renderMiniAreaSparkline(p => p.metrics ? p.metrics.votes : 0, '#0284C7', 'timeKpiGradVotes', 108, 42) +
+      '</div>' +
+      '</div>',
+
+      '<div class="time-kpi-bento-card is-domain2" style="--kpi-accent:#7E22CE; --kpi-icon-bg:#F3E8FF;">' +
+      '<div class="time-kpi-bento-top">' +
+      '<span class="time-kpi-bento-label">Tỷ lệ phản hồi trung bình</span>' +
+      '<div class="time-kpi-bento-icon"><i class="fa-solid fa-chart-pie"></i></div>' +
+      '</div>' +
+      '<div class="time-kpi-bento-mid" style="align-items:center; margin-bottom:0;">' +
+      '<div>' +
+      '<div class="time-kpi-bento-val" style="color:#7E22CE;">' + m.responseRate.toFixed(1) + '<span style="font-size:0.95rem;">%</span></div>' +
+      '<div class="time-kpi-bento-sub" style="margin-top:0.25rem; justify-content:flex-start;"><span>' + m.votes.toLocaleString('vi-VN') + ' phiếu / ' + (m.surveyedHvThucTe || 0).toLocaleString('vi-VN') + ' HV</span>' + respComp + '</div>' +
+      '</div>' +
+      renderMiniDonutRing(m.responseRate, respRingColor, '#EDE9FE', Math.round(m.responseRate) + '%') +
+      '</div>' +
+      '</div>',
+
+      '<div class="time-kpi-bento-card is-domain2" style="--kpi-accent:#10B981; --kpi-icon-bg:#D1FAE5;">' +
+      '<div class="time-kpi-bento-top">' +
+      '<span class="time-kpi-bento-label">Tỷ lệ lớp có khảo sát</span>' +
+      '<div class="time-kpi-bento-icon"><i class="fa-solid fa-circle-check"></i></div>' +
+      '</div>' +
+      '<div class="time-kpi-bento-mid" style="align-items:center; margin-bottom:0;">' +
+      '<div>' +
+      '<div class="time-kpi-bento-val" style="color:#0F5132;">' + m.surveyedClassesRate.toFixed(1) + '<span style="font-size:0.95rem;">%</span></div>' +
+      '<div class="time-kpi-bento-sub" style="margin-top:0.25rem; justify-content:flex-start;"><span><strong>' + m.surveyedClassesCount + ' / ' + m.classesCount + '</strong> lớp có dữ liệu khảo sát</span>' + survComp + '</div>' +
+      '</div>' +
+      renderMiniDonutRing(m.surveyedClassesRate, survRingColor, '#D1FAE5', survInner) +
+      '</div>' +
+      '</div>'
+    ].join('');
 
     // ================= DOMAIN 3: CHẤT LƯỢNG ĐÀO TẠO 5 PHÂN HỆ (5 CARDS RIÊNG BIỆT) =================
     const domain3Configs = [
-      { title: 'NỘI DUNG ĐÀO TẠO', scale: '4.0', color: '#0284C7', bg: '#E0F2FE', metric: m.nddt, prevMetric: prev ? prev.nddt : null, posLabel: '(Tốt + Khá)' },
-      { title: 'PHƯƠNG PHÁP & HÌNH THỨC', scale: '4.0', color: '#D97706', bg: '#FEF3C7', metric: m.ppht, prevMetric: prev ? prev.ppht : null, posLabel: '(Tốt + Khá)' },
-      { title: 'TỔ CHỨC & CSVC', scale: '4.0', color: '#059669', bg: '#ECFDF5', metric: m.csvc, prevMetric: prev ? prev.csvc : null, posLabel: '(Tốt + Khá)' },
-      { title: 'ĐÁNH GIÁ GIẢNG VIÊN', scale: '5.0', color: 'var(--brand-primary)', bg: '#FFF1F2', metric: m.gv, prevMetric: prev ? prev.gv : null, posLabel: '(Mức 4-5)' },
-      { title: 'ĐÁNH GIÁ CHUNG', scale: '5.0', color: '#6366F1', bg: '#EEF2FF', metric: m.dgc, prevMetric: prev ? prev.dgc : null, posLabel: '(Mức 4-5)' }
+      {
+        title: 'NỘI DUNG ĐÀO TẠO',
+        scale: '4.0',
+        color: '#0284C7',
+        badgeColor: '#0284C7',
+        bg: '#E0F2FE',
+        barGrad: 'linear-gradient(90deg, #0284C7, #38BDF8)',
+        icon: 'fa-book-open',
+        metric: m.nddt,
+        prevMetric: prev ? prev.nddt : null,
+        posBadgeSuffix: 'tích cực',
+        posLabelText: 'Tốt + Khá'
+      },
+      {
+        title: 'PHƯƠNG PHÁP & HT',
+        scale: '4.0',
+        color: '#D97706',
+        badgeColor: '#B45309',
+        bg: '#FEF3C7',
+        barGrad: 'linear-gradient(90deg, #D97706, #FBBF24)',
+        icon: 'fa-chalkboard-user',
+        metric: m.ppht,
+        prevMetric: prev ? prev.ppht : null,
+        posBadgeSuffix: 'tích cực',
+        posLabelText: 'Tốt + Khá'
+      },
+      {
+        title: 'TỔ CHỨC & CSVC',
+        scale: '4.0',
+        color: '#059669',
+        badgeColor: '#059669',
+        bg: '#ECFDF5',
+        barGrad: 'linear-gradient(90deg, #059669, #34D399)',
+        icon: 'fa-building-circle-check',
+        metric: m.csvc,
+        prevMetric: prev ? prev.csvc : null,
+        posBadgeSuffix: 'tích cực',
+        posLabelText: 'Tốt + Khá'
+      },
+      {
+        title: 'ĐÁNH GIÁ GIẢNG VIÊN',
+        scale: '5.0',
+        color: '#AE1C3F',
+        badgeColor: '#AE1C3F',
+        bg: '#FFF1F2',
+        barGrad: 'linear-gradient(90deg, #AE1C3F, #FB7185)',
+        icon: 'fa-user-tie',
+        metric: m.gv,
+        prevMetric: prev ? prev.gv : null,
+        posBadgeSuffix: 'mức 4-5',
+        posLabelText: 'Xuất sắc & Tốt'
+      },
+      {
+        title: 'ĐÁNH GIÁ CHUNG',
+        scale: '5.0',
+        color: '#6366F1',
+        badgeColor: '#4F46E5',
+        bg: '#EEF2FF',
+        barGrad: 'linear-gradient(90deg, #6366F1, #A5B4FC)',
+        icon: 'fa-clipboard-check',
+        metric: m.dgc,
+        prevMetric: prev ? prev.dgc : null,
+        posBadgeSuffix: 'mức 4-5',
+        posLabelText: 'Rất rõ rệt & Rõ rệt'
+      }
     ];
 
-    const domain3Cards = domain3Configs.map(cfg => {
+    const domain3Html = domain3Configs.map(cfg => {
       const hasScore = cfg.metric && cfg.metric.score > 0;
-      const valHtml = hasScore
-        ? '<div style="font-size: 1.7rem; font-weight: 800; color: ' + cfg.color + '; margin: 0.3rem 0;">' + cfg.metric.score.toFixed(2) + '<span style="font-size: 0.95rem; color: #64748B; font-weight: 600;">/' + cfg.scale + '</span></div>'
-        : '<div style="font-size: 1.35rem; font-weight: 800; color: #94A3B8; margin: 0.35rem 0;">—</div>';
-      const subText = hasScore
-        ? ('Tỷ lệ tích cực: <strong>' + (cfg.metric.posRate || 0).toFixed(1) + '%</strong> ' + cfg.posLabel)
-        : 'Chưa có dữ liệu kỳ này';
+      const scaleNum = parseFloat(cfg.scale) || 4.0;
+      const scorePct = hasScore ? Math.min(100, Math.max(0, (cfg.metric.score / scaleNum) * 100)).toFixed(1) : '0';
+      const posRateStr = (cfg.metric && cfg.metric.posRate ? cfg.metric.posRate : 0).toFixed(1);
       const compHtml = (hasScore && cfg.prevMetric && cfg.prevMetric.score > 0)
-        ? renderComparisonBadge(cfg.metric.score, cfg.prevMetric.score, false)
+        ? renderComparisonBadge(cfg.metric.score, cfg.prevMetric.score, false, true)
         : '';
 
-      return {
-        title: cfg.title,
-        borderColor: cfg.color,
-        badgeText: 'Thang ' + cfg.scale,
-        badgeBg: cfg.bg,
-        badgeColor: cfg.color,
-        valueHtml: valHtml,
-        subtitle: subText,
-        comparisonHtml: compHtml
-      };
-    });
+      const valHtml = hasScore
+        ? '<div class="time-kpi-bento-val" style="color:' + cfg.color + ';">' + cfg.metric.score.toFixed(2) + '<span style="font-size:0.85rem;color:#64748B;font-weight:600;">/' + cfg.scale + '</span></div>'
+        : '<div class="time-kpi-bento-val" style="font-size:1.35rem;color:#94A3B8;">—</div>';
+
+      const midPillHtml = hasScore
+        ? '<span class="time-kpi-bento-pill" style="background:#ECFDF5;color:#0F5132;">' + posRateStr + '% ' + cfg.posBadgeSuffix + '</span>'
+        : '';
+
+      const bottomHtml = hasScore
+        ? ('<div class="time-kpi-bento-bar-track"><div class="time-kpi-bento-bar-fill" style="width:' + scorePct + '%; background:' + cfg.barGrad + ';"></div></div>' +
+          '<div class="time-kpi-bento-sub" style="margin-top:0.28rem;"><span>' + cfg.posLabelText + '</span>' + (compHtml || ('<strong>' + posRateStr + '%</strong>')) + '</div>')
+        : ('<div class="time-kpi-bento-bar-track"><div class="time-kpi-bento-bar-fill" style="width:0%;"></div></div>' +
+          '<div class="time-kpi-bento-sub" style="margin-top:0.28rem;"><span>Chưa có dữ liệu kỳ này</span></div>');
+
+      return '<div class="time-kpi-bento-card is-domain3" style="--kpi-accent:' + cfg.color + '; --kpi-icon-bg:' + cfg.bg + ';">' +
+        '<div class="time-kpi-bento-top">' +
+        '<div>' +
+        '<div class="time-kpi-bento-label">' + cfg.title + '</div>' +
+        '<div style="margin-top:0.2rem;"><span class="time-kpi-bento-pill" style="background:' + cfg.bg + ';color:' + cfg.badgeColor + ';">Thang ' + cfg.scale + '</span></div>' +
+        '</div>' +
+        '<div class="time-kpi-bento-icon"><i class="fa-solid ' + cfg.icon + '"></i></div>' +
+        '</div>' +
+        '<div class="time-kpi-bento-mid" style="align-items:center;">' +
+        valHtml +
+        midPillHtml +
+        '</div>' +
+        '<div>' + bottomHtml + '</div>' +
+        '</div>';
+    }).join('');
 
     let html = '';
 
-    html += '<div class="report-print-visual" style="margin-bottom: 1rem;">' +
-      '<div style="font-size: 0.84rem; font-weight: 800; color: var(--brand-primary); margin-bottom: 0.55rem; text-transform: uppercase; display: flex; align-items: center; gap: 0.35rem;">' +
+    html += '<div class="report-print-visual" style="margin-bottom: 1.05rem;">' +
+      '<div style="font-size: 0.82rem; font-weight: 800; color: var(--brand-primary); margin-bottom: 0.6rem; text-transform: uppercase; letter-spacing: 0.02em; display: flex; align-items: center; gap: 0.4rem;">' +
       '<i class="fa-solid fa-shapes"></i> I. QUY MÔ ĐÀO TẠO & HOÀN THÀNH KẾ HOẠCH' +
       '</div>' +
       '<div class="report-kpi-grid-6">' +
-      domain1LeftCards.map(renderTimeCard).join('') +
+      cardProgramsHtml +
+      cardClassesHtml +
+      cardHvKhHtml +
+      cardHvTtHtml +
+      cardRateHtml +
       renderLecturerSplitCard() +
       '</div></div>';
 
-    html += '<div class="report-print-visual" style="margin-bottom: 1rem;">' +
-      '<div style="font-size: 0.84rem; font-weight: 800; color: #0284C7; margin-bottom: 0.55rem; text-transform: uppercase; display: flex; align-items: center; gap: 0.35rem;">' +
+    html += '<div class="report-print-visual" style="margin-bottom: 1.05rem;">' +
+      '<div style="font-size: 0.82rem; font-weight: 800; color: #0284C7; margin-bottom: 0.6rem; text-transform: uppercase; letter-spacing: 0.02em; display: flex; align-items: center; gap: 0.4rem;">' +
       '<i class="fa-solid fa-comments"></i> II. MỨC ĐỘ THAM GIA ĐÁNH GIÁ & KHẢO SÁT' +
       '</div>' +
       '<div class="report-kpi-grid-3">' +
-      domain2Cards.map(renderTimeCard).join('') +
+      domain2Html +
       '</div></div>';
 
     html += '<div class="report-print-visual">' +
-      '<div style="font-size: 0.84rem; font-weight: 800; color: #059669; margin-bottom: 0.55rem; text-transform: uppercase; display: flex; align-items: center; gap: 0.35rem;">' +
+      '<div style="font-size: 0.82rem; font-weight: 800; color: #059669; margin-bottom: 0.6rem; text-transform: uppercase; letter-spacing: 0.02em; display: flex; align-items: center; gap: 0.4rem;">' +
       '<i class="fa-solid fa-award"></i> III. CHẤT LƯỢNG ĐÀO TẠO 5 PHÂN HỆ' +
       '</div>' +
       '<div class="report-kpi-grid">' +
-      domain3Cards.map(renderTimeCard).join('') +
+      domain3Html +
       '</div></div>';
 
     kpiElem.innerHTML = html;
@@ -14593,36 +15491,44 @@ document.addEventListener('DOMContentLoaded', () => {
               label: 'Lượt học viên thực tế (Người)',
               data: data.periodsTrend.map(p => p.metrics.hvThucTe),
               borderColor: '#059669',
-              backgroundColor: '#059669',
-              borderWidth: 3.5,
-              pointRadius: 5,
-              pointHoverRadius: 7,
+              backgroundColor: makeAgChartGradient('rgba(5, 150, 105, 0.16)', 'rgba(5, 150, 105, 0.0)'),
+              fill: true,
+              borderWidth: 3.2,
+              pointRadius: 5.2,
+              pointHoverRadius: 7.5,
               pointBackgroundColor: '#FFFFFF',
               pointBorderColor: '#059669',
               pointBorderWidth: 2.5,
-              tension: 0.3,
+              tension: 0.32,
               yAxisID: 'yStudents',
-              order: 1
+              order: 1,
+              clip: false
             },
             {
               type: 'bar',
               label: 'Số lớp học (Lớp)',
               data: data.periodsTrend.map(p => p.metrics.classesCount),
-              backgroundColor: 'rgba(140, 29, 64, 0.85)',
+              backgroundColor: makeAgChartGradient('rgba(174, 28, 63, 0.86)', 'rgba(174, 28, 63, 0.36)'),
               hoverBackgroundColor: '#8C1D40',
-              borderRadius: 6,
+              borderRadius: { topLeft: 7, topRight: 7 },
+              maxBarThickness: 44,
               yAxisID: 'yClasses',
               order: 10
             }
           ]
         },
         options: {
+          devicePixelRatio: getAgChartDpr(),
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 12, right: 8, left: 4 } },
           interaction: { mode: 'index', intersect: false },
           plugins: {
-            legend: { position: 'top', labels: { boxWidth: 12, font: { weight: 600 } } },
-            tooltip: {
+            legend: {
+              position: 'top',
+              labels: { usePointStyle: true, boxWidth: 10, font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 } }
+            },
+            tooltip: getAgExecutiveTooltipBase({
               callbacks: {
                 afterBody: function (items) {
                   const idx = items[0].dataIndex;
@@ -14633,25 +15539,35 @@ document.addEventListener('DOMContentLoaded', () => {
                   ];
                 }
               }
-            }
+            })
           },
           scales: {
+            x: {
+              border: { display: false },
+              grid: { display: false },
+              ticks: { font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 }, color: '#334155' }
+            },
             yClasses: {
               type: 'linear',
               position: 'left',
               beginAtZero: true,
-              title: { display: true, text: 'Số lớp học', font: { weight: 600 } },
-              grid: { color: '#F1F5F9' }
+              border: { display: false, dash: [4, 4] },
+              title: { display: true, text: 'Số lớp học', font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 }, color: '#64748B' },
+              ticks: { font: { family: 'Plus Jakarta Sans', weight: '600', size: 10.5 }, color: '#475569' },
+              grid: { color: 'rgba(203, 213, 225, 0.55)' }
             },
             yStudents: {
               type: 'linear',
               position: 'right',
               beginAtZero: true,
-              title: { display: true, text: 'Lượt học viên', font: { weight: 600 } },
+              border: { display: false },
+              title: { display: true, text: 'Lượt học viên', font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 }, color: '#059669' },
+              ticks: { font: { family: 'Plus Jakarta Sans', weight: '600', size: 10.5 }, color: '#059669' },
               grid: { drawOnChartArea: false }
             }
           }
-        }
+        },
+        plugins: [agChartCrosshairPlugin]
       });
     }
 
@@ -14739,64 +15655,128 @@ document.addEventListener('DOMContentLoaded', () => {
               label: isNorm ? 'NDĐT (% Chuẩn)' : 'NDĐT (Thang 4.0)',
               data: data.periodsTrend.map(p => scaleFactor(p.metrics.nddt.score, 4.0)),
               borderColor: '#0284C7',
-              backgroundColor: '#0284C7',
-              borderWidth: 2.5,
-              pointRadius: 4,
-              tension: 0.25
+              backgroundColor: makeAgChartGradient('rgba(2, 132, 199, 0.12)', 'rgba(2, 132, 199, 0.0)'),
+              fill: true,
+              borderWidth: 2.6,
+              pointStyle: 'circle',
+              pointRadius: 4.8,
+              pointHoverRadius: 7,
+              pointBackgroundColor: '#FFFFFF',
+              pointBorderColor: '#0284C7',
+              pointBorderWidth: 2.2,
+              tension: 0.28,
+              spanGaps: true,
+              clip: false
             },
             {
               label: isNorm ? 'PPHT (% Chuẩn)' : 'PPHT (Thang 4.0)',
               data: data.periodsTrend.map(p => scaleFactor(p.metrics.ppht.score, 4.0)),
               borderColor: '#D97706',
               backgroundColor: '#D97706',
-              borderWidth: 2.5,
-              pointRadius: 4,
-              tension: 0.25
+              borderWidth: 2.6,
+              pointStyle: 'rectRot',
+              pointRadius: 4.8,
+              pointHoverRadius: 7,
+              pointBackgroundColor: '#FFFFFF',
+              pointBorderColor: '#D97706',
+              pointBorderWidth: 2.2,
+              tension: 0.28,
+              spanGaps: true,
+              clip: false
             },
             {
               label: isNorm ? 'CSVC (% Chuẩn)' : 'CSVC (Thang 4.0)',
               data: data.periodsTrend.map(p => scaleFactor(p.metrics.csvc.score, 4.0)),
               borderColor: '#059669',
               backgroundColor: '#059669',
-              borderWidth: 2.5,
-              pointRadius: 4,
-              tension: 0.25
+              borderWidth: 2.6,
+              pointStyle: 'triangle',
+              pointRadius: 4.8,
+              pointHoverRadius: 7,
+              pointBackgroundColor: '#FFFFFF',
+              pointBorderColor: '#059669',
+              pointBorderWidth: 2.2,
+              tension: 0.28,
+              spanGaps: true,
+              clip: false
             },
             {
               label: isNorm ? 'GV (% Chuẩn)' : 'GV (Thang 5.0)',
               data: data.periodsTrend.map(p => scaleFactor(p.metrics.gv.score, 5.0)),
-              borderColor: '#8C1D40',
-              backgroundColor: '#8C1D40',
-              borderWidth: 2.5,
-              pointRadius: 4,
-              tension: 0.25
+              borderColor: '#AE1C3F',
+              backgroundColor: '#AE1C3F',
+              borderWidth: 2.8,
+              pointStyle: 'rect',
+              pointRadius: 4.8,
+              pointHoverRadius: 7,
+              pointBackgroundColor: '#FFFFFF',
+              pointBorderColor: '#AE1C3F',
+              pointBorderWidth: 2.2,
+              tension: 0.28,
+              spanGaps: true,
+              clip: false
             },
             {
               label: isNorm ? 'ĐGC (% Chuẩn)' : 'ĐGC (Thang 5.0)',
               data: data.periodsTrend.map(p => scaleFactor(p.metrics.dgc.score, 5.0)),
               borderColor: '#6366F1',
               backgroundColor: '#6366F1',
-              borderWidth: 2.5,
-              pointRadius: 4,
-              tension: 0.25
+              borderWidth: 2.4,
+              borderDash: [5, 4],
+              pointStyle: 'circle',
+              pointRadius: 4.5,
+              pointHoverRadius: 7,
+              pointBackgroundColor: '#FFFFFF',
+              pointBorderColor: '#6366F1',
+              pointBorderWidth: 2.2,
+              tension: 0.28,
+              spanGaps: true,
+              clip: false
             }
           ]
         },
         options: {
+          devicePixelRatio: getAgChartDpr(),
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 14, right: 10, left: 4 } },
+          interaction: { mode: 'index', intersect: false },
           plugins: {
-            legend: { position: 'top', labels: { boxWidth: 12, font: { weight: 600 } } }
+            legend: {
+              position: 'top',
+              labels: { usePointStyle: true, boxWidth: 10, font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 } }
+            },
+            agBenchmark: isNorm ? {
+              value: 90,
+              label: 'Mức Xuất sắc (90%)',
+              color: 'rgba(5, 150, 105, 0.7)',
+              pillBg: 'rgba(236, 253, 245, 0.94)',
+              textColor: '#0F5132',
+              scaleId: 'y'
+            } : null,
+            tooltip: getAgExecutiveTooltipBase()
           },
           scales: {
+            x: {
+              border: { display: false },
+              grid: { display: false },
+              ticks: { font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 }, color: '#334155' }
+            },
             y: {
               min: isNorm ? 60 : 3.0,
-              max: isNorm ? 100 : 5.0,
-              title: { display: true, text: isNorm ? 'Điểm chuẩn hóa (%)' : 'Điểm trung bình (Gốc)' },
-              grid: { color: '#F1F5F9' }
+              max: isNorm ? 100 : 5.05,
+              border: { display: false, dash: [4, 4] },
+              title: { display: true, text: isNorm ? 'Điểm chuẩn hóa (%)' : 'Điểm trung bình (Gốc)', font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 }, color: '#64748B' },
+              ticks: {
+                callback: v => isNorm ? (v + '%') : (v > 5.01 ? '' : Number(v).toFixed(1)),
+                font: { family: 'Plus Jakarta Sans', weight: '600', size: 10.5 },
+                color: '#475569'
+              },
+              grid: { color: 'rgba(203, 213, 225, 0.55)' }
             }
           }
-        }
+        },
+        plugins: [agChartCrosshairPlugin, agChartBenchmarkPlugin]
       });
     }
 
@@ -15224,17 +16204,17 @@ document.addEventListener('DOMContentLoaded', () => {
         datasets: [
           {
             type: 'bar',
-            label: 'Số lớp tổ chức (cột mờ)',
+            label: 'Số lớp tổ chức',
             data: dataClasses,
             yAxisID: 'yClasses',
-            backgroundColor: 'rgba(140, 29, 64, 0.22)',
-            hoverBackgroundColor: 'rgba(140, 29, 64, 0.38)',
-            borderColor: 'rgba(140, 29, 64, 0.75)',
-            borderWidth: 1.5,
-            borderRadius: 4,
+            backgroundColor: makeAgChartGradient('rgba(140, 29, 64, 0.34)', 'rgba(140, 29, 64, 0.08)'),
+            hoverBackgroundColor: 'rgba(140, 29, 64, 0.45)',
+            borderColor: 'rgba(140, 29, 64, 0.55)',
+            borderWidth: 1,
+            borderRadius: { topLeft: 6, topRight: 6 },
             barPercentage: 0.56,
             categoryPercentage: 0.78,
-            maxBarThickness: 32,
+            maxBarThickness: 34,
             order: 10
           },
           {
@@ -15244,13 +16224,14 @@ document.addEventListener('DOMContentLoaded', () => {
             yAxisID: 'y',
             borderColor: '#0F5132',
             backgroundColor: '#0F5132',
-            borderWidth: 3,
-            pointRadius: 5.5,
-            pointHoverRadius: 8,
-            pointBackgroundColor: '#0F5132',
-            pointBorderColor: '#FFFFFF',
-            pointBorderWidth: 2,
-            tension: 0.2,
+            borderWidth: 2.8,
+            pointRadius: 5,
+            pointHoverRadius: 7.5,
+            pointStyle: 'circle',
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#0F5132',
+            pointBorderWidth: 2.4,
+            tension: 0.25,
             spanGaps: true,
             order: 1,
             clip: false
@@ -15262,13 +16243,14 @@ document.addEventListener('DOMContentLoaded', () => {
             yAxisID: 'y',
             borderColor: '#8C1D40',
             backgroundColor: '#8C1D40',
-            borderWidth: 3,
-            pointRadius: 5.5,
-            pointHoverRadius: 8,
-            pointBackgroundColor: '#8C1D40',
-            pointBorderColor: '#FFFFFF',
-            pointBorderWidth: 2,
-            tension: 0.2,
+            borderWidth: 2.8,
+            pointRadius: 5,
+            pointHoverRadius: 7.5,
+            pointStyle: 'rectRot',
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#8C1D40',
+            pointBorderWidth: 2.4,
+            tension: 0.25,
             spanGaps: true,
             order: 2,
             clip: false
@@ -15280,14 +16262,15 @@ document.addEventListener('DOMContentLoaded', () => {
             yAxisID: 'y',
             borderColor: '#D97706',
             backgroundColor: '#D97706',
-            borderWidth: 3,
-            pointRadius: 5.5,
-            pointHoverRadius: 8,
-            pointBackgroundColor: '#D97706',
-            pointBorderColor: '#FFFFFF',
-            pointBorderWidth: 2,
+            borderWidth: 2.8,
             borderDash: [5, 4],
-            tension: 0.2,
+            pointRadius: 5,
+            pointHoverRadius: 7.5,
+            pointStyle: 'triangle',
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#D97706',
+            pointBorderWidth: 2.4,
+            tension: 0.25,
             spanGaps: true,
             order: 3,
             clip: false
@@ -15295,7 +16278,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ]
       },
       options: {
-        devicePixelRatio: Math.max(window.devicePixelRatio || 1, 2),
+        devicePixelRatio: getAgChartDpr(),
         responsive: true,
         maintainAspectRatio: false,
         layout: {
@@ -15316,6 +16299,7 @@ document.addEventListener('DOMContentLoaded', () => {
             position: 'left',
             min: yMin,
             max: 4.15,
+            border: { display: false, dash: [4, 4] },
             title: {
               display: true,
               text: 'Điểm đánh giá (thang 4.0)',
@@ -15334,7 +16318,7 @@ document.addEventListener('DOMContentLoaded', () => {
             grid: {
               color: function (context) {
                 if (context.tick && context.tick.value > 4.05) return 'transparent';
-                return '#E2E8F0';
+                return 'rgba(203, 213, 225, 0.55)';
               }
             }
           },
@@ -15343,6 +16327,7 @@ document.addEventListener('DOMContentLoaded', () => {
             position: 'right',
             min: 0,
             max: yClassMax,
+            border: { display: false },
             title: {
               display: true,
               text: 'Số lớp tổ chức',
@@ -15358,6 +16343,7 @@ document.addEventListener('DOMContentLoaded', () => {
             grid: { display: false }
           },
           x: {
+            border: { display: false },
             ticks: {
               autoSkip: false,
               maxRotation: 45,
@@ -15365,7 +16351,7 @@ document.addEventListener('DOMContentLoaded', () => {
               font: { family: 'Plus Jakarta Sans', weight: '700', size: 10 },
               color: '#1E293B'
             },
-            grid: { color: '#F1F5F9' }
+            grid: { display: false }
           }
         },
         plugins: {
@@ -15379,12 +16365,15 @@ document.addEventListener('DOMContentLoaded', () => {
               padding: 14
             }
           },
-          tooltip: {
-            backgroundColor: '#1E293B',
-            titleFont: { family: 'Plus Jakarta Sans', weight: '800' },
-            bodyFont: { family: 'Plus Jakarta Sans', weight: '600' },
-            padding: 10,
-            cornerRadius: 6,
+          agBenchmark: {
+            value: 3.5,
+            label: 'Ngưỡng Đạt chuẩn (3.50)',
+            color: 'rgba(5, 150, 105, 0.65)',
+            pillBg: 'rgba(236, 253, 245, 0.94)',
+            textColor: '#0F5132',
+            scaleId: 'y'
+          },
+          tooltip: getAgExecutiveTooltipBase({
             callbacks: {
               title: function (items) {
                 if (!items || items.length === 0) return '';
@@ -15405,9 +16394,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 return label + ': ' + val.toFixed(2) + ' / 4.0';
               }
             }
-          }
+          })
         }
-      }
+      },
+      plugins: [agChartCrosshairPlugin, agChartBenchmarkPlugin]
     });
 
     enableHorizontalDragScroll(scrollOuter);
@@ -15529,11 +16519,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    const gvData = typeof allGvItems !== 'undefined' ? allGvItems : [];
+    const activeUnitFilter = (reportState.timeUnit || '').trim();
+    const rawGvData = typeof allGvItems !== 'undefined' ? allGvItems : [];
+    const gvData = activeUnitFilter
+      ? rawGvData.filter(g => g && (g.don_vi || g.donVi || '').trim() === activeUnitFilter)
+      : rawGvData;
     const results = [];
 
     progGroups.forEach(grp => {
-      const metrics = aggregatePeriodClassMetrics(grp.classes, gvData);
+      const metrics = aggregatePeriodClassMetrics(grp.classes, gvData, Boolean(activeUnitFilter));
       let hasDirect = false;
       let hasOnlineOrHybrid = false;
       grp.classes.forEach(cls => {
@@ -15666,8 +16660,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let html = '';
+    const activeUnitFilter = (reportState.timeUnit || '').trim();
     targetClasses.forEach((c, idx) => {
-      const gvTb = (c.gvList && c.gvList.length > 0) ? Number((c.gvList.reduce((acc, g) => acc + (g.diem_tb || 0), 0) / c.gvList.length).toFixed(2)) : (c.gv && c.gv.overall ? c.gv.overall.avgTb : 0);
+      const gvTb = getScopedClassGvScore(c, activeUnitFilter);
 
       html += '<tr>';
       html += '<td style="text-align: center; font-weight: 700;">' + (idx + 1) + '</td>';
@@ -15794,10 +16789,30 @@ document.addEventListener('DOMContentLoaded', () => {
       reportState.timeLocation = '';
       const selLoc = document.getElementById('filterTimeLocation');
       if (selLoc) selLoc.value = '';
+    } else if (filterKey === 'unit') {
+      reportState.timeUnit = '';
+      const selUnit = document.getElementById('filterTimeUnit');
+      if (selUnit) selUnit.value = '';
     }
     loadTimeReport();
   }
   window.clearSingleTimeFilter = clearSingleTimeFilter;
+
+  function getScopedClassGvScore(c, unitFilter) {
+    if (!c) return 0;
+    let list = Array.isArray(c.gvList) ? c.gvList : [];
+    if (unitFilter) {
+      list = list.filter(g => (g.don_vi || g.donVi || '').trim() === unitFilter);
+      if (list.length > 0) {
+        return Number((list.reduce((acc, g) => acc + (g.diem_tb || 0), 0) / list.length).toFixed(2));
+      }
+      return 0;
+    }
+    if (list.length > 0) {
+      return Number((list.reduce((acc, g) => acc + (g.diem_tb || 0), 0) / list.length).toFixed(2));
+    }
+    return (c.gv && c.gv.overall) ? (c.gv.overall.avgTb || 0) : 0;
+  }
 
   function renderTimeActiveFiltersBar(data) {
     const bar = document.getElementById('reportTimeActiveFiltersBar');
@@ -15826,6 +16841,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (data.locationFilter) {
       chips.push({ key: 'location', label: 'Địa điểm: ' + data.locationFilter });
+    }
+    if (data.unitFilter) {
+      chips.push({ key: 'unit', label: 'Đơn vị / Đối tác: ' + data.unitFilter });
     }
 
     if (chips.length === 0) {
@@ -15860,6 +16878,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (opts.programFilter !== undefined) reportState.timeProgram = opts.programFilter;
     if (opts.formatFilter !== undefined) reportState.timeFormat = opts.formatFilter;
     if (opts.locationFilter !== undefined) reportState.timeLocation = opts.locationFilter;
+    if (opts.unitFilter !== undefined) reportState.timeUnit = opts.unitFilter;
 
     if (reportState.timeDateFrom && reportState.timeDateTo && reportState.timeDateFrom > reportState.timeDateTo) {
       const tmp = reportState.timeDateFrom;
@@ -15875,7 +16894,8 @@ document.addEventListener('DOMContentLoaded', () => {
       dateTo: reportState.timeDateTo,
       programFilter: reportState.timeProgram,
       formatFilter: reportState.timeFormat,
-      locationFilter: reportState.timeLocation
+      locationFilter: reportState.timeLocation,
+      unitFilter: reportState.timeUnit
     });
 
     reportState.currentTimeData = data;
@@ -16127,6 +17147,14 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    const filterTimeUnit = document.getElementById('filterTimeUnit');
+    if (filterTimeUnit) {
+      filterTimeUnit.addEventListener('change', () => {
+        reportState.timeUnit = filterTimeUnit.value;
+        loadTimeReport();
+      });
+    }
+
     // Apply & Reset Buttons for Time Report
     const btnApplyTime = document.getElementById('btnApplyTimeReport');
     if (btnApplyTime) {
@@ -16146,10 +17174,12 @@ document.addEventListener('DOMContentLoaded', () => {
         reportState.timeProgram = '';
         reportState.timeFormat = '';
         reportState.timeLocation = '';
+        reportState.timeUnit = '';
         if (selTimeYr) selTimeYr.value = '2026';
         if (filterTimeProg) filterTimeProg.value = '';
         if (filterTimeFmt) filterTimeFmt.value = '';
         if (filterTimeLoc) filterTimeLoc.value = '';
+        if (filterTimeUnit) filterTimeUnit.value = '';
         updateTimePeriodOptions();
         loadTimeReport();
       });
@@ -16349,6 +17379,7 @@ document.addEventListener('DOMContentLoaded', () => {
         timeProgram: '',
         timeFormat: '',
         timeLocation: '',
+        timeUnit: '',
         timeQualityMode: 'raw',
         timeRatingDistModule: 'all',
         timeGvCompareMode: 'lecturer',
@@ -16438,8 +17469,10 @@ document.addEventListener('DOMContentLoaded', () => {
           }
 
           if (td.currentClasses && td.currentClasses.length > 0) {
+            const activeUnit = (td.unitFilter || '').trim();
             const classRows = td.currentClasses.map((c, idx) => {
-              const gvTb = (c.gvList && c.gvList.length > 0) ? Number((c.gvList.reduce((acc, g) => acc + (g.diem_tb || 0), 0) / c.gvList.length).toFixed(2)) : (c.gv && c.gv.overall ? c.gv.overall.avgTb : null);
+              const scopedScore = getScopedClassGvScore(c, activeUnit);
+              const gvTb = scopedScore > 0 ? scopedScore : null;
               return {
                 'STT': idx + 1,
                 'Mã Lớp': c.classCode,
