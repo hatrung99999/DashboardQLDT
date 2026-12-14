@@ -971,6 +971,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let filteredCsvcItems = [];
   let csvcCurrentSort = { column: 'ma_lop', dir: 'asc' };
   let csvcCompareMode = 'location';
+  let csvcRankMetric = 'gpa'; // 'gpa' | 'classes' | 'votes'
+  let csvcTopLimit = 'all'; // 'all' | '10' | '15' | '20'
   let csvcState = {
     preset: 'all',
     startDate: '',
@@ -5153,6 +5155,38 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    // 6b. Compare rank metric & Top limit (Top Điểm GPA / Số lớp / Số phiếu)
+    const csvcRankButtons = [
+      { id: 'btnCsvcRankGpa', key: 'gpa', activeBg: 'var(--brand-primary)' },
+      { id: 'btnCsvcRankClasses', key: 'classes', activeBg: '#0284C7' },
+      { id: 'btnCsvcRankVotes', key: 'votes', activeBg: '#059669' }
+    ];
+    csvcRankButtons.forEach(cfg => {
+      const btn = document.getElementById(cfg.id);
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        if (csvcRankMetric === cfg.key) return;
+        csvcRankMetric = cfg.key;
+        csvcRankButtons.forEach(other => {
+          const ob = document.getElementById(other.id);
+          if (!ob) return;
+          const isAct = other.key === csvcRankMetric;
+          ob.classList.toggle('active', isAct);
+          ob.style.background = isAct ? other.activeBg : 'transparent';
+          ob.style.color = isAct ? 'white' : '#475569';
+        });
+        renderCsvcComparisonChart();
+      });
+    });
+
+    const selCsvcLimit = document.getElementById('selectCsvcTopLimit');
+    if (selCsvcLimit) {
+      selCsvcLimit.addEventListener('change', () => {
+        csvcTopLimit = selCsvcLimit.value || 'all';
+        renderCsvcComparisonChart();
+      });
+    }
+
     // 7. Table Header Sorting
     document.querySelectorAll('#csvcClassesTable th[data-csvc-sort]').forEach(th => {
       th.style.cursor = 'pointer';
@@ -5593,18 +5627,45 @@ document.addEventListener('DOMContentLoaded', () => {
       };
     });
 
-    // Sort descending by overall score or votes
-    itemList.sort((a, b) => (b.votes - a.votes));
+    // Sort & limit by selected rank metric (gpa | classes | votes)
+    itemList.sort((a, b) => {
+      if (csvcRankMetric === 'gpa') {
+        const gA = a.scoreOverall !== null ? a.scoreOverall : -1;
+        const gB = b.scoreOverall !== null ? b.scoreOverall : -1;
+        if (Math.abs(gB - gA) > 0.0001) return gB - gA;
+        if (b.votes !== a.votes) return b.votes - a.votes;
+        return b.classes - a.classes;
+      }
+      if (csvcRankMetric === 'classes') {
+        if (b.classes !== a.classes) return b.classes - a.classes;
+        const gA = a.scoreOverall !== null ? a.scoreOverall : -1;
+        const gB = b.scoreOverall !== null ? b.scoreOverall : -1;
+        if (Math.abs(gB - gA) > 0.0001) return gB - gA;
+        return b.votes - a.votes;
+      }
+      if (b.votes !== a.votes) return b.votes - a.votes;
+      return b.classes - a.classes;
+    });
 
-    if (countHint) {
-      countHint.textContent = itemList.length;
+    const limitNum = (csvcTopLimit && csvcTopLimit !== 'all') ? parseInt(csvcTopLimit, 10) : 0;
+    const displayList = (limitNum > 0 && itemList.length > limitNum) ? itemList.slice(0, limitNum) : itemList;
+
+    const hintTextEl = document.getElementById('csvcScrollHintText');
+    if (hintTextEl) {
+      if (limitNum > 0 && itemList.length > displayList.length) {
+        hintTextEl.innerHTML = 'Top <strong id="csvcScrollCountHint">' + displayList.length + ' / ' + itemList.length + '</strong> mục';
+      } else {
+        hintTextEl.innerHTML = 'Kéo ngang xem tất cả <strong id="csvcScrollCountHint">' + displayList.length + '</strong> mục';
+      }
+    } else if (countHint) {
+      countHint.textContent = displayList.length;
     }
 
     // Set dynamic width for horizontal scroll
     if (scrollInner) {
       const containerWidth = scrollOuter ? (scrollOuter.clientWidth || 880) : 880;
-      const minRequiredWidth = itemList.length * 64;
-      if (itemList.length <= 12 || minRequiredWidth <= containerWidth) {
+      const minRequiredWidth = displayList.length * 64;
+      if (displayList.length <= 12 || minRequiredWidth <= containerWidth) {
         scrollInner.style.width = '100%';
       } else {
         scrollInner.style.width = minRequiredWidth + 'px';
@@ -5612,11 +5673,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Multi-line labels: Name + Number of classes directly on axis
-    const labels = itemList.map(it => [it.name, '(' + it.classes + ' lớp)']);
-    const dataClasses = itemList.map(it => it.classes);
-    const dataC1 = itemList.map(it => it.score1 !== null ? Number(it.score1.toFixed(2)) : null);
-    const dataC2 = itemList.map(it => it.score2 !== null ? Number(it.score2.toFixed(2)) : null);
-    const dataC3 = itemList.map(it => it.score3 !== null ? Number(it.score3.toFixed(2)) : null);
+    const labels = displayList.map(it => [it.name, '(' + it.classes + ' lớp)']);
+    const dataClasses = displayList.map(it => it.classes);
+    const dataC1 = displayList.map(it => it.score1 !== null ? Number(it.score1.toFixed(2)) : null);
+    const dataC2 = displayList.map(it => it.score2 !== null ? Number(it.score2.toFixed(2)) : null);
+    const dataC3 = displayList.map(it => it.score3 !== null ? Number(it.score3.toFixed(2)) : null);
 
     const validScores = [...dataC1, ...dataC2, ...dataC3].filter(s => s !== null && s > 0);
     const minVal = validScores.length ? Math.min(...validScores) : 3.0;
@@ -5813,9 +5874,11 @@ document.addEventListener('DOMContentLoaded', () => {
               title: function (items) {
                 if (!items || items.length === 0) return '';
                 const idx = items[0].dataIndex;
-                const it = itemList[idx];
+                const it = displayList[idx];
+                if (!it) return '';
                 const prefix = isByLoc ? 'Địa điểm: ' : 'Chương trình: ';
-                return prefix + it.full_name + ' (' + it.classes + ' lớp – ' + it.votes + ' phiếu)';
+                const gpaStr = it.scoreOverall !== null ? (' • GPA: ' + it.scoreOverall.toFixed(2) + '/4.0') : '';
+                return prefix + it.full_name + ' (' + it.classes + ' lớp – ' + it.votes + ' phiếu' + gpaStr + ')';
               },
               label: function (context) {
                 const label = context.dataset.label || '';
@@ -16378,9 +16441,11 @@ document.addEventListener('DOMContentLoaded', () => {
               title: function (items) {
                 if (!items || items.length === 0) return '';
                 const idx = items[0].dataIndex;
-                const it = itemList[idx];
+                const it = displayList[idx];
+                if (!it) return '';
                 const prefix = isByLoc ? 'Địa điểm: ' : 'Chương trình: ';
-                return prefix + it.full_name + ' (' + it.classes + ' lớp – ' + it.votes + ' phiếu)';
+                const gpaStr = it.scoreOverall !== null ? (' • GPA: ' + it.scoreOverall.toFixed(2) + '/4.0') : '';
+                return prefix + it.full_name + ' (' + it.classes + ' lớp – ' + it.votes + ' phiếu' + gpaStr + ')';
               },
               label: function (context) {
                 const label = context.dataset.label || '';

@@ -1449,22 +1449,51 @@
                 Phân tích chất lượng tổ chức & cơ sở vật chất theo từng địa bàn hoặc chuyên đề
               </p>
             </div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
               <div class="btn-group"
                 style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #E2E8F0;">
                 <button type="button" id="btnCsvcToggleLoc" class="btn btn-sm active"
-                  style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
+                  style="font-size: 0.74rem; padding: 0.24rem 0.58rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
                   Theo Địa điểm
                 </button>
                 <button type="button" id="btnCsvcToggleProg" class="btn btn-sm"
-                  style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+                  style="font-size: 0.74rem; padding: 0.24rem 0.58rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
                   Theo Chương trình
                 </button>
               </div>
-              <div class="scroll-chart-hint"
-                style="font-size: 0.75rem; font-weight: 700; color: var(--brand-primary); background: #FFF1F2; padding: 0.2rem 0.6rem; border-radius: 12px; border: 1px solid #FECDD3; display: inline-flex; align-items: center; gap: 0.35rem;">
-                <i class="fa-solid fa-arrows-left-right"></i> Kéo ngang xem tất cả <strong
-                  id="csvcScrollCountHint">26</strong> mục
+
+              <!-- Slicer xếp hạng Top theo GPA / Số lớp / Số phiếu -->
+              <div class="btn-group csvc-rank-slicer"
+                style="display: inline-flex; background: #F1F5F9; padding: 2px; border-radius: 6px; border: 1px solid #CBD5E1;">
+                <button type="button" id="btnCsvcRankGpa" class="btn btn-sm active" data-csvc-rank="gpa"
+                  title="Sắp xếp Top theo Điểm TB CSVC (GPA) cao nhất"
+                  style="font-size: 0.74rem; padding: 0.24rem 0.58rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: var(--brand-primary); color: white;">
+                  <i class="fa-solid fa-star" style="color: #FBBF24;"></i> Top Điểm GPA
+                </button>
+                <button type="button" id="btnCsvcRankClasses" class="btn btn-sm" data-csvc-rank="classes"
+                  title="Sắp xếp Top theo Số lớp tổ chức"
+                  style="font-size: 0.74rem; padding: 0.24rem 0.58rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+                  <i class="fa-solid fa-chalkboard-user" style="color: #0284C7;"></i> Top Số lớp
+                </button>
+                <button type="button" id="btnCsvcRankVotes" class="btn btn-sm" data-csvc-rank="votes"
+                  title="Sắp xếp Top theo Tổng số phiếu đánh giá"
+                  style="font-size: 0.74rem; padding: 0.24rem 0.58rem; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; background: transparent; color: #475569;">
+                  <i class="fa-solid fa-square-poll-vertical" style="color: #059669;"></i> Top Số phiếu
+                </button>
+              </div>
+
+              <!-- Slicer giới hạn Top -->
+              <select id="selectCsvcTopLimit" class="form-select form-select-sm" title="Chọn số lượng mục hiển thị"
+                style="font-size: 0.74rem; padding: 0.22rem 0.45rem; border-radius: 6px; border: 1px solid #CBD5E1; background: white; font-weight: 700; color: #1E293B; cursor: pointer;">
+                <option value="all" selected>Tất cả</option>
+                <option value="10">Top 10</option>
+                <option value="15">Top 15</option>
+                <option value="20">Top 20</option>
+              </select>
+
+              <div class="scroll-chart-hint" id="csvcScrollHintBadge"
+                style="font-size: 0.74rem; font-weight: 700; color: var(--brand-primary); background: #FFF1F2; padding: 0.2rem 0.58rem; border-radius: 12px; border: 1px solid #FECDD3; display: inline-flex; align-items: center; gap: 0.32rem;">
+                <i class="fa-solid fa-arrows-left-right"></i> <span id="csvcScrollHintText">Kéo ngang xem tất cả <strong id="csvcScrollCountHint">21</strong> mục</span>
               </div>
             </div>
           </div>
@@ -3590,7 +3619,7 @@
   <!-- JavaScript Files -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="data.js?v=9669_v30"></script>
-  <script src="app.js?v=9669_v68"></script>
+  <script src="app.js?v=9669_v69"></script>
   <script src="mobile-responsive.js?v=9669_v1"></script>
 </body>
 
